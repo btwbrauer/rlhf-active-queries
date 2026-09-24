@@ -1,0 +1,27 @@
+[project]
+name = "rl-hs26-project"
+version = "0.1.0"
+description = "Reproducibility study for Reinforcement Learning, HS26 (Ramponi, UZH)"
+requires-python = ">=3.13"
+# Empty until the paper is assigned: its original code decides the framework
+# and the environments. See docs/open-questions.md.
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.40.1",
+    "ruff>=0.16.8",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "N", "PT", "C4", "ARG"]
+# E501: the formatter owns line length. N803, N806: matrices and value
+# functions (P, R, V, Q) keep the names they have in the paper, which
+# pep8-naming would force into lowercase.
+ignore = ["E501", "N803", "N806"]
+
+[tool.basedpyright]
+typeCheckingMode = "strict"

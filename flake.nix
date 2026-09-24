@@ -1,0 +1,32 @@
+{
+  description = "RL HS26 project, dev shell for NixOS";
+
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+  # A convenience for NixOS, not the source of truth: uv.lock pins the Python
+  # dependencies and .python-version the interpreter, the same on every machine
+  # in the group. All this does is put uv and just on PATH and keep uv off the
+  # nixpkgs interpreter.
+  outputs =
+    { nixpkgs, ... }:
+    let
+      forAllSystems =
+        f: nixpkgs.lib.genAttrs [ "x86_64-linux" ] (system: f nixpkgs.legacyPackages.${system});
+    in
+    {
+      devShells = forAllSystems (pkgs: {
+        default = pkgs.mkShell {
+          packages = [
+            pkgs.uv
+            pkgs.just
+          ];
+
+          # uv's own CPython build, never nixpkgs': the nixpkgs one does not
+          # find the libstdc++ that numpy's wheels and everything above them
+          # link against. The uv build loads it through nix-ld, so the host
+          # needs programs.nix-ld.enable.
+          env.UV_PYTHON_PREFERENCE = "only-managed";
+        };
+      });
+    };
+}
