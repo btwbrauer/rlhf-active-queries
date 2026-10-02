@@ -22,5 +22,8 @@ fmt:
 types:
     uv run basedpyright
 
-# Lint and type-check, before every push.
-check: lint types
+test:
+    uv run pytest
+
+# Lint, type-check and test, before every push.
+check: lint types test
