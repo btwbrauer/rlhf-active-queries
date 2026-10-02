@@ -1,0 +1,70 @@
+# The original code
+
+What the authors published, what it actually runs, and where it disagrees with the paper. The report has to state each of these differences, and every run of ours says which variant it follows.
+
+## Where it is
+
+[jkx19/ActiveQuery](https://github.com/jkx19/ActiveQuery), Apache License 2.0, published by the first author and not linked from the paper. Everything below refers to commit `e9958f2`. The repository is a fork of the Hugging Face alignment handbook:
+
+| Path | What it holds |
+|---|---|
+| `scripts/run_dpo.py` | the handbook's DPO script, which hands `gamma` and `data_selection` to the trainer |
+| `scripts/trainer.py` | a copy of TRL's `DPOTrainer` of the time, 1620 lines, with ADPO added to `dpo_loss` |
+| `src/alignment/configs.py` | the handbook's configuration classes, plus `data_selection: bool = False` and `gamma: float = 2.0` |
+| `recipes/training_configs/zephyr-beta.yaml`, `zephyr-gemma.yaml` | one recipe per model |
+
+`setup.py` pins only `deepspeed==0.15.4`. The rest are lower bounds (`trl>=0.9.6`, `transformers>=4.39.3`, `torch>=2.1.2`, Python 3.10.9), so a fresh install today resolves a TRL that the copied trainer no longer fits.
+
+## ADPO in the code
+
+`scripts/trainer.py:1058-1071`, inside `dpo_loss`. The implicit reward margin m = β·(log-ratio of the chosen − log-ratio of the rejected answer) is detached, and `flag = sign(m + γ)` multiplies the logits:
+
+- For |m| ≤ γ the flag is 1 and the pair trains on its label, as in DPO. These are the queried pairs.
+- For m > γ the flag is 1 as well, and the label agrees with what the policy predicts anyway.
+- For m < −γ the flag is −1, and the policy's own prediction replaces the label: a pseudo-label.
+
+That is Algorithm 2 and equation 6.4 of the paper, with one exception of measure zero. At m = −γ exactly the flag is sign(0) = 0, so the pair counts as queried yet adds log 2 and no gradient, where the paper trains it on its label. `adpo.loss.adpo_loss` follows the code here, and `tests/test_loss.py` holds it to a transcription of these lines, bit for bit.
+
+`neglected`, the number of pairs with |m| > γ, is computed in line 1069 and then dropped: it is neither returned nor logged. The released code cannot produce the query counts the paper reports. `ADPOTrainer` logs them as `queries/fraction` and `queries/total`.
+
+## Settings: paper, README and recipes disagree
+
+| Setting | Paper, appendix B | README command | Recipe | What the README command runs |
+|---|---|---|---|---|
+| β, Zephyr-β | 0.1 | 0.1 | 0.01 | 0.1 |
+| γ, Zephyr-β | 1.3 | 1.3 | not set | 2.0 |
+| β, Zephyr-Gemma | 0.1 | 0.1 | 0.05 | 0.1 |
+| γ, Zephyr-Gemma | 1.5 | 1.3 | 2.0 | 2.0 |
+| Epochs, Zephyr-Gemma | 1 | 1 | 2 | 1 |
+| Learning-rate schedule | linear | not set | cosine | cosine |
+| Dropout | 0.1 | not set | not set | off |
+| GPUs | 4 × A100 80 GB | 8 processes | | 8 processes |
+| Effective batch | 4 per GPU × 4 accumulated × 4 GPUs = 64 | | Zephyr-β 4 × 2 × 8, Zephyr-Gemma 2 × 4 × 8, both 64 | 64 |
+
+Why the README's γ never arrives: it passes `--Gamma=1.3`, with a capital G. The handbook's `H4ArgumentParser.parse_yaml_and_args` (`src/alignment/configs.py:51-62`) takes a command-line key only if it matches a field name exactly and drops every other key without a word. γ therefore stays at the field default of 2.0 (`configs.py:273`), the value the Zephyr-Gemma recipe sets anyway. The trainer's own default, `gamma=0.9` (`scripts/trainer.py:256`), is never reached, because `run_dpo.py` always passes `training_args.gamma`.
+
+Dropout is off because the copied trainer disables it unless told otherwise (`disable_dropout`, `scripts/trainer.py:245`, default `True` as in TRL's `DPOConfig`), and neither the recipes nor the README do.
+
+## Data
+
+| Model | Starting checkpoint | Preference data | Training pairs |
+|---|---|---|---|
+| Zephyr-β | `alignment-handbook/zephyr-7b-sft-full` | `HuggingFaceH4/ultrafeedback_binarized`, split `train_prefs` | 61 135 |
+| Zephyr-Gemma | `HuggingFaceH4/zephyr-7b-gemma-sft-v0.1` | `argilla/dpo-mix-7k`, split `train` | 6 750 |
+
+Both starting checkpoints are fine-tuned on instructions only, without any preference training before DPO or ADPO.
+
+## The headline number
+
+How many labels ADPO saves is stated four ways:
+
+- Abstract: "about half of queries".
+- README: "only one quarters of queries".
+- Section 7.2: 16k queries for Zephyr-β and 3.6k for Zephyr-Gemma, "only about a half of the size of the training dataset". Against the training sets above that is 26 % and 53 %.
+- Appendix C, Table 3, LoRA on Zephyr-β: 32k queries for ADPO against 62k for DPO, 52 %, described as "about only a quarter to half".
+
+So the saving is about three quarters for Zephyr-β with full fine-tuning and about half in the other two settings. Which of these we test is open question 1 in [open-questions.md](open-questions.md).
+
+## Evaluation in the paper
+
+ARC (25-shot), HellaSwag (10-shot) and TruthfulQA (0-shot) through lm-evaluation-harness, with `acc_norm` for ARC and HellaSwag and `mc2` for TruthfulQA, plus AlpacaEval and MT-Bench, which use GPT-4 as the judge. The repository contains no evaluation code; the README points to the upstream projects.

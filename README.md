@@ -1,8 +1,10 @@
 # rl-hs26-project
 
-Group project for Reinforcement Learning (Prof. Giorgia Ramponi, UZH), autumn semester 2026: a reproducibility study of a published RL paper in the format of the ML Reproducibility Challenge, presented at the poster session on 15 December 2026.
+Group project for Reinforcement Learning (Prof. Giorgia Ramponi, UZH), autumn semester 2026: a reproducibility study in the format of the ML Reproducibility Challenge, presented at the poster session on 15 December 2026.
 
-**Status:** tooling only. The paper and a TA supervisor are assigned on 29 September 2026. [docs/open-questions.md](docs/open-questions.md) lists what is still open.
+**Paper:** Ji, He & Gu, *Reinforcement Learning from Human Feedback with Active Queries*, TMLR 2024 ([arXiv:2402.09401](https://arxiv.org/abs/2402.09401)), project P28 in the course. Its algorithm ADPO trains like DPO, but asks for a preference label only where the policy is unsure which answer is better, and otherwise trains on its own prediction. The paper reports DPO's quality with a fraction of the labels.
+
+**Status:** scaffold. ADPO is implemented on TRL and tested against the authors' code, nothing has been trained yet. [docs/open-questions.md](docs/open-questions.md) lists what is still open.
 
 ## Setup
 
@@ -10,7 +12,30 @@ Dependencies are locked in `uv.lock`, so every machine resolves the same version
 
 ```sh
 just setup   # .venv from uv.lock, with Python 3.13 fetched by uv if missing
-just check   # ruff and basedpyright, before every push
+just check   # ruff, basedpyright and pytest, before every push
 ```
 
-On NixOS, `direnv allow` (or `nix develop`) provides uv and just. The recipes run the same in sh and in Windows PowerShell, and they are plain uv commands, so they also work by hand without just.
+On Linux and Windows, torch is the build for CUDA 13.0, which needs an NVIDIA driver from 580 on. On NixOS, `direnv allow` (or `nix develop`) provides uv and just. The recipes run the same in sh and in Windows PowerShell, and they are plain uv commands, so they also work by hand without just.
+
+## Training
+
+One YAML file describes one run:
+
+```sh
+uv run python scripts/train.py --config configs/smoke-dpo.yaml
+uv run python scripts/train.py --config configs/smoke-adpo.yaml
+```
+
+Any setting can be overridden on the command line, for example `--gamma 1.5`. Without `gamma` the run is DPO. Output goes to `runs/<name>/`, which git ignores, and the run's log to `runs/<name>/trainer_state.json`.
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `src/adpo/` | `loss.py`, the ADPO loss; `trainer.py`, `ADPOTrainer` on TRL; `data.py`, the preference pairs |
+| `scripts/` | entry points, `train.py` so far |
+| `configs/` | one YAML file per run |
+| `tests/` | the loss against the authors' code, the trainer against TRL's DPO |
+| `docs/` | [original-code.md](docs/original-code.md), what the authors' code does and where it disagrees with the paper; [design.md](docs/design.md), how ADPO sits on TRL; [open-questions.md](docs/open-questions.md) |
+| `notes/theory/` | the dueling-bandit analysis behind ADPO |
+| `poster/` | the poster |

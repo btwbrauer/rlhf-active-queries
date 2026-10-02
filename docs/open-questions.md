@@ -2,30 +2,38 @@
 
 What is not decided yet, in the order that makes each next answer cheaper. A question leaves this list once it is settled, and the decision goes where it takes effect.
 
-## 1. Which paper, and which claims
+Settled so far: the paper is P28, Ji, He & Gu, *Reinforcement Learning from Human Feedback with Active Queries* (TMLR 2024), assigned on 29 September 2026 with Cyrille Kone as TA. The framework is PyTorch with TRL, ADPO being a subclass of TRL's `DPOTrainer`, see [design.md](design.md).
 
-The paper is assigned on 29 September 2026 from the group's ranked preferences. The one to three claims we test get agreed with the TA by mid-October, and by the end of October we should know exactly what we run. Everything below depends on this.
+## 1. Which claims
 
-## 2. How the group works in this repository
+The one to three claims we test get agreed with the TA by mid-October, and by the end of October we should know exactly what we run. Candidates:
 
-Exactly four students. Open: GitHub access for everyone, whether `main` takes direct pushes or only reviewed pull requests, and who owns which part. basedpyright runs in strict mode; if that costs the group more than it catches, `standard` is a one-line change in `pyproject.toml`.
+- ADPO matches DPO with fewer preference labels. The paper states the saving inconsistently, from a quarter to three quarters of the labels, see [original-code.md](original-code.md#the-headline-number), so the claim needs a number, and the number needs a γ.
+- The trade-off behind it: quality against label budget over a grid of γ, which the paper only sketches (appendix D.2: γ from 1.0 upwards).
+- The theory: the regret and query bounds of Theorem 5.1 for APPO, checked step by step in `notes/theory/`.
 
-## 3. Where the experiments run
+## 2. Base model and evaluation
 
-The course provides compute on RenkuLab, with more on request. The alternative is a group member's own GPU. The answer decides how a GPU build of the deep learning framework gets installed, which is why none is locked yet, and may lower the Python floor from 3.13 to whatever RenkuLab runs.
+The paper starts from 7B checkpoints that were fine-tuned on instructions but never on preferences. Small instruction-tuned models such as Qwen2.5-0.5B-Instruct have had preference training already. The smoke test uses one anyway, the real runs need a start without it: a small checkpoint after supervised fine-tuning only, or our own on UltraChat, the way Zephyr was made.
 
-## 4. Framework and environments
+The paper evaluates on ARC, HellaSwag and TruthfulQA through lm-evaluation-harness, which runs locally, and on AlpacaEval and MT-Bench, which use GPT-4 as the judge and cost API money. Open: which of these, with which judge, and whether held-out preference accuracy, which every run already logs, is enough for the smoke tests.
 
-Where the paper has original code, we follow it, since reproducing its numbers is the point. That decides between PyTorch and JAX, and which environment library we use.
+## 3. How the group works in this repository
+
+Exactly four students. Open: GitHub access for everyone, whether `main` takes direct pushes or only reviewed pull requests, and who owns which part. basedpyright runs in strict mode except for the types the ML libraries leave unknown; if even that costs the group more than it catches, `standard` is a one-line change in `pyproject.toml`.
+
+## 4. Where the experiments run
+
+torch is locked to the build for CUDA 13.0, which needs an NVIDIA driver from 580 on and runs on GPUs from Turing (RTX 20xx) to Blackwell (RTX 50xx). Development runs on one RTX 3090 with 24 GB. That fully fine-tunes a model of about 0.5B parameters in float32, where weights, gradients and Adam's two moments take 16 bytes per parameter; larger models need LoRA, and a 7B model QLoRA. The course provides compute on RenkuLab, with more on request. Open: which GPUs and which driver RenkuLab offers, and whether a run there needs another torch build.
 
 ## 5. Seeds, logging and results
 
-How many seeds per configuration, where raw results live, and how every figure on the poster traces back to the run that produced it.
+How many seeds per configuration, where raw results live, and how every figure on the poster traces back to the run that produced it. Today each run writes its log to `runs/<name>/trainer_state.json`, which is not in git.
 
 ## 6. The poster
 
-Poster session on 15 December 2026. Open: the tool it is made with, and whether its figures are generated from this repository.
+Poster session on 15 December 2026. Open: the tool it is made with, and whether its figures are generated from this repository; `poster/` is where it goes.
 
 ## 7. After the course
 
-The repository stays private while the course runs. Open: whether it goes public afterwards, and under which license.
+The repository stays private while the course runs. Open: whether it goes public afterwards, and under which license. `tests/test_loss.py` transcribes a few lines of the authors' Apache-2.0 code with their notice, which a public release has to keep.
