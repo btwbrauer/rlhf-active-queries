@@ -1,0 +1,95 @@
+"""ADPOTrainer on a tiny model on the CPU: TRL's DPO without γ, fewer queries with it."""
+
+import math
+from pathlib import Path
+from typing import Any, cast
+
+import pytest
+import torch
+from datasets import Dataset
+from torch import Tensor
+from transformers import AutoModelForCausalLM, PreTrainedModel
+from trl.trainer.dpo_config import DPOConfig
+from trl.trainer.dpo_trainer import DPOTrainer
+
+from adpo.trainer import ADPOConfig, ADPOTrainer
+
+# A randomly initialised Qwen2.5 of a few megabytes, the one TRL's own tests use.
+TINY_MODEL = "trl-internal-testing/tiny-Qwen2ForCausalLM-2.5"
+
+
+def pairs(n: int = 8) -> Dataset:
+    return Dataset.from_list(
+        [
+            {
+                "prompt": [{"role": "user", "content": f"What is {i} plus {i}?"}],
+                "chosen": [{"role": "assistant", "content": f"It is {2 * i}."}],
+                "rejected": [{"role": "assistant", "content": f"Probably {i}, or thereabouts."}],
+            }
+            for i in range(n)
+        ]
+    )
+
+
+def settings(tmp_path: Path, **overrides: Any) -> dict[str, Any]:
+    return {
+        "output_dir": str(tmp_path),
+        "per_device_train_batch_size": 4,
+        "max_length": 64,
+        "use_cpu": True,
+        "seed": 0,
+        **overrides,
+    }
+
+
+def moved_policy() -> PreTrainedModel:
+    """The tiny model with every weight nudged, so that it differs from its reference.
+
+    Policy and reference start out equal, every log-ratio is then 0 and every
+    DPO loss log 2, whatever the reference computation does.
+    """
+    model: PreTrainedModel = AutoModelForCausalLM.from_pretrained(TINY_MODEL)
+    generator = torch.Generator().manual_seed(0)
+    with torch.no_grad():
+        for parameter in model.parameters():
+            parameter.add_(0.05 * torch.randn(parameter.shape, generator=generator))
+    return model
+
+
+def test_without_gamma_it_is_trls_dpo(tmp_path: Path) -> None:
+    # Both trainers share the moved policy and load the reference afresh.
+    policy = moved_policy()
+    adpo = ADPOTrainer(policy, args=ADPOConfig(**settings(tmp_path)), train_dataset=pairs())
+    dpo = DPOTrainer(policy, args=DPOConfig(**settings(tmp_path)), train_dataset=pairs())
+    batch = next(iter(adpo.get_train_dataloader()))
+
+    def loss(trainer: DPOTrainer) -> Tensor:
+        assert trainer.model is not None
+        return cast(Tensor, trainer.compute_loss(trainer.model, batch))
+
+    ours = loss(adpo)
+    assert ours.item() != pytest.approx(math.log(2))
+    assert torch.equal(ours, loss(dpo))
+
+
+@pytest.mark.parametrize("gamma", [None, 1e-3])
+def test_queries_are_counted(tmp_path: Path, gamma: float | None) -> None:
+    config = ADPOConfig(
+        **settings(tmp_path, gamma=gamma, learning_rate=1e-3, max_steps=2, logging_steps=1)
+    )
+    trainer = ADPOTrainer(TINY_MODEL, args=config, train_dataset=pairs())
+    trainer.train()
+
+    totals = [log["queries/total"] for log in trainer.state.log_history if "queries/total" in log]
+    # The policy starts as the reference, every margin is 0, the first batch is all queried.
+    assert totals[0] == 4
+    if gamma is None:
+        assert totals[1] == 8
+    else:
+        # One step later the margins exceed a γ this small, and labels go unqueried.
+        assert totals[1] < 8
+
+
+def test_config_refuses_other_losses(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="loss_type"):
+        ADPOConfig(**settings(tmp_path, loss_type=["ipo"]))

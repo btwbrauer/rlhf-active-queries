@@ -11,3 +11,6 @@ result-*
 
 # OS
 .DS_Store
+
+# Training runs
+runs/

@@ -4,7 +4,14 @@ version = "0.1.0"
 description = "Reproducibility study for Reinforcement Learning, HS26 (Ramponi, UZH)"
 requires-python = ">=3.13"
 dependencies = [
+    "datasets>=5.0.1",
+    "peft>=0.21.2",
     "torch>=2.14.1",
+    "transformers>=5.18.0",
+    # Exact, because ADPOTrainer replaces DPOTrainer._compute_loss, a private
+    # method that TRL reshapes between releases. Raise it on purpose, and
+    # tests/test_trainer.py says whether the override still holds.
+    "trl==1.14.1",
 ]
 
 [dependency-groups]
@@ -54,3 +61,11 @@ allowed-confusables = ["−", "γ", "σ"]
 
 [tool.basedpyright]
 typeCheckingMode = "strict"
+# datasets ships no type information, and transformers and TRL annotate only
+# part of what they expose, so in strict mode nearly every call into them is
+# reported for types this repository cannot fix. Everything else stays strict:
+# our own parameters, returns and narrowing are still checked.
+reportMissingTypeStubs = false
+reportUnknownArgumentType = false
+reportUnknownMemberType = false
+reportUnknownVariableType = false

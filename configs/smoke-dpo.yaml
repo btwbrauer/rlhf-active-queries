@@ -1,0 +1,41 @@
+# Smoke test on one RTX 3090, DPO arm: the baseline that smoke-adpo.yaml is
+# compared against. Identical to it except that gamma is unset, so every label
+# is queried, and for output_dir.
+#
+#   uv run python scripts/train.py --config configs/smoke-dpo.yaml
+
+# Model
+model_name_or_path: Qwen/Qwen2.5-0.5B-Instruct
+# Weights in float32, so that steps of 5e-7 are not rounded away; bf16 below
+# runs the arithmetic in bfloat16.
+dtype: float32
+
+# Pairs
+train_size: 1000
+eval_size: 200
+
+# Loss
+beta: 0.1
+
+# Optimisation
+learning_rate: 5.0e-7
+lr_scheduler_type: linear
+warmup_steps: 0.1
+num_train_epochs: 1
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 1
+per_device_eval_batch_size: 8
+gradient_checkpointing: true
+bf16: true
+max_length: 1024
+# Reference log-probabilities once up front, so no second model sits in memory.
+precompute_ref_log_probs: true
+
+# Logging
+eval_strategy: steps
+eval_steps: 50
+logging_steps: 10
+save_strategy: "no"
+report_to: none
+seed: 42
+output_dir: runs/smoke-dpo
