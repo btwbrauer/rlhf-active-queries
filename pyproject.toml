@@ -69,3 +69,7 @@ reportMissingTypeStubs = false
 reportUnknownArgumentType = false
 reportUnknownMemberType = false
 reportUnknownVariableType = false
+# video/ imports Manim, which is not a uv dependency (video/README.md says
+# why), so in the venv basedpyright checks against, none of it resolves. An
+# exclude list replaces pyright's default one, hence the first three entries.
+exclude = ["**/node_modules", "**/__pycache__", "**/.*", "video"]

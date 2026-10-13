@@ -39,3 +39,4 @@ Any setting can be overridden on the command line, for example `--gamma 1.5`. Wi
 | `docs/` | [original-code.md](docs/original-code.md), what the authors' code does and where it disagrees with the paper; [design.md](docs/design.md), how ADPO sits on TRL; [open-questions.md](docs/open-questions.md) |
 | `notes/theory/` | the dueling-bandit analysis behind ADPO |
 | `poster/` | the poster |
+| `video/` | an intro video to the paper in Manim, scene code only; [video/README.md](video/README.md) says how to render it |

@@ -27,3 +27,12 @@ test:
 
 # Lint, type-check and test, before every push.
 check: lint types test
+
+# Preview the intro video at 480p, or only the scenes named, as in
+# `just video SlotMachines`. Manim is not a uv dependency, see video/README.md.
+video *scenes="Intro":
+    manim -ql video/scenes.py {{ scenes }}
+
+# Render the intro video at 1080p, to media/videos/scenes/1080p60/Intro.mp4.
+video-final:
+    manim -qh video/scenes.py Intro
