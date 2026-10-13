@@ -5,8 +5,8 @@
 
   # A convenience for NixOS, not the source of truth: uv.lock pins the Python
   # dependencies and .python-version the interpreter, the same on every machine
-  # in the group. All this does is put uv and just on PATH and keep uv off the
-  # nixpkgs interpreter.
+  # in the group. All this does is put uv, just and Manim on PATH and keep uv
+  # off the nixpkgs interpreter.
   outputs =
     { nixpkgs, ... }:
     let
@@ -19,6 +19,12 @@
           packages = [
             pkgs.uv
             pkgs.just
+            # Renders video/. Not a uv dependency, because it needs Cairo,
+            # Pango and LaTeX from the system; the nixpkgs wrapper brings its
+            # own LaTeX and ffmpeg. Only the executable: the package itself
+            # would put its Python modules on PYTHONPATH, where the venv's
+            # interpreter would import numpy built for another Python.
+            (pkgs.writeShellScriptBin "manim" ''exec ${pkgs.manim}/bin/manim "$@"'')
           ];
 
           # uv's own CPython build, never nixpkgs': the nixpkgs one does not
