@@ -32,6 +32,14 @@
           # link against. The uv build loads it through nix-ld, so the host
           # needs programs.nix-ld.enable.
           env.UV_PYTHON_PREFERENCE = "only-managed";
+
+          # torch loads the NVIDIA driver's libcuda from the library path, and
+          # NixOS keeps the driver in /run/opengl-driver/lib, which neither
+          # that path nor nix-ld's includes. Without it CUDA is unavailable and
+          # every run on the GPU fails before its first step.
+          shellHook = ''
+            export LD_LIBRARY_PATH="/run/opengl-driver/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          '';
         };
       });
     };
