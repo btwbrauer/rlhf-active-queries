@@ -40,6 +40,10 @@
           shellHook = ''
             export LD_LIBRARY_PATH="/run/opengl-driver/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           '';
+
+          # Triton, which builds some of the model's kernels at run time, asks
+          # /sbin/ldconfig where libcuda is, and NixOS has no ldconfig there.
+          env.TRITON_LIBCUDA_PATH = "/run/opengl-driver/lib";
         };
       });
     };
