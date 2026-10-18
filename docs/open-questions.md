@@ -32,7 +32,7 @@ How many seeds per configuration, where raw results live, and how every figure o
 
 ## 6. The poster
 
-Poster session on 15 December 2026. Open: the tool it is made with, and whether its figures are generated from this repository; `poster/` is where it goes.
+Poster session on 15 December 2026. Poster and report are written in Typst, `just poster` and `just report` build them, and their figures are drawn from `results/`. Open: whether the course asks for a written report next to the poster, and in which format; the mail with the claims can ask the TA.
 
 ## 7. After the course
 

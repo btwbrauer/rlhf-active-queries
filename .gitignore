@@ -22,3 +22,8 @@ media/
 mlflow.db
 mlruns/
 mlartifacts/
+
+# Figures and PDFs, built from results/ and the Typst sources
+figures/
+poster/*.pdf
+report/*.pdf

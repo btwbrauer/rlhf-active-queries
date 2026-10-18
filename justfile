@@ -48,6 +48,19 @@ evaluate model *args:
 mlflow-import:
     uv run python scripts/import_results.py
 
+# Only the runs named, as in `just figures smoke-dpo smoke-adpo`, or all of them.
+# Draw the figures for poster and report from results/, into figures/.
+figures *runs:
+    uv run python scripts/figures.py {{ runs }}
+
+# Build poster/poster.pdf from poster/poster.typ, after drawing the figures.
+poster: figures
+    uv run python scripts/typeset.py poster/poster.typ
+
+# Build report/report.pdf from report/report.typ, after drawing the figures.
+report: figures
+    uv run python scripts/typeset.py report/report.typ
+
 # Not on MLflow's default port 5000, which macOS's AirPlay receiver holds.
 # Browse the group's runs and your own at http://127.0.0.1:5001, after importing results/.
 mlflow: mlflow-import

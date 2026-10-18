@@ -70,16 +70,28 @@ just evaluate alignment-handbook/zephyr-7b-sft-full
 
 The model is a directory that `train.py` wrote, or a checkpoint on the Hugging Face Hub. lm-eval's full results go to `runs/<name>/eval/`. The scores with their standard errors join the run's results file and its run in MLflow, so that a model's benchmarks sit next to the labels it queried; a checkpoint from the Hub gets a file and a run of its own. `--limit 20` scores only the first 20 questions of each benchmark, as a smoke test, and records nothing. AlpacaEval and MT-Bench, which need GPT-4 as the judge, are not part of it.
 
+## Poster and report
+
+Both are written in [Typst](https://typst.app/docs/), which uv installs with everything else, so they build on every machine without a LaTeX installation:
+
+```sh
+just poster   # figures from results/, then poster/poster.pdf
+just report   # figures from results/, then report/report.pdf
+```
+
+`scripts/figures.py` draws the figures from `results/` alone, so every figure can be redrawn and traced back to its runs; `just figures smoke-dpo smoke-adpo` draws only the runs named. Typst uses only its built-in fonts here, so the PDFs come out the same everywhere. The report follows the structure of the ML Reproducibility Challenge, and grey italic text in both marks what is still to write.
+
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `src/adpo/` | `loss.py`, the ADPO loss; `trainer.py`, `ADPOTrainer` on TRL; `data.py`, the preference pairs; `evaluation.py`, the paper's benchmarks; `results.py`, the results files; `tracking.py`, the MLflow runs |
-| `scripts/` | entry points: `train.py`, `evaluate.py`, and `import_results.py`, which `just mlflow` runs |
+| `src/adpo/` | `loss.py`, the ADPO loss; `trainer.py`, `ADPOTrainer` on TRL; `data.py`, the preference pairs; `evaluation.py`, the paper's benchmarks; `results.py`, the results files; `tracking.py`, the MLflow runs; `figures.py`, the figures |
+| `scripts/` | entry points: `train.py`, `evaluate.py`, `import_results.py` for `just mlflow`, `figures.py` and `typeset.py` for poster and report |
 | `configs/` | one YAML file per run |
 | `results/` | one JSON file per run, the record git shares; [results/README.md](results/README.md) |
 | `tests/` | the loss against the authors' code, the trainer against TRL's DPO, the benchmark scores, the results files and the MLflow runs they become |
 | `docs/` | [original-code.md](docs/original-code.md), what the authors' code does and where it disagrees with the paper; [design.md](docs/design.md), how ADPO sits on TRL; [open-questions.md](docs/open-questions.md) |
 | `notes/theory/` | the dueling-bandit analysis behind ADPO |
-| `poster/` | the poster |
+| `poster/` | the poster in Typst, `poster.typ` |
+| `report/` | the report in Typst, `report.typ`, and its references, `refs.bib` |
 | `video/` | an intro video to the paper in Manim, scene code only; [video/README.md](video/README.md) says how to render it |
