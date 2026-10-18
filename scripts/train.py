@@ -19,6 +19,7 @@ from trl.trainer.model_config import ModelConfig
 from trl.trainer.utils import get_peft_config, get_quantization_config
 
 from adpo.data import ULTRAFEEDBACK, load_pairs
+from adpo.tracking import experiment
 from adpo.trainer import ADPOConfig, ADPOTrainer
 
 
@@ -47,10 +48,11 @@ def main() -> None:
     if model_args.model_name_or_path is None:
         raise ValueError("model_name_or_path is required")
 
-    # One MLflow experiment for the project, one run per output directory and
-    # named after it. Without MLFLOW_TRACKING_URI, MLflow writes to mlflow.db
-    # in the working directory, which `just mlflow` shows.
-    os.environ.setdefault("MLFLOW_EXPERIMENT_NAME", "rl-hs26-p28")
+    # One MLflow experiment for the project, which transformers' callback reads
+    # from the environment, and one run per output directory, named after it.
+    # Without MLFLOW_TRACKING_URI, MLflow writes to mlflow.db in the working
+    # directory, which `just mlflow` shows.
+    os.environ["MLFLOW_EXPERIMENT_NAME"] = experiment()
     if training_args.run_name is None and training_args.output_dir is not None:
         training_args.run_name = Path(training_args.output_dir).name
 

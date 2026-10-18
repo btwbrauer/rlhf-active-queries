@@ -30,14 +30,25 @@ Any setting can be overridden on the command line, for example `--gamma 1.5`. Wi
 
 Every run also logs its settings, metrics and git commit to MLflow, as a run named after its output directory in the experiment `rl-hs26-p28`. Without a server MLflow writes to `mlflow.db` in the repository, which git ignores, and `just mlflow` shows the runs at <http://127.0.0.1:5001>. To log to a shared server instead, set `MLFLOW_TRACKING_URI` to its address.
 
+## Evaluation
+
+`scripts/evaluate.py` runs the paper's objective benchmarks through [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness), with the paper's settings: ARC-Challenge with 25 solved examples in the prompt, HellaSwag with 10 and TruthfulQA with none, scored by `acc_norm`, `acc_norm` and `mc2`.
+
+```sh
+uv run python scripts/evaluate.py --model runs/smoke-adpo
+uv run python scripts/evaluate.py --model alignment-handbook/zephyr-7b-sft-full
+```
+
+The model is a directory that `train.py` wrote, or a checkpoint on the Hugging Face Hub. lm-eval's full results go to `runs/<name>/eval/`, the scores with their standard errors to MLflow, into the training run of the same name if there is one, so that a model's benchmarks sit next to the labels it queried. `--limit 20` scores only the first 20 questions of each benchmark, as a smoke test, and logs nothing to MLflow. AlpacaEval and MT-Bench, which need GPT-4 as the judge, are not part of it.
+
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `src/adpo/` | `loss.py`, the ADPO loss; `trainer.py`, `ADPOTrainer` on TRL; `data.py`, the preference pairs |
-| `scripts/` | entry points, `train.py` so far |
+| `src/adpo/` | `loss.py`, the ADPO loss; `trainer.py`, `ADPOTrainer` on TRL; `data.py`, the preference pairs; `evaluation.py`, the paper's benchmarks; `tracking.py`, the MLflow runs |
+| `scripts/` | entry points, `train.py` and `evaluate.py` |
 | `configs/` | one YAML file per run |
-| `tests/` | the loss against the authors' code, the trainer against TRL's DPO |
+| `tests/` | the loss against the authors' code, the trainer against TRL's DPO, the benchmark scores and the run they join |
 | `docs/` | [original-code.md](docs/original-code.md), what the authors' code does and where it disagrees with the paper; [design.md](docs/design.md), how ADPO sits on TRL; [open-questions.md](docs/open-questions.md) |
 | `notes/theory/` | the dueling-bandit analysis behind ADPO |
 | `poster/` | the poster |

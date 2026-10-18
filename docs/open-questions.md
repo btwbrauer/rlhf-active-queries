@@ -16,7 +16,7 @@ The one to three claims we test get agreed with the TA by mid-October, and by th
 
 The paper starts from 7B checkpoints that were fine-tuned on instructions but never on preferences. Small instruction-tuned models such as Qwen2.5-0.5B-Instruct have had preference training already. The smoke test uses one anyway, the real runs need a start without it: a small checkpoint after supervised fine-tuning only, or our own on UltraChat, the way Zephyr was made.
 
-The paper evaluates on ARC, HellaSwag and TruthfulQA through lm-evaluation-harness, which runs locally, and on AlpacaEval and MT-Bench, which use GPT-4 as the judge and cost API money. Open: which of these, with which judge, and whether held-out preference accuracy, which every run already logs, is enough for the smoke tests.
+The paper evaluates on ARC, HellaSwag and TruthfulQA through lm-evaluation-harness, which runs locally, and on AlpacaEval and MT-Bench, which use GPT-4 as the judge and cost API money. The first three run through `scripts/evaluate.py` with the paper's settings. Open: whether AlpacaEval and MT-Bench too, with which judge, and whether held-out preference accuracy, which every run already logs, is enough for the smoke tests.
 
 ## 3. How the group works in this repository
 

@@ -5,6 +5,7 @@ description = "Reproducibility study for Reinforcement Learning, HS26 (Ramponi, 
 requires-python = ">=3.13"
 dependencies = [
     "datasets>=5.0.1",
+    "lm-eval[hf]>=0.4.13",
     "mlflow>=3.17.1",
     "peft>=0.21.2",
     "torch>=2.14.1",
@@ -45,6 +46,9 @@ explicit = true
 
 [tool.pytest]
 testpaths = ["tests"]
+# MLflow's SQL store still uses a loader strategy that SQLAlchemy 2.1
+# deprecates, which nothing in this repository can change.
+filterwarnings = ["ignore:The ``noload`` loader strategy:DeprecationWarning:mlflow"]
 
 [tool.ruff]
 line-length = 100
