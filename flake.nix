@@ -1,5 +1,5 @@
 {
-  description = "RL HS26 project, dev shell for NixOS";
+  description = "rlhf-active-queries, dev shell for NixOS";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 

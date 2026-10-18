@@ -2856,7 +2856,7 @@ wheels = [
 ]
 
 [[package]]
-name = "rl-hs26-project"
+name = "rlhf-active-queries"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

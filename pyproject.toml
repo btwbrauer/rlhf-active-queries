@@ -1,7 +1,7 @@
 [project]
-name = "rl-hs26-project"
+name = "rlhf-active-queries"
 version = "0.1.0"
-description = "Reproducibility study for Reinforcement Learning, HS26 (Ramponi, UZH)"
+description = "Reproducing Ji, He & Gu (2024), RLHF with Active Queries, for Reinforcement Learning at UZH, autumn 2026"
 requires-python = ">=3.13"
 dependencies = [
     "datasets>=5.0.1",

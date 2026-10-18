@@ -1,4 +1,4 @@
-# rl-hs26-project
+# rlhf-active-queries
 
 Group project for Reinforcement Learning (Prof. Giorgia Ramponi, UZH), autumn semester 2026: a reproducibility study in the format of the ML Reproducibility Challenge, presented at the poster session on 15 December 2026.
 
@@ -36,8 +36,8 @@ On NixOS, `direnv allow` or `nix develop` in the repository provides all of it. 
 
 ```sh
 gh auth login                             # once, also lets git push over HTTPS
-gh repo clone btwbrauer/rl-hs26-project
-cd rl-hs26-project
+gh repo clone btwbrauer/rlhf-active-queries
+cd rlhf-active-queries
 just setup   # .venv from uv.lock, with Python 3.13 fetched by uv
 just check   # ruff, basedpyright and pytest, before every push
 ```
