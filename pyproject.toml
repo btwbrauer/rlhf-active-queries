@@ -1,0 +1,80 @@
+[project]
+name = "rlhf-active-queries"
+version = "0.1.0"
+description = "Reproducing Ji, He & Gu (2024), RLHF with Active Queries, for Reinforcement Learning at UZH, autumn 2026"
+requires-python = ">=3.13"
+dependencies = [
+    "datasets>=5.0.1",
+    "lm-eval[hf]>=0.4.13",
+    "mlflow>=3.17.1",
+    "peft>=0.21.2",
+    "torch>=2.14.1",
+    "transformers>=5.18.0",
+    # Exact, because ADPOTrainer replaces DPOTrainer._compute_loss, a private
+    # method that TRL reshapes between releases. Raise it on purpose, and
+    # tests/test_trainer.py says whether the override still holds.
+    "trl==1.14.1",
+]
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.40.1",
+    "pytest>=9.1.1",
+    "ruff>=0.16.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.17,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "adpo"
+
+# torch built against CUDA 13.0, from PyTorch's own index, because PyPI has
+# only CPU builds for Windows. It needs an NVIDIA driver from 580 on and runs
+# on every GPU from Turing (RTX 20xx) to Blackwell (RTX 50xx). macOS keeps the
+# PyPI build, which runs on the CPU and on Apple's GPU.
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu130", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.pytest]
+testpaths = ["tests"]
+# MLflow's SQL store still uses a loader strategy that SQLAlchemy 2.1
+# deprecates, which nothing in this repository can change.
+filterwarnings = ["ignore:The ``noload`` loader strategy:DeprecationWarning:mlflow"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "N", "PT", "C4", "ARG"]
+# E501: the formatter owns line length. N803, N806: matrices and value
+# functions (P, R, V, Q) keep the names they have in the paper, which
+# pep8-naming would force into lowercase. N812: `torch.nn.functional as F` is
+# PyTorch's own convention, and the code we compare against uses it.
+ignore = ["E501", "N803", "N806", "N812"]
+# Docstrings and comments write the paper's math in Unicode: γ is the query
+# threshold and not a y, σ the sigmoid and not an o, − a minus and not a hyphen.
+allowed-confusables = ["−", "γ", "σ"]
+
+[tool.basedpyright]
+typeCheckingMode = "strict"
+# datasets ships no type information, and transformers and TRL annotate only
+# part of what they expose, so in strict mode nearly every call into them is
+# reported for types this repository cannot fix. Everything else stays strict:
+# our own parameters, returns and narrowing are still checked.
+reportMissingTypeStubs = false
+reportUnknownArgumentType = false
+reportUnknownMemberType = false
+reportUnknownVariableType = false
+# video/ imports Manim, which is not a uv dependency (video/README.md says
+# why), so in the venv basedpyright checks against, none of it resolves. An
+# exclude list replaces pyright's default one, hence the first three entries.
+exclude = ["**/node_modules", "**/__pycache__", "**/.*", "video"]

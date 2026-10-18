@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# Nix / direnv
+result
+result-*
+.direnv/
+
+# OS
+.DS_Store
+
+# Training runs
+runs/
+
+# Manim renders
+media/
+
+# MLflow, when no server is set (see README)
+mlflow.db
+mlruns/
+mlartifacts/

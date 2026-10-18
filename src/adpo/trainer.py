@@ -1,0 +1,151 @@
+"""ADPOTrainer: TRL's DPOTrainer with the ADPO loss, counting the labels it queries."""
+
+from collections import defaultdict
+from dataclasses import dataclass, field
+from typing import Any, cast, override
+
+from peft import PeftModel
+from torch import Tensor, nn
+from transformers import PreTrainedModel
+from trl.trainer.dpo_config import DPOConfig
+from trl.trainer.dpo_trainer import DPOTrainer
+from trl.trainer.utils import selective_log_softmax
+
+from adpo.loss import adpo_loss
+
+# Batch entries the collator adds for the loss, which the model must not see.
+_NOT_MODEL_INPUTS = frozenset({"completion_mask", "ref_chosen_logps", "ref_rejected_logps"})
+
+
+@dataclass
+class ADPOConfig(DPOConfig):
+    """DPOConfig plus ADPO's query threshold γ.
+
+    ADPOTrainer computes DPO's sigmoid loss itself, so the settings under which
+    TRL would compute a different loss are refused here rather than ignored.
+    """
+
+    gamma: float | None = field(
+        default=None,
+        metadata={
+            "help": "Query threshold γ on the implicit reward margin m. Pairs with |m| ≤ γ are "
+            "queried, the others train on the policy's own prediction. Unset, every pair is "
+            "queried, which is DPO."
+        },
+    )
+
+    @override
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if self.gamma is not None and self.gamma < 0:
+            raise ValueError(f"gamma must not be negative, got {self.gamma}")
+        departures = {
+            "loss_type": self.loss_type != ["sigmoid"],
+            "loss_weights": self.loss_weights not in (None, [1.0]),
+            "f_divergence_type": self.f_divergence_type != "reverse_kl",
+            "ld_alpha": self.ld_alpha is not None,
+            "label_smoothing": self.label_smoothing != 0,
+            "use_weighting": self.use_weighting,
+            "use_liger_kernel": self.use_liger_kernel,
+        }
+        if changed := [name for name, departs in departures.items() if departs]:
+            raise ValueError(
+                f"ADPOTrainer computes DPO's sigmoid loss only, leave {', '.join(changed)} at the default"
+            )
+
+
+class ADPOTrainer(DPOTrainer):
+    """DPOTrainer whose loss queries a preference label only where the policy is unsure.
+
+    It replaces ``DPOTrainer._compute_loss``. Policy and reference
+    log-probabilities come out as TRL computes them, the loss is
+    :func:`adpo.loss.adpo_loss`, and the metrics add ``queries/fraction`` per
+    batch and ``queries/total``, the labels queried in training so far. That
+    total lives in memory and starts over when the process does. With
+    ``gamma=None`` the loss equals TRL's DPO loss exactly, which
+    tests/test_trainer.py checks.
+    """
+
+    def __init__(
+        self, model: str | PreTrainedModel | PeftModel, *, args: ADPOConfig, **kwargs: Any
+    ) -> None:
+        super().__init__(model, args=args, **kwargs)
+        self.gamma = args.gamma
+        self.queried_labels = 0
+
+    @override
+    def _compute_loss(
+        self, model: nn.Module, inputs: dict[str, Tensor], return_outputs: bool
+    ) -> Tensor | tuple[Tensor, Any]:
+        if self.aux_loss_enabled:
+            raise NotImplementedError(
+                "ADPOTrainer does not add the Mixture-of-Experts auxiliary loss"
+            )
+
+        model_inputs = {k: v for k, v in inputs.items() if k not in _NOT_MODEL_INPUTS}
+        outputs = model(**model_inputs, use_cache=False)
+        per_token_logps = selective_log_softmax(
+            cast(Tensor, outputs.logits)[..., :-1, :],
+            inputs["input_ids"][..., 1:],
+            row_mask=inputs["completion_mask"][..., 1:],
+        )
+        # The collator stacks every chosen completion above every rejected one.
+        chosen_logps, rejected_logps = per_token_logps.sum(dim=1).chunk(2)
+
+        if self.precompute_ref_logps:
+            ref_chosen_logps, ref_rejected_logps = (
+                inputs["ref_chosen_logps"],
+                inputs["ref_rejected_logps"],
+            )
+        else:
+            # Without a separate reference model TRL trains a PEFT adapter, and
+            # compute_ref_log_probs switches it off to get the reference back.
+            reference = self.model if self.ref_model is None else self.ref_model
+            ref_chosen_logps, ref_rejected_logps = cast(
+                tuple[Tensor, Tensor], self.compute_ref_log_probs(reference, inputs)
+            )
+
+        chosen_logratios = chosen_logps - ref_chosen_logps
+        rejected_logratios = rejected_logps - ref_rejected_logps
+        losses, queried = adpo_loss(
+            chosen_logratios, rejected_logratios, beta=self.beta, gamma=self.gamma
+        )
+        mode = "train" if model.training else "eval"
+        self._record(
+            mode, chosen_logps, rejected_logps, chosen_logratios, rejected_logratios, queried
+        )
+
+        loss = losses.mean()
+        return (loss, outputs) if return_outputs else loss
+
+    def _record(
+        self,
+        mode: str,
+        chosen_logps: Tensor,
+        rejected_logps: Tensor,
+        chosen_logratios: Tensor,
+        rejected_logratios: Tensor,
+        queried: Tensor,
+    ) -> None:
+        """Append this batch's metrics, gathered over all processes, for the next log."""
+        metrics = cast(dict[str, defaultdict[str, list[float]]], self._metrics)[mode]
+
+        def gather(values: Tensor) -> Tensor:
+            return cast(Tensor, self.accelerator.gather_for_metrics(values.detach().float()))
+
+        chosen_rewards = gather(self.beta * chosen_logratios)
+        rejected_rewards = gather(self.beta * rejected_logratios)
+        metrics["rewards/chosen"].append(chosen_rewards.mean().item())
+        metrics["rewards/rejected"].append(rejected_rewards.mean().item())
+        metrics["rewards/accuracies"].append(
+            (chosen_rewards > rejected_rewards).float().mean().item()
+        )
+        metrics["rewards/margins"].append((chosen_rewards - rejected_rewards).mean().item())
+        metrics["logps/chosen"].append(gather(chosen_logps).mean().item())
+        metrics["logps/rejected"].append(gather(rejected_logps).mean().item())
+
+        queried = gather(queried)
+        metrics["queries/fraction"].append(queried.mean().item())
+        if mode == "train":
+            self.queried_labels += int(queried.sum().item())
+            metrics["queries/total"] = [float(self.queried_labels)]

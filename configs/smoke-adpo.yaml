@@ -1,0 +1,50 @@
+# Smoke test on one RTX 3090: does ADPO train end to end, how much memory and
+# time does it take, and does its query fraction move? Not a result. Identical
+# to smoke-dpo.yaml except for gamma and output_dir.
+#
+#   uv run python scripts/train.py --config configs/smoke-adpo.yaml
+#
+# Paper values (Ji, He & Gu 2024, appendix B) where they carry over: beta,
+# gamma, learning rate, linear schedule, warm-up, one epoch. The model, the
+# 1000 pairs and the batch of 4 (paper: 64) are the smoke test's own, so that
+# it runs a few hundred steps.
+
+# Model
+model_name_or_path: Qwen/Qwen2.5-0.5B-Instruct
+# Weights in float32, so that steps of 5e-7 are not rounded away; bf16 below
+# runs the arithmetic in bfloat16.
+dtype: float32
+
+# Pairs
+train_size: 1000
+eval_size: 200
+
+# Loss
+beta: 0.1
+gamma: 1.3
+
+# Optimisation
+learning_rate: 5.0e-7
+lr_scheduler_type: linear
+warmup_steps: 0.1
+num_train_epochs: 1
+# Batches of 4 pairs, as 2 accumulated twice: with a vocabulary of 152k
+# tokens, the float32 logits of one pair at 1024 tokens take 1.2 GB, and a
+# 3090 that also drives a desktop has about 16 GB to spare.
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 2
+per_device_eval_batch_size: 2
+gradient_checkpointing: true
+bf16: true
+max_length: 1024
+# Reference log-probabilities once up front, so no second model sits in memory.
+precompute_ref_log_probs: true
+
+# Logging
+eval_strategy: steps
+eval_steps: 50
+logging_steps: 10
+save_strategy: "no"
+report_to: mlflow
+seed: 42
+output_dir: runs/smoke-adpo
