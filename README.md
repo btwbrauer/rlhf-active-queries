@@ -4,29 +4,58 @@ Group project for Reinforcement Learning (Prof. Giorgia Ramponi, UZH), autumn se
 
 **Paper:** Ji, He & Gu, *Reinforcement Learning from Human Feedback with Active Queries*, TMLR 2024 ([arXiv:2402.09401](https://arxiv.org/abs/2402.09401)), project P28 in the course. Its algorithm ADPO trains like DPO, but asks for a preference label only where the policy is unsure which answer is better, and otherwise trains on its own prediction. The paper reports DPO's quality with a fraction of the labels.
 
-**Status:** scaffold. ADPO is implemented on TRL and tested against the authors' code, nothing has been trained yet. [docs/open-questions.md](docs/open-questions.md) lists what is still open.
+**Status:** ADPO is implemented on TRL and tested against the authors' code. Training and evaluation run end to end; so far only as smoke tests on one RTX 3090, which check the pipeline and are no results. [docs/open-questions.md](docs/open-questions.md) lists what is still open.
 
 ## Setup
 
-Dependencies are locked in `uv.lock`, so every machine resolves the same versions. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [just](https://just.systems/man/en/packages.html), then:
+You need git, [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/). uv fetches Python 3.13 and every package at the version `uv.lock` pins, so every machine runs the same environment. The [GitHub CLI](https://cli.github.com/) `gh` is the easiest way to clone this private repository and push to it.
+
+On Windows, in PowerShell, with [Scoop](https://scoop.sh/):
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
+scoop install git uv just gh
+```
+
+On macOS, with [Homebrew](https://brew.sh/):
 
 ```sh
-just setup   # .venv from uv.lock, with Python 3.13 fetched by uv if missing
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+brew install uv just gh
+```
+
+On Linux, uv's installer, just from PyPI through uv, and `gh` from the distribution's packages:
+
+```sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv tool install rust-just
+```
+
+On NixOS, `direnv allow` or `nix develop` in the repository provides all of it. Then, on every system:
+
+```sh
+gh auth login                             # once, also lets git push over HTTPS
+gh repo clone btwbrauer/rl-hs26-project
+cd rl-hs26-project
+just setup   # .venv from uv.lock, with Python 3.13 fetched by uv
 just check   # ruff, basedpyright and pytest, before every push
 ```
 
-On Linux and Windows, torch is the build for CUDA 13.0, which needs an NVIDIA driver from 580 on. On NixOS, `direnv allow` (or `nix develop`) provides uv and just. The recipes run the same in sh and in Windows PowerShell, and they are plain uv commands, so they also work by hand without just.
+`just` alone lists every recipe. They run the same in sh and in Windows PowerShell, and they are plain uv commands, so they also work by hand without just.
+
+`just check` needs no GPU. Training does: on Linux and Windows, torch is the build for CUDA 13.0, which needs an NVIDIA driver from 580 on, and macOS runs on the CPU and Apple's GPU. The smoke configs fully fine-tune a 0.5B model and take about 22 GB of GPU memory, an RTX 3090 or 4090; with less, they run on RenkuLab.
 
 ## Training
 
 One YAML file describes one run:
 
 ```sh
-uv run python scripts/train.py --config configs/smoke-dpo.yaml
-uv run python scripts/train.py --config configs/smoke-adpo.yaml
+just train configs/smoke-dpo.yaml
+just train configs/smoke-adpo.yaml
 ```
 
-Any setting can be overridden on the command line, for example `--gamma 1.5`. Without `gamma` the run is DPO. Output goes to `runs/<name>/`, which git ignores, and the run's log to `runs/<name>/trainer_state.json`.
+Any setting can be overridden on the command line, for example `just train configs/smoke-adpo.yaml --gamma 1.5`. Without `gamma` the run is DPO. Output goes to `runs/<name>/`, which git ignores, and the run's log to `runs/<name>/trainer_state.json`.
 
 Every run also logs its settings, metrics and git commit to MLflow, as a run named after its output directory in the experiment `rl-hs26-p28`. Without a server MLflow writes to `mlflow.db` in the repository, which git ignores, and `just mlflow` shows the runs at <http://127.0.0.1:5001>. To log to a shared server instead, set `MLFLOW_TRACKING_URI` to its address.
 
@@ -35,8 +64,8 @@ Every run also logs its settings, metrics and git commit to MLflow, as a run nam
 `scripts/evaluate.py` runs the paper's objective benchmarks through [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness), with the paper's settings: ARC-Challenge with 25 solved examples in the prompt, HellaSwag with 10 and TruthfulQA with none, scored by `acc_norm`, `acc_norm` and `mc2`.
 
 ```sh
-uv run python scripts/evaluate.py --model runs/smoke-adpo
-uv run python scripts/evaluate.py --model alignment-handbook/zephyr-7b-sft-full
+just evaluate runs/smoke-adpo
+just evaluate alignment-handbook/zephyr-7b-sft-full
 ```
 
 The model is a directory that `train.py` wrote, or a checkpoint on the Hugging Face Hub. lm-eval's full results go to `runs/<name>/eval/`, the scores with their standard errors to MLflow, into the training run of the same name if there is one, so that a model's benchmarks sit next to the labels it queried. `--limit 20` scores only the first 20 questions of each benchmark, as a smoke test, and logs nothing to MLflow. AlpacaEval and MT-Bench, which need GPT-4 as the judge, are not part of it.
