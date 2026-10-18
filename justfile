@@ -28,6 +28,11 @@ test:
 # Lint, type-check and test, before every push.
 check: lint types test
 
+# Browse the runs in mlflow.db at http://127.0.0.1:5001; macOS's AirPlay
+# receiver holds MLflow's default port 5000.
+mlflow:
+    uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5001
+
 # Preview the intro video at 480p, or only the scenes named, as in
 # `just video SlotMachines`. Manim is not a uv dependency, see video/README.md.
 video *scenes="Intro":

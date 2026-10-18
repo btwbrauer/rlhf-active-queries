@@ -5,6 +5,7 @@ description = "Reproducibility study for Reinforcement Learning, HS26 (Ramponi, 
 requires-python = ">=3.13"
 dependencies = [
     "datasets>=5.0.1",
+    "mlflow>=3.17.1",
     "peft>=0.21.2",
     "torch>=2.14.1",
     "transformers>=5.18.0",

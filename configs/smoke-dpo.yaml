@@ -39,6 +39,6 @@ eval_strategy: steps
 eval_steps: 50
 logging_steps: 10
 save_strategy: "no"
-report_to: none
+report_to: mlflow
 seed: 42
 output_dir: runs/smoke-dpo

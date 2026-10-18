@@ -17,3 +17,8 @@ runs/
 
 # Manim renders
 media/
+
+# MLflow, when no server is set (see README)
+mlflow.db
+mlruns/
+mlartifacts/

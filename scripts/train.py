@@ -4,10 +4,13 @@
 
 Every field of PairsArguments below, of ADPOConfig and of TRL's ModelConfig
 can be set in the YAML file and overridden on the command line, for example
-``--gamma 1.5``. The run's log ends up in <output_dir>/trainer_state.json.
+``--gamma 1.5``. The run's log ends up in <output_dir>/trainer_state.json, and
+in MLflow when the config says ``report_to: mlflow``.
 """
 
+import os
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, cast
 
 from datasets import Dataset
@@ -43,6 +46,13 @@ def main() -> None:
     )
     if model_args.model_name_or_path is None:
         raise ValueError("model_name_or_path is required")
+
+    # One MLflow experiment for the project, one run per output directory and
+    # named after it. Without MLFLOW_TRACKING_URI, MLflow writes to mlflow.db
+    # in the working directory, which `just mlflow` shows.
+    os.environ.setdefault("MLFLOW_EXPERIMENT_NAME", "rl-hs26-p28")
+    if training_args.run_name is None and training_args.output_dir is not None:
+        training_args.run_name = Path(training_args.output_dir).name
 
     model_init_kwargs: dict[str, Any] = {
         "revision": model_args.model_revision,

@@ -28,6 +28,8 @@ uv run python scripts/train.py --config configs/smoke-adpo.yaml
 
 Any setting can be overridden on the command line, for example `--gamma 1.5`. Without `gamma` the run is DPO. Output goes to `runs/<name>/`, which git ignores, and the run's log to `runs/<name>/trainer_state.json`.
 
+Every run also logs its settings, metrics and git commit to MLflow, as a run named after its output directory in the experiment `rl-hs26-p28`. Without a server MLflow writes to `mlflow.db` in the repository, which git ignores, and `just mlflow` shows the runs at <http://127.0.0.1:5001>. To log to a shared server instead, set `MLFLOW_TRACKING_URI` to its address.
+
 ## Layout
 
 | Path | What it holds |
