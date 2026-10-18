@@ -5,11 +5,12 @@
 Every field of PairsArguments below, of ADPOConfig and of TRL's ModelConfig
 can be set in the YAML file and overridden on the command line, for example
 ``--gamma 1.5``. The run's log ends up in <output_dir>/trainer_state.json, and
-in MLflow when the config says ``report_to: mlflow``.
+in MLflow when the config says ``report_to: mlflow``. Its record for the group,
+settings, commit, hardware and curves, goes to results/<name>-<start>.json.
 """
 
 import os
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, cast
 
@@ -19,6 +20,7 @@ from trl.trainer.model_config import ModelConfig
 from trl.trainer.utils import get_peft_config, get_quantization_config
 
 from adpo.data import ULTRAFEEDBACK, load_pairs
+from adpo.results import changed, now, record_training
 from adpo.tracking import experiment
 from adpo.trainer import ADPOConfig, ADPOTrainer
 
@@ -47,14 +49,16 @@ def main() -> None:
     )
     if model_args.model_name_or_path is None:
         raise ValueError("model_name_or_path is required")
+    if training_args.output_dir is None:
+        raise ValueError("output_dir is required")
+    output_dir = Path(training_args.output_dir)
 
     # One MLflow experiment for the project, which transformers' callback reads
     # from the environment, and one run per output directory, named after it.
     # Without MLFLOW_TRACKING_URI, MLflow writes to mlflow.db in the working
     # directory, which `just mlflow` shows.
     os.environ["MLFLOW_EXPERIMENT_NAME"] = experiment()
-    if training_args.run_name is None and training_args.output_dir is not None:
-        training_args.run_name = Path(training_args.output_dir).name
+    name = training_args.run_name = training_args.run_name or output_dir.name
 
     model_init_kwargs: dict[str, Any] = {
         "revision": model_args.model_revision,
@@ -78,9 +82,24 @@ def main() -> None:
         quantization_config=get_quantization_config(model_args),
         peft_config=get_peft_config(model_args),
     )
+    started = now()
     trainer.train(resume_from_checkpoint=training_args.resume_from_checkpoint)
     trainer.save_state()
     trainer.save_model(training_args.output_dir)
+
+    # The record git shares: results/<name>-<start>.json, see adpo/results.py.
+    if trainer.is_world_process_zero():
+        record_training(
+            output_dir,
+            name=name,
+            settings={
+                **changed(asdict(pairs_args), PairsArguments),
+                **changed(training_args.to_dict(), ADPOConfig),
+                **changed(asdict(model_args), ModelConfig),
+            },
+            history=trainer.state.log_history,
+            started=started,
+        )
 
 
 if __name__ == "__main__":

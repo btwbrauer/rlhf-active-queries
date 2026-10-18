@@ -4,10 +4,11 @@
     uv run python scripts/evaluate.py --model alignment-handbook/zephyr-7b-sft-full
 
 The model is a directory that train.py wrote, or a checkpoint on the Hugging
-Face Hub. lm-eval's full results go to runs/<name>/eval/, the scores to MLflow,
-into the training run of the same name when there is one. ``--limit 20`` scores
-only the first 20 questions of each benchmark, as a smoke test, and leaves
-MLflow alone, since such scores compare with nothing.
+Face Hub. lm-eval's full results go to runs/<name>/eval/. The scores join the
+results file of the run that trained the model, and its run in MLflow; a model
+from the Hub gets a file and a run of its own. ``--limit 20`` scores only the
+first 20 questions of each benchmark, as a smoke test, and records nothing,
+since such scores compare with nothing.
 """
 
 import json
@@ -22,6 +23,7 @@ from lm_eval.utils import handle_non_serializable
 from trl.scripts.utils import TrlParser
 
 from adpo.evaluation import BENCHMARKS, evaluate, scores
+from adpo.results import record_benchmarks
 from adpo.tracking import log_scores
 
 
@@ -85,7 +87,9 @@ def main() -> None:
     print(f"{'average':24} {100 * summary['benchmarks/average']:6.2f}")
 
     if args.limit is None:
-        log_scores(name, summary, {"eval.lm_eval": version("lm_eval"), "eval.dtype": args.dtype})
+        evaluation = {"lm_eval": version("lm_eval"), "dtype": args.dtype}
+        record_benchmarks(args.model, summary, evaluation)
+        log_scores(name, summary, {f"eval.{key}": value for key, value in evaluation.items()})
 
 
 if __name__ == "__main__":

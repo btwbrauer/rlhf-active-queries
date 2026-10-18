@@ -55,9 +55,9 @@ just train configs/smoke-dpo.yaml
 just train configs/smoke-adpo.yaml
 ```
 
-Any setting can be overridden on the command line, for example `just train configs/smoke-adpo.yaml --gamma 1.5`. Without `gamma` the run is DPO. Output goes to `runs/<name>/`, which git ignores, and the run's log to `runs/<name>/trainer_state.json`.
+Any setting can be overridden on the command line, for example `just train configs/smoke-adpo.yaml --gamma 1.5`. Without `gamma` the run is DPO. Output goes to `runs/<name>/`, which git ignores, and the run's log to `runs/<name>/trainer_state.json`. The run's record for the group goes to `results/`, which git shares: one small JSON file per run with its settings, commit, hardware, curves and, once evaluated, its benchmark scores. [results/README.md](results/README.md) says more.
 
-Every run also logs its settings, metrics and git commit to MLflow, as a run named after its output directory in the experiment `rl-hs26-p28`. Without a server MLflow writes to `mlflow.db` in the repository, which git ignores, and `just mlflow` shows the runs at <http://127.0.0.1:5001>. To log to a shared server instead, set `MLFLOW_TRACKING_URI` to its address.
+Every run also logs to MLflow as it trains, as a run named after its output directory in the experiment `rl-hs26-p28`. Without a server MLflow writes to `mlflow.db` in the repository, which git ignores. `just mlflow` loads every file in `results/` into the experiment `rl-hs26-p28-results` and then shows both at <http://127.0.0.1:5001>, so that after a `git pull` everyone sees everyone's runs. To log to a shared server instead, set `MLFLOW_TRACKING_URI` to its address.
 
 ## Evaluation
 
@@ -68,16 +68,17 @@ just evaluate runs/smoke-adpo
 just evaluate alignment-handbook/zephyr-7b-sft-full
 ```
 
-The model is a directory that `train.py` wrote, or a checkpoint on the Hugging Face Hub. lm-eval's full results go to `runs/<name>/eval/`, the scores with their standard errors to MLflow, into the training run of the same name if there is one, so that a model's benchmarks sit next to the labels it queried. `--limit 20` scores only the first 20 questions of each benchmark, as a smoke test, and logs nothing to MLflow. AlpacaEval and MT-Bench, which need GPT-4 as the judge, are not part of it.
+The model is a directory that `train.py` wrote, or a checkpoint on the Hugging Face Hub. lm-eval's full results go to `runs/<name>/eval/`. The scores with their standard errors join the run's results file and its run in MLflow, so that a model's benchmarks sit next to the labels it queried; a checkpoint from the Hub gets a file and a run of its own. `--limit 20` scores only the first 20 questions of each benchmark, as a smoke test, and records nothing. AlpacaEval and MT-Bench, which need GPT-4 as the judge, are not part of it.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `src/adpo/` | `loss.py`, the ADPO loss; `trainer.py`, `ADPOTrainer` on TRL; `data.py`, the preference pairs; `evaluation.py`, the paper's benchmarks; `tracking.py`, the MLflow runs |
-| `scripts/` | entry points, `train.py` and `evaluate.py` |
+| `src/adpo/` | `loss.py`, the ADPO loss; `trainer.py`, `ADPOTrainer` on TRL; `data.py`, the preference pairs; `evaluation.py`, the paper's benchmarks; `results.py`, the results files; `tracking.py`, the MLflow runs |
+| `scripts/` | entry points: `train.py`, `evaluate.py`, and `import_results.py`, which `just mlflow` runs |
 | `configs/` | one YAML file per run |
-| `tests/` | the loss against the authors' code, the trainer against TRL's DPO, the benchmark scores and the run they join |
+| `results/` | one JSON file per run, the record git shares; [results/README.md](results/README.md) |
+| `tests/` | the loss against the authors' code, the trainer against TRL's DPO, the benchmark scores, the results files and the MLflow runs they become |
 | `docs/` | [original-code.md](docs/original-code.md), what the authors' code does and where it disagrees with the paper; [design.md](docs/design.md), how ADPO sits on TRL; [open-questions.md](docs/open-questions.md) |
 | `notes/theory/` | the dueling-bandit analysis behind ADPO |
 | `poster/` | the poster |

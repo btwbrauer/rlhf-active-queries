@@ -28,7 +28,7 @@ torch is locked to the build for CUDA 13.0, which needs an NVIDIA driver from 58
 
 ## 5. Seeds, logging and results
 
-How many seeds per configuration, where raw results live, and how every figure on the poster traces back to the run that produced it. Each run logs to `runs/<name>/trainer_state.json` and to MLflow, both outside git; without a server, MLflow writes to the local `mlflow.db`, so only whoever ran a run sees it. Open: one MLflow server for the whole group, or the numbers behind the poster exported into the repository.
+How many seeds per configuration, where raw results live, and how every figure on the poster traces back to the run that produced it. Each run logs to `runs/<name>/trainer_state.json` and to MLflow, both outside git, and writes its record to `results/`, which git shares and `just mlflow` loads into everyone's MLflow; the poster's figures should be drawn from those files. Open: how many seeds, and whether the group also wants a shared MLflow server, to follow runs while they train.
 
 ## 6. The poster
 

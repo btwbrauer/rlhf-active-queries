@@ -44,9 +44,13 @@ train config *args:
 evaluate model *args:
     uv run python scripts/evaluate.py --model {{ model }} {{ args }}
 
+# Load every file in results/ into the local MLflow, as the experiment rl-hs26-p28-results.
+mlflow-import:
+    uv run python scripts/import_results.py
+
 # Not on MLflow's default port 5000, which macOS's AirPlay receiver holds.
-# Browse the runs in mlflow.db at http://127.0.0.1:5001.
-mlflow:
+# Browse the group's runs and your own at http://127.0.0.1:5001, after importing results/.
+mlflow: mlflow-import
     uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5001
 
 # `just video SlotMachines` previews one scene. Manim is not a uv dependency, see video/README.md.
