@@ -36,6 +36,10 @@ Without `gamma` the trainer runs DPO and queries every label, with `gamma` it ru
 
 The total lives in memory, so a run resumed from a checkpoint counts from zero again. Over more than one epoch a pair can be queried more than once and is counted each time, where a real annotator would be asked once. The paper trains for a single epoch.
 
+## Hardware
+
+Every run trains on one RTX 3090 with 24 GB, of which the desktop it also drives takes about 8. Full fine-tuning in float32 costs 16 bytes per parameter, for the weights, their gradients and Adam's two moments, so it fits a model of about 0.5B parameters, as in the smoke tests. The study's model of 1.5B parameters therefore trains with LoRA, as the paper's own ablations do (appendices C and D); a 7B model would need QLoRA.
+
 ## Numerics
 
 The smoke configs load the weights in float32 and set `bf16: true`, which runs the forward pass under autocast. Weights stored in bfloat16 would lose the updates: near 0.01, bfloat16 resolves steps of about 6e-5, while an Adam step at a learning rate of 5e-7 is about 5e-7 and rounds away. Under `bf16: true`, Accelerate also casts the model's outputs back to float32 (`Accelerator.prepare_model`), so the log-probabilities are summed in float32. That matters for ADPO, which compares γ against a sum of hundreds of token log-probabilities.

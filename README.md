@@ -44,7 +44,7 @@ just check   # ruff, basedpyright and pytest, before every push
 
 `just` alone lists every recipe. They run the same in sh and in Windows PowerShell, and they are plain uv commands, so they also work by hand without just.
 
-`just check` needs no GPU. Training does: on Linux and Windows, torch is the build for CUDA 13.0, which needs an NVIDIA driver from 580 on, and macOS runs on the CPU and Apple's GPU. The smoke configs fully fine-tune a 0.5B model and take about 22 GB of GPU memory, an RTX 3090 or 4090; with less, they run on RenkuLab.
+`just check` needs no GPU. Training does: on Linux and Windows, torch is the build for CUDA 13.0, which needs an NVIDIA driver from 580 on, and macOS runs on the CPU and Apple's GPU. The smoke configs fully fine-tune a 0.5B model and take about 22 GB of GPU memory, an RTX 3090 or 4090. Every run of the study trains on one RTX 3090.
 
 ## Training
 
