@@ -69,9 +69,14 @@ def record_training(
     settings: Mapping[str, Any],
     history: Iterable[Mapping[str, Any]],
     started: datetime,
+    source: Mapping[str, Any],
     directory: Path = RESULTS,
 ) -> Path:
-    """Write a training run's results file, and point its output directory at it."""
+    """Write a training run's results file, and point its output directory at it.
+
+    ``source`` is the run's :func:`provenance`, taken as it started. By its end,
+    hours later, the checkout may hold work that the run never ran.
+    """
     path = directory / f"{name}-{started:%Y%m%d-%H%M%S}.json"
     write(
         path,
@@ -79,7 +84,7 @@ def record_training(
             "run": name,
             "started": started.isoformat(timespec="seconds"),
             "finished": now().isoformat(timespec="seconds"),
-            **provenance(),
+            **source,
             "settings": dict(settings),
             "history": list(history),
         },

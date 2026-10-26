@@ -10,6 +10,7 @@ from mlflow.tracking import MlflowClient
 from adpo.results import IMPORTED, changed, import_results, record_benchmarks, record_training
 
 STARTED = datetime(2026, 10, 18, 1, 2, 3, tzinfo=UTC)
+SOURCE = {"commit": "0cd6a3e", "dirty": False, "device": "cpu", "torch": "2.14.1"}
 
 
 @dataclass
@@ -28,8 +29,15 @@ def train(tmp_path: Path, name: str, queries: list[int]) -> Path:
         settings={"gamma": 1.3},
         history=[{"step": 10 * (i + 1), "queries/total": q} for i, q in enumerate(queries)],
         started=STARTED,
+        source=SOURCE,
         directory=tmp_path / "results",
     )
+
+
+def test_a_run_records_the_commit_it_started_from(tmp_path: Path) -> None:
+    # Not the checkout's commit at the end, which may hold later work.
+    record = json.loads(train(tmp_path, "smoke-adpo", [40]).read_text())
+    assert {key: record[key] for key in SOURCE} == SOURCE
 
 
 def test_only_settings_off_their_defaults_are_recorded() -> None:

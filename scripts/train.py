@@ -20,7 +20,7 @@ from trl.trainer.model_config import ModelConfig
 from trl.trainer.utils import get_peft_config, get_quantization_config
 
 from adpo.data import ULTRAFEEDBACK, load_pairs
-from adpo.results import changed, now, record_training
+from adpo.results import changed, now, provenance, record_training
 from adpo.tracking import experiment
 from adpo.trainer import ADPOConfig, ADPOTrainer
 
@@ -56,6 +56,8 @@ def main() -> None:
     if training_args.output_dir is None:
         raise ValueError("output_dir is required")
     output_dir = Path(training_args.output_dir)
+    # The commit the code was just imported from, for the record at the end.
+    started, source = now(), provenance()
 
     # One MLflow experiment for the project, which transformers' callback reads
     # from the environment, and one run per output directory, named after it.
@@ -92,7 +94,6 @@ def main() -> None:
         quantization_config=get_quantization_config(model_args),
         peft_config=get_peft_config(model_args),
     )
-    started = now()
     trainer.train(resume_from_checkpoint=training_args.resume_from_checkpoint)
     trainer.save_state()
     trainer.save_model(training_args.output_dir)
@@ -109,6 +110,7 @@ def main() -> None:
             },
             history=trainer.state.log_history,
             started=started,
+            source=source,
         )
 
 
