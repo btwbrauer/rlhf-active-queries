@@ -83,3 +83,18 @@ def test_mlflow_follows_the_results_files(tmp_path: Path, mlflow_client: MlflowC
     assert run.data.metrics["hellaswag/acc_norm"] == 0.5
     history = mlflow_client.get_metric_history(run.info.run_id, "queries/total")
     assert [(m.step, m.value) for m in history] == [(10, 40.0), (20, 75.0)]
+
+
+def test_scores_per_question_keep_one_line_per_benchmark(tmp_path: Path) -> None:
+    per_question = {"arc_challenge/acc_norm": [1.0, 0.0, 1.0], "truthfulqa_mc2/acc": [0.25, 1e-05]}
+    path = record_benchmarks(
+        "org/model",
+        {"arc_challenge/acc_norm": 2 / 3},
+        {},
+        per_question=per_question,
+        directory=tmp_path,
+    )
+    text = path.read_text()
+    assert '"arc_challenge/acc_norm": [1.0, 0.0, 1.0]' in text
+    assert '"truthfulqa_mc2/acc": [0.25, 1e-05]' in text
+    assert json.loads(text)["per_question"] == per_question

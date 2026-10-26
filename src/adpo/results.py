@@ -3,13 +3,15 @@
 MLflow's database is binary and changes with every run, so git cannot merge it
 and every machine keeps its own. What the group and the poster need from a run
 goes into a text file instead: the settings that differ from the defaults, the
-commit and hardware the run used, the curves it logged and its benchmark scores.
+commit and hardware the run used, the curves it logged and its benchmark scores,
+overall and per question.
 The file is named after the run and the second it started, so that two people's
 runs never touch the same file. import_results() loads every file into the
 local MLflow, so that each machine shows the whole group's runs.
 """
 
 import json
+import re
 import subprocess
 from collections.abc import Iterable, Mapping
 from dataclasses import MISSING, fields
@@ -31,6 +33,9 @@ IMPORTED = f"{EXPERIMENT}-results"
 POINTER = "results.txt"
 # Settings that describe the machine, the moment or a secret, not the run.
 UNRECORDED = frozenset({"logging_dir", "hub_token"})
+# A list of numbers as json.dumps indents it, one per line. Only a list breaks
+# lines in JSON, never a string, so no text inside a string can match.
+NUMBERS = re.compile(r"\[\n\s*(-?[\d.eE+-]+(?:,\n\s*-?[\d.eE+-]+)*)\n\s*\]")
 
 
 def changed(values: Mapping[str, Any], cls: type[Any]) -> dict[str, Any]:
@@ -88,12 +93,15 @@ def record_benchmarks(
     scores: Mapping[str, float],
     evaluation: Mapping[str, str],
     *,
+    per_question: Mapping[str, list[float]] | None = None,
     directory: Path = RESULTS,
 ) -> Path:
     """Add benchmark scores to the results file of the run that trained model.
 
-    A model that no run on this machine trained, a checkpoint from the Hugging
-    Face Hub for instance, gets a results file of its own.
+    ``per_question`` holds each benchmark's score on every question, for
+    paired tests between models. A model that no run on this machine trained,
+    a checkpoint from the Hugging Face Hub for instance, gets a results file
+    of its own.
     """
     pointer = Path(model) / POINTER
     path = Path(pointer.read_text().strip()) if pointer.is_file() else None
@@ -104,6 +112,8 @@ def record_benchmarks(
         path = directory / f"{name}-{now():%Y%m%d-%H%M%S}.json"
         record = {"run": name, "model": model, **provenance()}
     record["benchmarks"] = dict(scores)
+    if per_question is not None:
+        record["per_question"] = dict(per_question)
     record["evaluation"] = dict(evaluation)
     write(path, record)
     return path
@@ -210,5 +220,14 @@ def git(*args: str) -> str | None:
 
 
 def write(path: Path, record: Mapping[str, Any]) -> None:
+    """Write record as indented JSON, but each list of numbers on a single line.
+
+    A run's scores per question come to ten thousand numbers for HellaSwag,
+    which at one per line would bury the rest of the file and its diffs.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(record, indent=2, default=str) + "\n")
+    text = NUMBERS.sub(
+        lambda match: "[" + ", ".join(n.strip() for n in match[1].split(",")) + "]",
+        json.dumps(record, indent=2, default=str),
+    )
+    path.write_text(text + "\n")

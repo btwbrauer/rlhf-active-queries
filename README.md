@@ -68,7 +68,7 @@ just evaluate runs/smoke-adpo
 just evaluate alignment-handbook/zephyr-7b-sft-full
 ```
 
-The model is a directory that `train.py` wrote, or a checkpoint on the Hugging Face Hub. lm-eval's full results go to `runs/<name>/eval/`. The scores with their standard errors join the run's results file and its run in MLflow, so that a model's benchmarks sit next to the labels it queried; a checkpoint from the Hub gets a file and a run of its own. `--limit 20` scores only the first 20 questions of each benchmark, as a smoke test, and records nothing. AlpacaEval and MT-Bench, which need GPT-4 as the judge, are not part of it.
+The model is a directory that `train.py` wrote, or a checkpoint on the Hugging Face Hub. A directory with a LoRA adapter is scored on top of its base model, loaded by `adpo.evaluation` rather than through lm-eval's `peft` setting, which would first cut Qwen's embeddings to the size of its tokenizer. lm-eval's results go to `runs/<name>/eval/`. The scores with their standard errors, and every question's score for paired tests between models, join the run's results file and its run in MLflow, so that a model's benchmarks sit next to the labels it queried; a checkpoint from the Hub gets a file and a run of its own. `--limit 20` scores only the first 20 questions of each benchmark, as a smoke test, and records nothing. AlpacaEval and MT-Bench, which need GPT-4 as the judge, are not part of it.
 
 ## Poster and report
 

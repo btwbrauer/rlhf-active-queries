@@ -4,11 +4,12 @@
     uv run python scripts/evaluate.py --model alignment-handbook/zephyr-7b-sft-full
 
 The model is a directory that train.py wrote, or a checkpoint on the Hugging
-Face Hub. lm-eval's full results go to runs/<name>/eval/. The scores join the
-results file of the run that trained the model, and its run in MLflow; a model
-from the Hub gets a file and a run of its own. ``--limit 20`` scores only the
-first 20 questions of each benchmark, as a smoke test, and records nothing,
-since such scores compare with nothing.
+Face Hub; a directory with a LoRA adapter is benchmarked on top of its base
+model. lm-eval's results go to runs/<name>/eval/. The scores, overall and per
+question, join the results file of the run that trained the model, and its run
+in MLflow; a model from the Hub gets a file and a run of its own. ``--limit
+20`` scores only the first 20 questions of each benchmark, as a smoke test,
+and records nothing, since such scores compare with nothing.
 """
 
 import json
@@ -22,7 +23,7 @@ from lm_eval.models.huggingface import HFLM
 from lm_eval.utils import handle_non_serializable
 from trl.scripts.utils import TrlParser
 
-from adpo.evaluation import BENCHMARKS, evaluate, scores
+from adpo.evaluation import BENCHMARKS, evaluate, load_model, per_question, scores
 from adpo.results import record_benchmarks
 from adpo.tracking import log_scores
 
@@ -61,23 +62,28 @@ def main() -> None:
     dataclass_types: list[Any] = [EvalArguments]
     (args,) = cast(tuple[EvalArguments], TrlParser(dataclass_types).parse_args_and_config())
     name = Path(args.model).name
+    device = args.device or available_device()
 
     # lm-eval's model registry hides HFLM's parameters from type checkers, and
     # this, its own way to build a model from settings, keeps the types intact.
-    lm = HFLM.create_from_arg_obj(
-        {
-            "pretrained": args.model,
-            "dtype": args.dtype,
-            "batch_size": args.batch_size,
-            "device": args.device or available_device(),
-        }
+    # A model loaded here goes in as it is, with the tokenizer saved beside its
+    # adapter.
+    model = load_model(args.model, dtype=args.dtype, device=device)
+    settings: dict[str, Any] = (
+        {"pretrained": model, "dtype": args.dtype, "device": device}
+        if isinstance(model, str)
+        else {"pretrained": model, "tokenizer": args.model}
     )
+    lm = HFLM.create_from_arg_obj({**settings, "batch_size": args.batch_size})
     results = evaluate(lm, limit=args.limit)
 
     out = Path("runs") / name / "eval"
     out.mkdir(parents=True, exist_ok=True)
     for task, result in results.items():
-        text = json.dumps(result, indent=2, default=handle_non_serializable)
+        # The samples repeat every prompt in full, over a hundred megabytes for
+        # HellaSwag; the scores per question go to the results file instead.
+        kept = {key: value for key, value in result.items() if key != "samples"}
+        text = json.dumps(kept, indent=2, default=handle_non_serializable)
         (out / f"{task}.json").write_text(text)
 
     summary = scores(results)
@@ -88,7 +94,7 @@ def main() -> None:
 
     if args.limit is None:
         evaluation = {"lm_eval": version("lm_eval"), "dtype": args.dtype}
-        record_benchmarks(args.model, summary, evaluation)
+        record_benchmarks(args.model, summary, evaluation, per_question=per_question(results))
         log_scores(name, summary, {f"eval.{key}": value for key, value in evaluation.items()})
 
 
