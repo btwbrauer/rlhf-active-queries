@@ -6,7 +6,8 @@ from typing import Any, cast, override
 
 from peft import PeftModel
 from torch import Tensor, nn
-from transformers import PreTrainedModel
+from transformers import PreTrainedModel, set_seed
+from transformers.trainer_utils import enable_full_determinism
 from trl.trainer.dpo_config import DPOConfig
 from trl.trainer.dpo_trainer import DPOTrainer
 from trl.trainer.utils import selective_log_softmax
@@ -80,6 +81,13 @@ class ADPOTrainer(DPOTrainer):
     def __init__(
         self, model: str | PreTrainedModel | PeftModel, *, args: ADPOConfig, **kwargs: Any
     ) -> None:
+        # TRL wraps the model in a PEFT adapter before Trainer.__init__ seeds the
+        # run, so without seeding here the adapter's random initialisation would
+        # not follow the run's seed.
+        if args.full_determinism:
+            enable_full_determinism(args.seed)
+        else:
+            set_seed(args.seed)
         super().__init__(model, args=args, **kwargs)
         self.gamma = args.gamma
         self.pseudo_labels = args.pseudo_labels

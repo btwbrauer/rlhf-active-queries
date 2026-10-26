@@ -7,6 +7,7 @@ from typing import Any, cast
 import pytest
 import torch
 from datasets import Dataset
+from peft import LoraConfig
 from torch import Tensor
 from transformers import AutoModelForCausalLM, PreTrainedModel
 from trl.trainer.dpo_config import DPOConfig
@@ -99,6 +100,25 @@ def test_queries_are_counted(tmp_path: Path, gamma: float | None, pseudo_labels:
     else:
         # One step later the margins exceed a γ this small, and labels go unqueried.
         assert totals[1] < 8
+
+
+def lora_weights(tmp_path: Path, seed: int) -> list[Tensor]:
+    """The randomly initialised half of a LoRA adapter on the tiny model, under seed."""
+    trainer = ADPOTrainer(
+        TINY_MODEL,
+        args=ADPOConfig(**settings(tmp_path, seed=seed)),
+        train_dataset=pairs(),
+        peft_config=LoraConfig(r=4, lora_alpha=8, target_modules="all-linear"),
+    )
+    assert trainer.model is not None
+    return [p.detach().clone() for n, p in trainer.model.named_parameters() if "lora_A" in n]
+
+
+def test_the_seed_decides_the_adapter(tmp_path: Path) -> None:
+    first, again, other = (lora_weights(tmp_path, seed) for seed in (0, 0, 1))
+    assert first
+    assert all(map(torch.equal, first, again))
+    assert not all(map(torch.equal, first, other))
 
 
 def test_config_refuses_other_losses(tmp_path: Path) -> None:
