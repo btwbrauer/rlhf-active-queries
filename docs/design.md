@@ -38,7 +38,7 @@ The total lives in memory. A run resumed from a checkpoint takes it up from the 
 
 ## Hardware
 
-Every run trains on one RTX 3090 with 24 GB, of which the desktop it also drives takes about 8. Full fine-tuning in float32 costs 16 bytes per parameter, for the weights, their gradients and Adam's two moments, so it fits a model of about 0.5B parameters, as in the smoke tests. The study's model of 1.5B parameters therefore trains with LoRA, as the paper's own ablations do (appendices C and D); a 7B model would need QLoRA.
+Every run trains on one RTX 3090 with 24 GB, of which the desktop it also drives takes about 8. Full fine-tuning in float32 costs 16 bytes per parameter, for the weights, their gradients and Adam's two moments, so it fits a model of about 0.5B parameters, as in the smoke tests. The study's model of 1.5B parameters therefore trains with LoRA, as the paper's own ablations do (appendices C and D); a 7B model would need QLoRA. With LoRA it trains two pairs at a time, since Accelerate's float32 copy of the logits of four pairs over Qwen's 152k tokens alone takes 4.6 GB. Two pairs peak at about 11 GB and train 2.1 pairs per second, so one epoch over the 61,135 pairs of UltraFeedback takes about 8 hours.
 
 ## Numerics
 

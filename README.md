@@ -48,14 +48,16 @@ just check   # ruff, basedpyright and pytest, before every push
 
 ## Training
 
-One YAML file describes one run:
+One YAML file describes one run. The study has three, one per arm of its claims, all on `AIR-hl/Qwen2.5-1.5B-ultrachat200k` with LoRA as in the paper's appendix C; each takes about 8 hours on an RTX 3090. The two smoke configs check the pipeline in a few minutes:
 
 ```sh
-just train configs/smoke-dpo.yaml
+just train configs/dpo.yaml
+just train configs/adpo.yaml
+just train configs/adpo-no-pseudo-labels.yaml
 just train configs/smoke-adpo.yaml
 ```
 
-Any setting can be overridden on the command line, for example `just train configs/smoke-adpo.yaml --gamma 1.5`. Without `gamma` the run is DPO. Output goes to `runs/<name>/`, which git ignores, and the run's log to `runs/<name>/trainer_state.json`. The run's record for the group goes to `results/`, which git shares: one small JSON file per run with its settings, commit, hardware, curves and, once evaluated, its benchmark scores. [results/README.md](results/README.md) says more.
+Any setting can be overridden on the command line, for example `just train configs/adpo.yaml --seed 2 --output_dir runs/adpo-s2`, and `--train_size` draws a random subset of that many pairs with the run's seed. Without `gamma` the run is DPO. Output goes to `runs/<name>/`, which git ignores, and the run's log to `runs/<name>/trainer_state.json`. The run's record for the group goes to `results/`, which git shares: one small JSON file per run with its settings, commit, hardware, curves and, once evaluated, its benchmark scores. [results/README.md](results/README.md) says more.
 
 Every run also logs to MLflow as it trains, as a run named after its output directory in the experiment `rl-hs26-p28`. Without a server MLflow writes to `mlflow.db` in the repository, which git ignores. `just mlflow` loads every file in `results/` into the experiment `rl-hs26-p28-results` and then shows both at <http://127.0.0.1:5001>, so that after a `git pull` everyone sees everyone's runs. To log to a shared server instead, set `MLFLOW_TRACKING_URI` to its address.
 

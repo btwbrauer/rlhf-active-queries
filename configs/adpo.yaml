@@ -1,0 +1,58 @@
+# ADPO on the study's model, with the settings of the paper's LoRA runs (Ji,
+# He & Gu 2024, appendix C), on one RTX 3090. dpo.yaml and
+# adpo-no-pseudo-labels.yaml differ from this file in gamma, pseudo_labels and
+# output_dir only. Other seeds go on the command line:
+#
+#   just train configs/adpo.yaml --seed 2 --output_dir runs/adpo-s2
+
+# Model: Qwen2.5-1.5B after supervised fine-tuning on UltraChat, the recipe of
+# Zephyr-β, without preference training. The frozen weights stay in bfloat16;
+# PEFT keeps the adapter in float32, where steps of 1e-5 are not rounded away.
+model_name_or_path: AIR-hl/Qwen2.5-1.5B-ultrachat200k
+dtype: bfloat16
+
+# LoRA as in appendix C: rank 64, α 16, dropout 0.1, on every linear layer of
+# the transformer blocks.
+use_peft: true
+lora_r: 64
+lora_alpha: 16
+lora_dropout: 0.1
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+# Pairs: all 61,135 of train_prefs at the revision adpo.data pins, and all
+# 2000 of test_prefs for the held-out preference accuracy.
+
+# Loss: γ 1.5, the paper's threshold for LoRA.
+beta: 0.1
+gamma: 1.5
+
+# Optimisation as in appendix C: batches of 64 pairs, a learning rate of 1e-5
+# that warms up over the first tenth and then falls linearly, one epoch, about
+# 955 steps.
+learning_rate: 1.0e-5
+lr_scheduler_type: linear
+warmup_steps: 0.1
+num_train_epochs: 1
+# Two pairs at a time, accumulated 32 times: with Qwen's vocabulary of 152k
+# tokens, Accelerate's float32 copy of the logits of four pairs at 1024 tokens
+# alone takes 4.6 GB, which a 3090 that drives a desktop lacks. Two pairs peak
+# at about 11 GB and train 2.1 pairs per second, some 8 hours an epoch.
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 32
+per_device_eval_batch_size: 2
+gradient_checkpointing: true
+bf16: true
+max_length: 1024
+# Reference log-probabilities once up front, with the adapter switched off.
+precompute_ref_log_probs: true
+
+# Logging, and a checkpoint every 100 steps to resume from once stopped.
+eval_strategy: steps
+eval_steps: 100
+logging_steps: 10
+save_strategy: steps
+save_steps: 100
+save_total_limit: 1
+report_to: mlflow
+seed: 1
+output_dir: runs/adpo-s1
