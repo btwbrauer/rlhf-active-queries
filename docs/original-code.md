@@ -51,10 +51,12 @@ Dropout is off because the copied trainer disables it unless told otherwise (`di
 
 | Model | Starting checkpoint | Preference data | Training pairs |
 |---|---|---|---|
-| Zephyr-β | `alignment-handbook/zephyr-7b-sft-full` | `HuggingFaceH4/ultrafeedback_binarized`, split `train_prefs` | 61 135 |
+| Zephyr-β | `alignment-handbook/zephyr-7b-sft-full` | `HuggingFaceH4/ultrafeedback_binarized`, split `train_prefs` | 61 135, before 8 January 2024 61 966 |
 | Zephyr-Gemma | `HuggingFaceH4/zephyr-7b-gemma-sft-v0.1` | `argilla/dpo-mix-7k`, split `train` | 6 750 |
 
 Both starting checkpoints are fine-tuned on instructions only, without any preference training before DPO or ADPO.
+
+The code loads both datasets without a revision, so the version of UltraFeedback a run gets depends on when it was downloaded. On 8 January 2024 the prompts taken from TruthfulQA, one of the paper's benchmarks, left the dataset, and a few hundred wrong labels were corrected (commit `6221885`); `train_prefs` shrank from 61 966 pairs to 61 135. The paper reports 62k queries for DPO, the older count, so it probably trained on data that held TruthfulQA's questions, and TruthfulQA carries most of ADPO's lead. We train on the version without them, pinned in `adpo.data`. The one before is revision `292c16329d921287c4166934cac1a6ad1e13a6c5`, which `--dataset_revision` selects.
 
 ## The headline number
 

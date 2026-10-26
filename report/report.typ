@@ -87,9 +87,13 @@ checked operation for operation against the authors' code. #todo[The models we t
 
 == Datasets
 
-The paper trains on UltraFeedback @cui2023ultrafeedback, 61,135 pairs in the
-split `train_prefs`, starting from Zephyr's checkpoint after supervised
-fine-tuning @tunstall2023zephyr. #todo[The data and subsets we use.]
+The paper trains on the split `train_prefs` of UltraFeedback
+@cui2023ultrafeedback, starting from Zephyr's checkpoint after supervised
+fine-tuning @tunstall2023zephyr. It reports 62k labels for DPO, the size of
+that split before 8 January 2024, 61,966 pairs. On that day the prompts taken
+from TruthfulQA, one of the three benchmarks, left the dataset, and a few
+hundred wrong labels were corrected. We train on the version since, 61,135
+pairs, pinned to its commit. #todo[The subsets we use.]
 
 == Hyperparameters
 

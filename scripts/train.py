@@ -30,6 +30,10 @@ class PairsArguments:
     """Which preference pairs to train and evaluate on."""
 
     dataset: str = ULTRAFEEDBACK
+    dataset_revision: str | None = field(
+        default=None,
+        metadata={"help": "A revision of dataset; unset, UltraFeedback's pinned one in adpo.data."},
+    )
     train_split: str = "train_prefs"
     train_size: int | None = field(
         default=None, metadata={"help": "Pairs drawn from train_split, all of them when unset."}
@@ -70,7 +74,13 @@ def main() -> None:
     training_args.model_init_kwargs = model_init_kwargs
 
     def pairs(split: str, size: int | None) -> Dataset:
-        return load_pairs(split, size=size, seed=training_args.seed, dataset=pairs_args.dataset)
+        return load_pairs(
+            split,
+            size=size,
+            seed=training_args.seed,
+            dataset=pairs_args.dataset,
+            revision=pairs_args.dataset_revision,
+        )
 
     trainer = ADPOTrainer(
         model_args.model_name_or_path,
