@@ -6,7 +6,7 @@ Settled so far: the paper is P28, Ji, He & Gu, *Reinforcement Learning from Huma
 
 ## 1. Whether the benchmarks can tell the arms apart
 
-With LoRA, the paper's ADPO and DPO differ by a point or less on ARC and HellaSwag, at the edge of what one run per arm resolves, and by three to seven points on TruthfulQA. Whether preference training moves these benchmarks at all at 1.5B parameters with LoRA is open, and the model cards report no scores. Evaluating the starting model and `AIR-hl/Qwen2.5-1.5B-DPO`, the same start after full DPO on UltraFeedback, answers it before our first run. If the gap is small, the claims have to rest on held-out preference accuracy, which every run already logs, or on a reward model judging generated answers.
+With LoRA, the paper's ADPO and DPO differ by a point or less on ARC and HellaSwag, at the edge of what one run per arm resolves, and by three to seven points on TruthfulQA. At 1.5B parameters preference training does move them: `AIR-hl/Qwen2.5-1.5B-DPO`, the same start after full DPO on UltraFeedback, scores 2.9 points above the starting model on ARC, 1.5 on HellaSwag and 2.9 on TruthfulQA, see `results/`. Open: whether our LoRA runs move them as far, at β 0.1 where that model trained every weight at β 0.01. If the gap between the arms is small, the claims have to rest on held-out preference accuracy, which every run already logs, or on a reward model judging generated answers.
 
 ## 2. How the group works in this repository
 
@@ -14,7 +14,7 @@ Exactly four students. Björn implements the study and runs it; Simon, Tim and T
 
 ## 3. Seeds, logging and results
 
-How many seeds per configuration, where raw results live, and how every figure on the poster traces back to the run that produced it. Each run logs to `runs/<name>/trainer_state.json` and to MLflow, both outside git, and writes its record to `results/`, which git shares and `just mlflow` loads into everyone's MLflow; the poster's figures should be drawn from those files. Open: how many seeds, and whether the group also wants a shared MLflow server, to follow runs while they train.
+How many seeds per configuration, where raw results live, and how every figure on the poster traces back to the run that produced it. Each run logs to `runs/<name>/trainer_state.json` and to MLflow, both outside git, and writes its record to `results/`, which git shares and `just mlflow` loads into everyone's MLflow; the poster's figures should be drawn from those files. The study's runs also log live to an MLflow server in Björn's own network, which only Björn reaches; the group follows them through `results/`. Open: how many seeds per arm, three as planned if the GPU time allows.
 
 ## 4. The poster
 
