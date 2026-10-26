@@ -25,7 +25,11 @@
 
 #heading(numbering: none)[Reproducibility summary]
 
-*Scope of reproducibility.* #todo[The claims of @ji2024active that we test, one sentence each.]
+*Scope of reproducibility.* We test two claims. First, that ADPO reaches the
+quality of DPO with at most half of the preference labels @ji2024active.
+Second, that what saves the labels is training on pseudo-labels, not the
+choice of which pairs to query: the paper credits the choice, its own
+ablations point to the pseudo-labels.
 
 *Methodology.* #todo[How we test them: our implementation, models, data and compute.]
 
@@ -49,7 +53,29 @@ labels. #todo[Why this matters, and what this report does.]
 
 = Scope of reproducibility
 
-#todo[The claims, as agreed with the TA, each with the evidence the paper gives for it.]
+We test two claims, each stated so that it can fail: with the number the
+paper reports, the comparison that tests it, and the spread over seeds that
+decides it.
+
++ *ADPO reaches the quality of DPO with at most half of the preference
+  labels.* In the paper's LoRA setting, which ours scales down, ADPO queries
+  32k of the 61k pairs, 52~%, and averages 63.33 against DPO's 61.60 on the
+  three objective benchmarks (appendix C, table 3); seven tenths of that lead
+  come from TruthfulQA. With full fine-tuning it queries 26~% (table 1). The
+  claim holds if ADPO queries at most half of the labels and falls behind DPO
+  on none of the three benchmarks by more than the spread over seeds.
+
++ *What saves the labels is the pseudo-labels, not the choice of queries.*
+  The paper credits the choice: ADPO "can effectively select the most
+  informative data" (section 7.2). Its ablations point the other way. Without
+  pseudo-labels ADPO scores like DPO (appendix D.1, table 4), and of four
+  thresholds the smallest, with the fewest labels, scores best (appendix D.2,
+  table 5). The paper never compares ADPO with the baseline every claim of
+  active learning needs, DPO on a random subset of the same size. We run that
+  baseline, ADPO without pseudo-labels at the same $gamma$, where the paper
+  compares across different ones, and a sweep over $gamma$ below the paper's
+  smallest value of 1.0. The claim fails if ADPO without pseudo-labels beats
+  DPO on a random subset of its size: then the choice of queries matters.
 
 = Methodology
 

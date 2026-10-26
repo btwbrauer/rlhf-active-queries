@@ -62,11 +62,11 @@
       $"sign"(m)$, and no human is asked.
     ],
     panel[Claims we test][
-      #todo[Draft, to be agreed with the TA.]
-      + ADPO matches DPO with at most half of the labels.
-      + Training on pseudo-labels matters: without them, ADPO falls back to DPO's level.
-      + The threshold $gamma$ trades labels for quality.
-      + Beyond the paper: is choosing the labels actively better than choosing as many at random?
+      + ADPO reaches DPO's quality with at most half of the labels.
+      + What saves the labels is the pseudo-labels, not the choice of queries.
+        The paper credits the choice, its own ablations point to the
+        pseudo-labels, and it never compares ADPO with DPO on a random subset
+        of the same size.
     ],
   ),
   stack(
