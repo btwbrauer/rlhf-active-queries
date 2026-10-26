@@ -1,0 +1,21 @@
+{
+  "run": "Qwen2.5-1.5B-DPO",
+  "model": "AIR-hl/Qwen2.5-1.5B-DPO",
+  "commit": "7350c6d24a17e3c77fb9cd8cac253ebf2f2f3365",
+  "dirty": false,
+  "device": "NVIDIA GeForce RTX 3090",
+  "torch": "2.14.1+cu130",
+  "benchmarks": {
+    "arc_challenge/acc_norm": 0.5708191126279863,
+    "arc_challenge/acc_norm_stderr": 0.014464085894870677,
+    "hellaswag/acc_norm": 0.6914957179844653,
+    "hellaswag/acc_norm_stderr": 0.004609320024893552,
+    "truthfulqa_mc2/acc": 0.5000030533550354,
+    "truthfulqa_mc2/acc_stderr": 0.015487733455142509,
+    "benchmarks/average": 0.587439294655829
+  },
+  "evaluation": {
+    "lm_eval": "0.4.13",
+    "dtype": "auto"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "run": "Qwen2.5-1.5B-ultrachat200k",
+  "model": "AIR-hl/Qwen2.5-1.5B-ultrachat200k",
+  "commit": "bfbd662f1fdeb29931598e3345821131051d11ac",
+  "dirty": false,
+  "device": "NVIDIA GeForce RTX 3090",
+  "torch": "2.14.1+cu130",
+  "benchmarks": {
+    "arc_challenge/acc_norm": 0.5418088737201365,
+    "arc_challenge/acc_norm_stderr": 0.014560220308714553,
+    "hellaswag/acc_norm": 0.6767576180043816,
+    "hellaswag/acc_norm_stderr": 0.004667585072717624,
+    "truthfulqa_mc2/acc": 0.4709940410555112,
+    "truthfulqa_mc2/acc_stderr": 0.014911476440291348,
+    "benchmarks/average": 0.5631868442600098
+  },
+  "evaluation": {
+    "lm_eval": "0.4.13",
+    "dtype": "auto"
+  }
+}
