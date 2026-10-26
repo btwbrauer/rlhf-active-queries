@@ -21,15 +21,17 @@ lora_alpha: 16
 lora_dropout: 0.1
 lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
 
-# Pairs: all 61,135 of train_prefs at the revision adpo.data pins, and all
-# 2000 of test_prefs for the held-out preference accuracy.
+# Pairs: train_prefs at the revision adpo.data pins and, for the held-out
+# preference accuracy, test_prefs. TRL drops the pairs whose prompt alone
+# fills max_length, 1023 of 61,135 and 29 of 2000 (docs/original-code.md),
+# so a run trains on 60,112.
 
 # Loss: every pair queries its label.
 beta: 0.1
 
 # Optimisation as in appendix C: batches of 64 pairs, a learning rate of 1e-5
 # that warms up over the first tenth and then falls linearly, one epoch, about
-# 955 steps.
+# 940 steps.
 learning_rate: 1.0e-5
 lr_scheduler_type: linear
 warmup_steps: 0.1

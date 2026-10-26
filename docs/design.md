@@ -27,7 +27,7 @@ To upgrade TRL, raise the pin and run `just check`. `tests/test_trainer.py` comp
 
 ## One trainer for every arm
 
-Without `gamma` the trainer runs DPO and queries every label, with `gamma` it runs ADPO, and with `pseudo_labels: false` besides it runs the ablation of the paper's appendix D.1, where only the queried pairs train. DPO on a random subset is DPO with `train_size` set: `load_pairs` draws the subset with the run's seed, as a prefix of one shuffle, so the subsets of one seed are nested. All arms share every line of code but a branch, so a difference between them cannot come from separate implementations. The two smoke configs in `configs/` differ in `gamma` and nothing else.
+Without `gamma` the trainer runs DPO and queries every label, with `gamma` it runs ADPO, and with `pseudo_labels: false` besides it runs the ablation of the paper's appendix D.1, where only the queried pairs train. DPO on a random subset is DPO with `train_size` set: `load_pairs` draws the subset with the run's seed, as a prefix of one shuffle, so the subsets of one seed are nested. TRL then drops the pairs whose prompt alone fills `max_length`, 1.7 % of them, so a subset trains on a few pairs fewer than `train_size`, and `queries/total` counts the pairs it trained. All arms share every line of code but a branch, so a difference between them cannot come from separate implementations. The two smoke configs in `configs/` differ in `gamma` and nothing else.
 
 ## Counting queries
 
@@ -38,7 +38,7 @@ The total lives in memory. A run resumed from a checkpoint takes it up from the 
 
 ## Hardware
 
-Every run trains on one RTX 3090 with 24 GB, of which the desktop it also drives takes about 8. Full fine-tuning in float32 costs 16 bytes per parameter, for the weights, their gradients and Adam's two moments, so it fits a model of about 0.5B parameters, as in the smoke tests. The study's model of 1.5B parameters therefore trains with LoRA, as the paper's own ablations do (appendices C and D); a 7B model would need QLoRA. With LoRA it trains two pairs at a time, since Accelerate's float32 copy of the logits of four pairs over Qwen's 152k tokens alone takes 4.6 GB. Two pairs peak at about 11 GB and train 2.1 pairs per second, so one epoch over the 61,135 pairs of UltraFeedback takes about 8 hours.
+Every run trains on one RTX 3090 with 24 GB, of which the desktop it also drives takes about 8. Full fine-tuning in float32 costs 16 bytes per parameter, for the weights, their gradients and Adam's two moments, so it fits a model of about 0.5B parameters, as in the smoke tests. The study's model of 1.5B parameters therefore trains with LoRA, as the paper's own ablations do (appendices C and D); a 7B model would need QLoRA. With LoRA it trains two pairs at a time, since Accelerate's float32 copy of the logits of four pairs over Qwen's 152k tokens alone takes 4.6 GB. Two pairs peak at about 11 GB and train 2.1 pairs per second, so one epoch over UltraFeedback takes about 8 hours. It holds 60,112 pairs, since TRL drops the 1,023 of the 61,135 whose prompt alone fills `max_length`, see [original-code.md](original-code.md#data).
 
 ## Numerics
 

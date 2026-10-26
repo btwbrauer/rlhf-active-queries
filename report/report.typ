@@ -93,7 +93,11 @@ fine-tuning @tunstall2023zephyr. It reports 62k labels for DPO, the size of
 that split before 8 January 2024, 61,966 pairs. On that day the prompts taken
 from TruthfulQA, one of the three benchmarks, left the dataset, and a few
 hundred wrong labels were corrected. We train on the version since, 61,135
-pairs, pinned to its commit. #todo[The subsets we use.]
+pairs, pinned to its commit. A sequence holds at most 1,024 tokens. Where the
+authors' code cuts a prompt longer than 512 tokens to its last 512 and keeps
+the pair, TRL keeps the prompt whole and drops the 1,023 pairs whose prompt
+alone fills the 1,024, so every run trains on 60,112. #todo[The subsets we
+use.]
 
 == Hyperparameters
 

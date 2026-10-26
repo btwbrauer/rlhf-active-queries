@@ -58,6 +58,8 @@ Both starting checkpoints are fine-tuned on instructions only, without any prefe
 
 The code loads both datasets without a revision, so the version of UltraFeedback a run gets depends on when it was downloaded. On 8 January 2024 the prompts taken from TruthfulQA, one of the paper's benchmarks, left the dataset, and a few hundred wrong labels were corrected (commit `6221885`); `train_prefs` shrank from 61 966 pairs to 61 135. The paper reports 62k queries for DPO, the older count, so it probably trained on data that held TruthfulQA's questions, and TruthfulQA carries most of ADPO's lead. We train on the version without them, pinned in `adpo.data`. The one before is revision `292c16329d921287c4166934cac1a6ad1e13a6c5`, which `--dataset_revision` selects.
 
+Long pairs are cut differently. The recipes set `max_length: 1024` and `max_prompt_length: 512`: the copied trainer keeps the last 512 tokens of a longer prompt (`scripts/trainer.py:751`), then the first 1024 tokens of prompt and completion together (`scripts/trainer.py:1277`), so every pair trains. TRL 1.14 has no `max_prompt_length`. It cuts only the joined sequence to its first 1024 tokens, and drops a pair whose prompt alone fills them, since no completion token would remain. Counted with our model's tokenizer, 4 514 of the 61 135 pairs have a prompt longer than 512 tokens, which the authors' code would cut and ours keeps whole, and 1 023 of these have 1024 tokens or more, which ours drops; of the 2000 test pairs, 138 and 29. Every arm trains on the same 60 112 pairs, so the arms stay comparable, and DPO queries 60 112 labels rather than 61 135.
+
 ## The headline number
 
 How many labels ADPO saves is stated four ways:
