@@ -25,9 +25,9 @@ These TRL internals are why `trl` is pinned exactly in `pyproject.toml`:
 
 To upgrade TRL, raise the pin and run `just check`. `tests/test_trainer.py` compares the override with TRL's own DPO loss on a tiny model whose weights were moved off the reference, and fails if any of this changed.
 
-## One trainer for both arms
+## One trainer for every arm
 
-Without `gamma` the trainer runs DPO and queries every label, with `gamma` it runs ADPO. Baseline and method share every line of code but one branch, so a difference between them cannot come from two implementations. The two smoke configs in `configs/` differ in `gamma` and nothing else.
+Without `gamma` the trainer runs DPO and queries every label, with `gamma` it runs ADPO, and with `pseudo_labels: false` besides it runs the ablation of the paper's appendix D.1, where only the queried pairs train. DPO on a random subset is DPO with `train_size` set: `load_pairs` draws the subset with the run's seed, as a prefix of one shuffle, so the subsets of one seed are nested. All arms share every line of code but a branch, so a difference between them cannot come from separate implementations. The two smoke configs in `configs/` differ in `gamma` and nothing else.
 
 ## Counting queries
 

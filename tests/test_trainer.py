@@ -72,10 +72,21 @@ def test_without_gamma_it_is_trls_dpo(tmp_path: Path) -> None:
     assert torch.equal(ours, loss(dpo))
 
 
-@pytest.mark.parametrize("gamma", [None, 1e-3])
-def test_queries_are_counted(tmp_path: Path, gamma: float | None) -> None:
+@pytest.mark.parametrize(
+    ("gamma", "pseudo_labels"),
+    [(None, True), (1e-3, True), (1e-3, False)],
+    ids=["dpo", "adpo", "adpo-without-pseudo-labels"],
+)
+def test_queries_are_counted(tmp_path: Path, gamma: float | None, pseudo_labels: bool) -> None:
     config = ADPOConfig(
-        **settings(tmp_path, gamma=gamma, learning_rate=1e-3, max_steps=2, logging_steps=1)
+        **settings(
+            tmp_path,
+            gamma=gamma,
+            pseudo_labels=pseudo_labels,
+            learning_rate=1e-3,
+            max_steps=2,
+            logging_steps=1,
+        )
     )
     trainer = ADPOTrainer(TINY_MODEL, args=config, train_dataset=pairs())
     trainer.train()
@@ -93,3 +104,8 @@ def test_queries_are_counted(tmp_path: Path, gamma: float | None) -> None:
 def test_config_refuses_other_losses(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="loss_type"):
         ADPOConfig(**settings(tmp_path, loss_type=["ipo"]))
+
+
+def test_config_refuses_dropping_pseudo_labels_without_gamma(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="pseudo_labels"):
+        ADPOConfig(**settings(tmp_path, pseudo_labels=False))

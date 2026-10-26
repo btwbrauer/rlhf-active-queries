@@ -11,6 +11,7 @@ def adpo_loss(
     *,
     beta: float,
     gamma: float | None,
+    pseudo_labels: bool = True,
 ) -> tuple[Tensor, Tensor]:
     """Per-pair ADPO loss, and which pairs it queries the label of.
 
@@ -23,7 +24,10 @@ def adpo_loss(
     - |m| > γ: the label is not queried. The pair trains on the policy's own
       prediction sign(m) instead, a pseudo-label.
 
-    ``gamma=None`` queries every pair, which is DPO.
+    ``gamma=None`` queries every pair, which is DPO. ``pseudo_labels=False``
+    is the paper's ablation in appendix D.1: a pair that is not queried gets
+    the label 0, adds log 2 to the loss and nothing to the gradient, and only
+    the queried pairs train. The authors' code has no switch for it.
 
     Follows ``DPOTrainer.dpo_loss`` of the authors' code (ActiveQuery,
     scripts/trainer.py:1058-1071 and 1109-1113) operation for operation, so
@@ -34,5 +38,7 @@ def adpo_loss(
     if gamma is None:
         return -F.logsigmoid(beta * logits), torch.ones_like(logits, dtype=torch.bool)
     margin = beta * chosen_logratios.detach() - beta * rejected_logratios.detach()
-    logits = logits * torch.sign(margin + gamma)
-    return -F.logsigmoid(beta * logits), margin.abs() <= gamma
+    queried = margin.abs() <= gamma
+    label = torch.sign(margin + gamma) if pseudo_labels else queried.to(margin.dtype)
+    logits = logits * label
+    return -F.logsigmoid(beta * logits), queried

@@ -27,6 +27,8 @@ That is Algorithm 2 and equation 6.4 of the paper, with one exception of measure
 
 `neglected`, the number of pairs with |m| > γ, is computed in line 1069 and then dropped: it is neither returned nor logged. The released code cannot produce the query counts the paper reports. `ADPOTrainer` logs them as `queries/fraction` and `queries/total`.
 
+Nor does the code hold the ablation of appendix D.1, ADPO without pseudo-labels: `data_selection` only switches between ADPO and plain DPO (`scripts/trainer.py:1065`). `adpo.loss.adpo_loss` builds it from the paper's definition, with `pseudo_labels=False`.
+
 ## Settings: paper, README and recipes disagree
 
 | Setting | Paper, appendix B | README command | Recipe | What the README command runs |

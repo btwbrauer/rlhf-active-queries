@@ -33,12 +33,22 @@ class ADPOConfig(DPOConfig):
             "queried, which is DPO."
         },
     )
+    pseudo_labels: bool = field(
+        default=True,
+        metadata={
+            "help": "Train the pairs that are not queried on the policy's own prediction, as ADPO "
+            "does. False drops them from the gradient instead, the ablation of the paper's "
+            "appendix D.1. Needs gamma."
+        },
+    )
 
     @override
     def __post_init__(self) -> None:
         super().__post_init__()
         if self.gamma is not None and self.gamma < 0:
             raise ValueError(f"gamma must not be negative, got {self.gamma}")
+        if self.gamma is None and not self.pseudo_labels:
+            raise ValueError("pseudo_labels=False needs gamma: without it every pair is queried")
         departures = {
             "loss_type": self.loss_type != ["sigmoid"],
             "loss_weights": self.loss_weights not in (None, [1.0]),
@@ -63,7 +73,8 @@ class ADPOTrainer(DPOTrainer):
     batch and ``queries/total``, the labels queried in training so far. That
     total lives in memory and starts over when the process does. With
     ``gamma=None`` the loss equals TRL's DPO loss exactly, which
-    tests/test_trainer.py checks.
+    tests/test_trainer.py checks; with ``pseudo_labels=False`` only the
+    queried pairs train.
     """
 
     def __init__(
@@ -71,6 +82,7 @@ class ADPOTrainer(DPOTrainer):
     ) -> None:
         super().__init__(model, args=args, **kwargs)
         self.gamma = args.gamma
+        self.pseudo_labels = args.pseudo_labels
         self.queried_labels = 0
 
     @override
@@ -108,7 +120,11 @@ class ADPOTrainer(DPOTrainer):
         chosen_logratios = chosen_logps - ref_chosen_logps
         rejected_logratios = rejected_logps - ref_rejected_logps
         losses, queried = adpo_loss(
-            chosen_logratios, rejected_logratios, beta=self.beta, gamma=self.gamma
+            chosen_logratios,
+            rejected_logratios,
+            beta=self.beta,
+            gamma=self.gamma,
+            pseudo_labels=self.pseudo_labels,
         )
         mode = "train" if model.training else "eval"
         self._record(

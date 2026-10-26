@@ -123,6 +123,33 @@ def test_unqueried_pairs_ignore_their_label() -> None:
     assert torch.equal(losses[queried], dpo[queried])
 
 
+def test_without_pseudo_labels_only_queried_pairs_train() -> None:
+    beta, gamma = 0.1, 1.3
+    chosen, rejected, ref_chosen, ref_rejected = sample_logps(4096, beta=beta, gamma=gamma)
+    chosen.requires_grad_()
+    rejected.requires_grad_()
+    chosen_logratios = chosen - ref_chosen
+    rejected_logratios = rejected - ref_rejected
+
+    losses, queried = adpo_loss(
+        chosen_logratios, rejected_logratios, beta=beta, gamma=gamma, pseudo_labels=False
+    )
+    _, adpo_queried = adpo_loss(chosen_logratios, rejected_logratios, beta=beta, gamma=gamma)
+    chosen_grad, rejected_grad = torch.autograd.grad(losses.sum(), (chosen, rejected))
+
+    # The same pairs are queried as with pseudo-labels, and they train as in DPO.
+    assert torch.equal(queried, adpo_queried)
+    assert bool(queried.any())
+    assert bool((~queried).any())
+    dpo = -F.logsigmoid(beta * (chosen_logratios - rejected_logratios))
+    assert torch.equal(losses[queried], dpo[queried])
+    assert bool((chosen_grad[queried] != 0).all())
+    # The others have the label 0: log 2 and no gradient.
+    assert torch.allclose(losses[~queried], torch.full_like(losses[~queried], math.log(2)))
+    assert bool((chosen_grad[~queried] == 0).all())
+    assert bool((rejected_grad[~queried] == 0).all())
+
+
 def test_margins_of_exactly_gamma_are_queried() -> None:
     beta, gamma = 0.5, 1.0
     # Margins m = 0.5·(c − r) of exactly +γ and −γ, with a zero reference.
