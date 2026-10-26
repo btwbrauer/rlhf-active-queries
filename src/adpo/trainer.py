@@ -50,6 +50,16 @@ class ADPOConfig(DPOConfig):
             raise ValueError(f"gamma must not be negative, got {self.gamma}")
         if self.gamma is None and not self.pseudo_labels:
             raise ValueError("pseudo_labels=False needs gamma: without it every pair is queried")
+        if (
+            self.save_strategy == "steps"
+            and self.save_steps >= 1
+            and self.logging_steps >= 1
+            and self.save_steps % self.logging_steps != 0
+        ):
+            raise ValueError(
+                "save_steps must be a multiple of logging_steps, so that a checkpoint's log "
+                "holds the labels queried up to it"
+            )
         departures = {
             "loss_type": self.loss_type != ["sigmoid"],
             "loss_weights": self.loss_weights not in (None, [1.0]),
@@ -71,11 +81,11 @@ class ADPOTrainer(DPOTrainer):
     It replaces ``DPOTrainer._compute_loss``. Policy and reference
     log-probabilities come out as TRL computes them, the loss is
     :func:`adpo.loss.adpo_loss`, and the metrics add ``queries/fraction`` per
-    batch and ``queries/total``, the labels queried in training so far. That
-    total lives in memory and starts over when the process does. With
-    ``gamma=None`` the loss equals TRL's DPO loss exactly, which
-    tests/test_trainer.py checks; with ``pseudo_labels=False`` only the
-    queried pairs train.
+    batch and ``queries/total``, the labels queried in training so far. A run
+    resumed from a checkpoint continues the total its restored log ends with,
+    which ADPOConfig makes the total at the checkpoint. With ``gamma=None`` the
+    loss equals TRL's DPO loss exactly, which tests/test_trainer.py checks;
+    with ``pseudo_labels=False`` only the queried pairs train.
     """
 
     def __init__(
@@ -91,7 +101,8 @@ class ADPOTrainer(DPOTrainer):
         super().__init__(model, args=args, **kwargs)
         self.gamma = args.gamma
         self.pseudo_labels = args.pseudo_labels
-        self.queried_labels = 0
+        # Set at the first training step, once a resumed run has its log back.
+        self.queried_labels: int | None = None
 
     @override
     def _compute_loss(
@@ -171,5 +182,10 @@ class ADPOTrainer(DPOTrainer):
         queried = gather(queried)
         metrics["queries/fraction"].append(queried.mean().item())
         if mode == "train":
+            if self.queried_labels is None:
+                logged = [
+                    log["queries/total"] for log in self.state.log_history if "queries/total" in log
+                ]
+                self.queried_labels = int(logged[-1]) if logged else 0
             self.queried_labels += int(queried.sum().item())
             metrics["queries/total"] = [float(self.queried_labels)]

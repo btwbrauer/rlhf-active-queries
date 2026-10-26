@@ -34,7 +34,7 @@ Without `gamma` the trainer runs DPO and queries every label, with `gamma` it ru
 - `queries/fraction` is the share of pairs in a batch with |m| ≤ γ. It is logged during evaluation too, where it measures how unsure the policy still is on held-out pairs.
 - `queries/total` is the number of labels queried in training so far, summed over all processes: the label budget the run has used.
 
-The total lives in memory, so a run resumed from a checkpoint counts from zero again. Over more than one epoch a pair can be queried more than once and is counted each time, where a real annotator would be asked once. The paper trains for a single epoch.
+The total lives in memory. A run resumed from a checkpoint takes it up from the log it restores, whose last total is the one at the checkpoint, since `ADPOConfig` wants `save_steps` to be a multiple of `logging_steps`; a run on one RTX 3090 may well be stopped for a few hours and resumed. Over more than one epoch a pair can be queried more than once and is counted each time, where a real annotator would be asked once. The paper trains for a single epoch.
 
 ## Hardware
 

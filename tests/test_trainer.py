@@ -102,6 +102,33 @@ def test_queries_are_counted(tmp_path: Path, gamma: float | None, pseudo_labels:
         assert totals[1] < 8
 
 
+def test_a_resumed_run_continues_its_query_count(tmp_path: Path) -> None:
+    def run() -> ADPOTrainer:
+        config = ADPOConfig(
+            **settings(
+                tmp_path,
+                gamma=1e-3,
+                learning_rate=1e-3,
+                max_steps=2,
+                logging_steps=1,
+                save_strategy="steps",
+                save_steps=1,
+            )
+        )
+        return ADPOTrainer(TINY_MODEL, args=config, train_dataset=pairs())
+
+    def totals(trainer: ADPOTrainer) -> list[float]:
+        return [log["queries/total"] for log in trainer.state.log_history if "queries/total" in log]
+
+    straight = run()
+    straight.train()
+    resumed = run()
+    resumed.train(resume_from_checkpoint=str(tmp_path / "checkpoint-1"))
+
+    assert len(totals(straight)) == 2
+    assert totals(resumed) == totals(straight)
+
+
 def lora_weights(tmp_path: Path, seed: int) -> list[Tensor]:
     """The randomly initialised half of a LoRA adapter on the tiny model, under seed."""
     trainer = ADPOTrainer(
@@ -124,6 +151,11 @@ def test_the_seed_decides_the_adapter(tmp_path: Path) -> None:
 def test_config_refuses_other_losses(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="loss_type"):
         ADPOConfig(**settings(tmp_path, loss_type=["ipo"]))
+
+
+def test_config_refuses_checkpoints_between_logs(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="save_steps"):
+        ADPOConfig(**settings(tmp_path, save_strategy="steps", save_steps=15, logging_steps=10))
 
 
 def test_config_refuses_dropping_pseudo_labels_without_gamma(tmp_path: Path) -> None:
