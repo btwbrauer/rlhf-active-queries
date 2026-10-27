@@ -1,12 +1,16 @@
 """ADPOTrainer: TRL's DPOTrainer with the ADPO loss, counting the labels it queries."""
 
+import hashlib
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any, cast, override
 
+import pyarrow as pa
+from datasets import Dataset
+from datasets.fingerprint import Hasher
 from peft import PeftModel
 from torch import Tensor, nn
-from transformers import PreTrainedModel, set_seed
+from transformers import PreTrainedModel, TrainingArguments, set_seed
 from transformers.trainer_utils import enable_full_determinism
 from trl.trainer.dpo_config import DPOConfig
 from trl.trainer.dpo_trainer import DPOTrainer
@@ -16,6 +20,14 @@ from adpo.loss import adpo_loss
 
 # Batch entries the collator adds for the loss, which the model must not see.
 _NOT_MODEL_INPUTS = frozenset({"completion_mask", "ref_chosen_logps", "ref_rejected_logps"})
+# The columns the collator builds a batch from.
+_TOKENS = ("prompt_ids", "chosen_ids", "rejected_ids")
+# Settings that tell the study's runs on one seed apart but never reach the
+# reference log-probabilities: where a run writes, its name, the checkpoint it
+# resumes from, and ADPO's loss.
+_NOT_IN_REFERENCE = frozenset(
+    {"output_dir", "run_name", "resume_from_checkpoint", "gamma", "pseudo_labels"}
+)
 
 
 @dataclass
@@ -105,6 +117,19 @@ class ADPOTrainer(DPOTrainer):
         self.queried_labels: int | None = None
 
     @override
+    def _precompute_ref_logps(self, dataset: Dataset, name: str, batch_size: int) -> Dataset:
+        # TRL caches the reference log-probabilities under the dataset's
+        # fingerprint and the model's hash. The fingerprint holds every setting of
+        # the run, since the lambda that drops the overlong pairs closes over them,
+        # so a run that only writes elsewhere, or resumes, missed the cache and
+        # computed them anew. Key them on what they depend on instead: the tokens,
+        # pair by pair in order, the collator, the other settings and the batch.
+        settings = _reference_settings(self.args)
+        key = Hasher.hash((_tokens_digest(dataset), self.data_collator, settings, batch_size))
+        dataset._fingerprint = key  # pyright: ignore[reportPrivateUsage]
+        return super()._precompute_ref_logps(dataset, name, batch_size)
+
+    @override
     def _compute_loss(
         self, model: nn.Module, inputs: dict[str, Tensor], return_outputs: bool
     ) -> Tensor | tuple[Tensor, Any]:
@@ -189,3 +214,21 @@ class ADPOTrainer(DPOTrainer):
                 self.queried_labels = int(logged[-1]) if logged else 0
             self.queried_labels += int(queried.sum().item())
             metrics["queries/total"] = [float(self.queried_labels)]
+
+
+def _tokens_digest(dataset: Dataset) -> str:
+    """A digest of the token ids the collator batches, pair by pair in the dataset's order."""
+    digest = hashlib.sha256()
+    tokens = dataset.select_columns(list(_TOKENS)).with_format("arrow")
+    for batch in tokens.iter(batch_size=10_000):
+        for name in _TOKENS:
+            column = cast(pa.ListArray, cast(pa.Table, batch).column(name).combine_chunks())
+            # The lengths and the values they cover, which no slicing of the batch changes.
+            digest.update(column.value_lengths().to_numpy().tobytes())
+            digest.update(column.flatten().to_numpy().tobytes())
+    return digest.hexdigest()
+
+
+def _reference_settings(args: TrainingArguments) -> dict[str, Any]:
+    """The run's settings, but those that cannot change its reference log-probabilities."""
+    return {f.name: getattr(args, f.name) for f in fields(args) if f.name not in _NOT_IN_REFERENCE}

@@ -148,6 +148,38 @@ def test_the_seed_decides_the_adapter(tmp_path: Path) -> None:
     assert not all(map(torch.equal, first, other))
 
 
+def test_runs_apart_only_in_name_or_loss_share_the_reference(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Where a run writes, γ and a checkpoint to resume from leave the cached
+    # reference log-probabilities usable; a shorter max_length does not.
+    batches = 0
+    compute = ADPOTrainer.compute_ref_log_probs
+
+    def counted(trainer: ADPOTrainer, model: Any, inputs: Any) -> Any:
+        nonlocal batches
+        batches += 1
+        return compute(trainer, model, inputs)
+
+    monkeypatch.setattr(ADPOTrainer, "compute_ref_log_probs", counted)
+    # datasets caches only for a dataset with files behind it.
+    pairs().save_to_disk(tmp_path / "pairs")
+
+    def precompute(name: str, **overrides: Any) -> tuple[int, list[float]]:
+        nonlocal batches
+        batches = 0
+        config = ADPOConfig(**settings(tmp_path / name, precompute_ref_log_probs=True, **overrides))
+        stored = Dataset.load_from_disk(tmp_path / "pairs")
+        trainer = ADPOTrainer(TINY_MODEL, args=config, train_dataset=stored)
+        return batches, list(trainer.train_dataset["ref_chosen_logps"])
+
+    computed, reference = precompute("dpo")
+    assert computed == 2
+    assert precompute("adpo", gamma=1.5) == (0, reference)
+    assert precompute("resumed", gamma=1.5, resume_from_checkpoint="checkpoint-1") == (0, reference)
+    assert precompute("shorter", max_length=48)[0] > 0
+
+
 def test_config_refuses_other_losses(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="loss_type"):
         ADPOConfig(**settings(tmp_path, loss_type=["ipo"]))
