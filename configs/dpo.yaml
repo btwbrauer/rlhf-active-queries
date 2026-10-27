@@ -39,7 +39,7 @@ num_train_epochs: 1
 # Two pairs at a time, accumulated 32 times: with Qwen's vocabulary of 152k
 # tokens, Accelerate's float32 copy of the logits of four pairs at 1024 tokens
 # alone takes 4.6 GB, which a 3090 that drives a desktop lacks. Two pairs peak
-# at about 11 GB and train 2.1 pairs per second, some 8 hours an epoch.
+# at about 11 GB and train 2.3 pairs per second, some 7 hours an epoch.
 per_device_train_batch_size: 2
 gradient_accumulation_steps: 32
 per_device_eval_batch_size: 2

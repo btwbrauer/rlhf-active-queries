@@ -48,7 +48,7 @@ just check   # ruff, basedpyright and pytest, before every push
 
 ## Training
 
-One YAML file describes one run. The study has three, one per arm of its claims, all on `AIR-hl/Qwen2.5-1.5B-ultrachat200k` with LoRA as in the paper's appendix C; each takes about 8 hours on an RTX 3090. The two smoke configs check the pipeline in a few minutes:
+One YAML file describes one run. The study has three, one per arm of its claims, all on `AIR-hl/Qwen2.5-1.5B-ultrachat200k` with LoRA as in the paper's appendix C; each takes about 10 hours on an RTX 3090, benchmarks included. The two smoke configs check the pipeline in a few minutes:
 
 ```sh
 just train configs/dpo.yaml
