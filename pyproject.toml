@@ -8,6 +8,7 @@ dependencies = [
     "lm-eval[hf]>=0.4.13",
     "matplotlib>=3.11.2",
     "mlflow>=3.17.1",
+    "numpy>=2.5.3",
     "peft>=0.21.2",
     "torch>=2.14.1",
     "transformers>=5.18.0",

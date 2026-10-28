@@ -87,7 +87,7 @@ just report   # figures from results/, then report/report.pdf
 
 | Path | What it holds |
 |---|---|
-| `src/adpo/` | `loss.py`, the ADPO loss; `trainer.py`, `ADPOTrainer` on TRL; `data.py`, the preference pairs; `evaluation.py`, the paper's benchmarks; `results.py`, the results files; `tracking.py`, the MLflow runs; `figures.py`, the figures |
+| `src/adpo/` | `loss.py`, the ADPO loss; `trainer.py`, `ADPOTrainer` on TRL; `data.py`, the preference pairs; `evaluation.py`, the paper's benchmarks; `results.py`, the results files; `tracking.py`, the MLflow runs; `analysis.py`, the arms and the paired bootstrap between them; `figures.py`, the figures |
 | `scripts/` | entry points: `train.py`, `evaluate.py`, `import_results.py` for `just mlflow`, `figures.py` and `typeset.py` for poster and report |
 | `configs/` | one YAML file per run |
 | `results/` | one JSON file per run, the record git shares; [results/README.md](results/README.md) |
