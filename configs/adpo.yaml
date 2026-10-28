@@ -11,8 +11,11 @@
 model_name_or_path: AIR-hl/Qwen2.5-1.5B-ultrachat200k
 dtype: bfloat16
 
-# LoRA as in appendix C: rank 64, α 16, dropout 0.1, on every linear layer of
-# the transformer blocks.
+# LoRA as in appendix C: rank 64, α 16 and dropout 0.1, which TRL's
+# disable_dropout switches off, in the authors' code as here. Appendix C
+# names no target modules and the authors publish no LoRA recipe; their code
+# would leave PEFT's default, q_proj and v_proj. We adapt every linear layer
+# of the transformer blocks.
 use_peft: true
 lora_r: 64
 lora_alpha: 16

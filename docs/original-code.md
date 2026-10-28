@@ -45,7 +45,9 @@ Nor does the code hold the ablation of appendix D.1, ADPO without pseudo-labels:
 
 Why the README's γ never arrives: it passes `--Gamma=1.3`, with a capital G. The handbook's `H4ArgumentParser.parse_yaml_and_args` (`src/alignment/configs.py:51-62`) takes a command-line key only if it matches a field name exactly and drops every other key without a word. γ therefore stays at the field default of 2.0 (`configs.py:273`), the value the Zephyr-Gemma recipe sets anyway. The trainer's own default, `gamma=0.9` (`scripts/trainer.py:256`), is never reached, because `run_dpo.py` always passes `training_args.gamma`.
 
-Dropout is off because the copied trainer disables it unless told otherwise (`disable_dropout`, `scripts/trainer.py:245`, default `True` as in TRL's `DPOConfig`), and neither the recipes nor the README do.
+Dropout is off because the copied trainer disables it unless told otherwise (`disable_dropout`, `scripts/trainer.py:245`, default `True` as in TRL's `DPOConfig`), and neither the recipes nor the README do. TRL does the same in our runs, so the `lora_dropout: 0.1` of our configs and records has no effect either.
+
+The LoRA runs of appendix C name no target modules, and the repository holds no LoRA recipe. Given `use_peft` alone, the handbook leaves `lora_target_modules` unset (`src/alignment/configs.py:174`), and PEFT then adapts its default for Mistral, Gemma and Qwen2, `q_proj` and `v_proj`. Our configs adapt every linear layer of the transformer blocks: on Qwen2.5-1.5B at rank 64 that trains 73.9M parameters, where the two projections would train 8.7M.
 
 ## Data
 
