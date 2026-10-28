@@ -54,8 +54,12 @@ labels. #todo[Why this matters, and what this report does.]
 = Scope of reproducibility
 
 We test two claims, each stated so that it can fail: with the number the
-paper reports, the comparison that tests it, and the spread over seeds that
-decides it.
+paper reports, the comparison that tests it, and the rule that decides it. One
+arm beats another on a benchmark when the 95~% interval of their difference
+lies wholly above zero, and falls behind it when the interval lies wholly
+below. The difference is the mean over the seeds both arms ran, and its
+interval comes from a bootstrap that resamples the seeds and, paired between
+the arms, the questions.
 
 + *ADPO reaches the quality of DPO with at most half of the preference
   labels.* In the paper's LoRA setting, which ours scales down, ADPO queries
@@ -63,7 +67,7 @@ decides it.
   three objective benchmarks (appendix C, table 3); seven tenths of that lead
   come from TruthfulQA. With full fine-tuning it queries 26~% (table 1). The
   claim holds if ADPO queries at most half of the labels and falls behind DPO
-  on none of the three benchmarks by more than the spread over seeds.
+  on none of the three benchmarks.
 
 + *What saves the labels is the pseudo-labels, not the choice of queries.*
   The paper credits the choice: ADPO "can effectively select the most
@@ -75,7 +79,8 @@ decides it.
   baseline, ADPO without pseudo-labels at the same $gamma$, where the paper
   compares across different ones, and a sweep over $gamma$ below the paper's
   smallest value of 1.0. The claim fails if ADPO without pseudo-labels beats
-  DPO on a random subset of its size: then the choice of queries matters.
+  DPO on a random subset of its size on any of the three benchmarks: then the
+  choice of queries matters.
 
 = Methodology
 

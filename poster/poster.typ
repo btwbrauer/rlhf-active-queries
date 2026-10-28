@@ -83,7 +83,7 @@
   stack(
     spacing: 2cm,
     panel[What reproduces][
-      #todo[The answer to each claim, with its numbers and their spread over seeds.]
+      #todo[The answer to each claim, with its numbers and their intervals.]
     ],
     panel[What we found in the authors' code][
       The README's command passes `--Gamma=1.3`, which the alignment handbook's
