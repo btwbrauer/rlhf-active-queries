@@ -130,6 +130,13 @@ prompt, HellaSwag with 10 and TruthfulQA with none, scored by `acc_norm`,
   caption: [Benchmark scores with one standard error.],
 )
 
+#figure(
+  image("/figures/quality-labels.svg", width: 100%),
+  caption: [Scores above DPO's against the labels each arm queried. The bars
+    are the 95~% interval of a bootstrap paired by seed and question, the
+    hollow marks single seeds, the dashed line the starting model.],
+)
+
 #todo[One subsection per claim.]
 
 == Results beyond the original paper

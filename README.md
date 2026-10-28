@@ -81,7 +81,7 @@ just poster   # figures from results/, then poster/poster.pdf
 just report   # figures from results/, then report/report.pdf
 ```
 
-`scripts/figures.py` draws the figures from `results/` alone, so every figure can be redrawn and traced back to its runs; `just figures smoke-dpo smoke-adpo` draws only the runs named. Typst uses only its built-in fonts here, so the PDFs come out the same everywhere. The report follows the structure of the ML Reproducibility Challenge, and grey italic text in both marks what is still to write.
+`scripts/figures.py` draws the figures from `results/` alone, so every figure can be redrawn and traced back to its runs; `just figures smoke-dpo smoke-adpo` draws only the runs named. The figures show arms, the runs of one configuration over their seeds, and one of them each arm's scores above DPO against the labels it queried, with the paired bootstrap of `src/adpo/analysis.py`. Typst uses only its built-in fonts here, so the PDFs come out the same everywhere. The report follows the structure of the ML Reproducibility Challenge, and grey italic text in both marks what is still to write.
 
 ## Layout
 

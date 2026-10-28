@@ -3,11 +3,13 @@
 import json
 import shutil
 from pathlib import Path
+from typing import Any
 
+import numpy as np
 import pytest
 import typst
 
-from adpo.figures import draw_all, load, spread
+from adpo.figures import MARKERS, draw_all, label_budget, load, quality_labels, spread
 
 ROOT = Path(__file__).parent.parent
 
@@ -42,6 +44,60 @@ def test_every_figure_is_drawn_with_runs_and_without(tmp_path: Path) -> None:
     for results in ("results", "empty"):
         for path in draw_all(tmp_path / results, tmp_path / f"figures-{results}"):
             assert path.read_text().startswith("<?xml")
+
+
+def study() -> list[dict[str, Any]]:
+    """Runs of every kind of arm, some on two seeds, and the model they started from."""
+    rng = np.random.default_rng(0)
+    arms: list[tuple[str, dict[str, Any], int, tuple[int, ...]]] = [
+        ("dpo", {}, 600, (1, 2)),
+        ("adpo", {"gamma": 1.5}, 360, (1, 2)),
+        ("adpo-gamma-0.5", {"gamma": 0.5}, 200, (1,)),
+        ("adpo-no-pseudo-labels", {"gamma": 1.5, "pseudo_labels": False}, 520, (1,)),
+        ("dpo-random-366", {"train_size": 366}, 360, (1,)),
+    ]
+    records: list[dict[str, Any]] = []
+    for name, settings, queried, seeds in arms:
+        for seed in seeds:
+            scores = {
+                key: rng.integers(0, 2, 50).astype(float).tolist()
+                for key in ("arc_challenge/acc_norm", "hellaswag/acc_norm", "truthfulqa_mc2/acc")
+            }
+            benchmarks = {key: sum(values) / len(values) for key, values in scores.items()}
+            benchmarks["benchmarks/average"] = sum(benchmarks.values()) / 3
+            records.append(
+                {
+                    "run": f"{name}-s{seed}",
+                    "settings": {"model_name_or_path": "start", "seed": seed, **settings},
+                    "history": [{"step": 10, "queries/total": queried}],
+                    "benchmarks": benchmarks,
+                    "per_question": scores,
+                }
+            )
+    keys = ("arc_challenge/acc_norm", "hellaswag/acc_norm", "truthfulqa_mc2/acc")
+    start = dict.fromkeys((*keys, "benchmarks/average"), 0.4)
+    records.append({"run": "start", "model": "start", "benchmarks": start})
+    return records
+
+
+def test_quality_against_labels_draws_every_arm_against_dpo() -> None:
+    figure = quality_labels(study(), resamples=200)
+    assert len(figure.axes) == 4
+    legend = figure.legends[0]
+    assert [text.get_text() for text in legend.get_texts()] == [
+        "DPO",
+        "DPO on 366 random pairs",
+        "ADPO, γ 0.5",
+        "ADPO, γ 1.5",
+        "ADPO without pseudo-labels, γ 1.5",
+        "starting model",
+    ]
+
+
+def test_more_arms_than_markers_are_refused() -> None:
+    records = [{"run": f"adpo-{g}", "settings": {"gamma": g}} for g in range(len(MARKERS) + 1)]
+    with pytest.raises(ValueError, match="arms but"):
+        label_budget(records)
 
 
 @pytest.mark.parametrize("document", ["poster/poster.typ", "report/report.typ"])
