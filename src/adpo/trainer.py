@@ -199,8 +199,12 @@ class ADPOTrainer(DPOTrainer):
         """Append this batch's metrics, gathered over all processes, for the next log."""
         metrics = cast(dict[str, defaultdict[str, list[float]]], self._metrics)[mode]
 
+        # gather, not gather_for_metrics: Trainer fetches all batches of a step before it
+        # runs one, so in a run's last step each looks like the dataloader's last, and
+        # gather_for_metrics would cut each to the size of that last batch. On several
+        # processes the pairs the sampler repeats to even out the last batch train, and count.
         def gather(values: Tensor) -> Tensor:
-            return cast(Tensor, self.accelerator.gather_for_metrics(values.detach().float()))
+            return cast(Tensor, self.accelerator.gather(values.detach().float()))
 
         chosen_rewards = gather(self.beta * chosen_logratios)
         rejected_rewards = gather(self.beta * rejected_logratios)

@@ -119,6 +119,25 @@ def test_the_last_step_is_logged_off_the_interval(tmp_path: Path) -> None:
     assert logged == [(2, 8), (3, 12)]
 
 
+def test_every_pair_of_the_last_step_is_counted(tmp_path: Path) -> None:
+    # Eleven pairs in batches of two, four batches to a step: the second step trains a
+    # full batch and a single pair, and Trainer fetches both before either trains.
+    config = ADPOConfig(
+        **settings(
+            tmp_path,
+            per_device_train_batch_size=2,
+            gradient_accumulation_steps=4,
+            num_train_epochs=1,
+            logging_steps=1,
+        )
+    )
+    trainer = ADPOTrainer(TINY_MODEL, args=config, train_dataset=pairs(11))
+    trainer.train()
+
+    totals = [log["queries/total"] for log in trainer.state.log_history if "queries/total" in log]
+    assert totals == [8, 11]
+
+
 def test_a_resumed_run_continues_its_query_count(tmp_path: Path) -> None:
     def run() -> ADPOTrainer:
         config = ADPOConfig(
