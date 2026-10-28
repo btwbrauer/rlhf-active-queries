@@ -102,6 +102,23 @@ def test_queries_are_counted(tmp_path: Path, gamma: float | None, pseudo_labels:
         assert totals[1] < 8
 
 
+def test_the_last_step_is_logged_off_the_interval(tmp_path: Path) -> None:
+    # Like the study's runs, it evaluates at its last step, before Trainer's closing log.
+    config = ADPOConfig(
+        **settings(tmp_path, max_steps=3, logging_steps=2, eval_strategy="steps", eval_steps=2)
+    )
+    trainer = ADPOTrainer(TINY_MODEL, args=config, train_dataset=pairs(12), eval_dataset=pairs(4))
+    trainer.train()
+
+    # On the interval alone the log would end at step 2, with 8 of the 12 labels.
+    logged = [
+        (log["step"], log["queries/total"])
+        for log in trainer.state.log_history
+        if "queries/total" in log
+    ]
+    assert logged == [(2, 8), (3, 12)]
+
+
 def test_a_resumed_run_continues_its_query_count(tmp_path: Path) -> None:
     def run() -> ADPOTrainer:
         config = ADPOConfig(
