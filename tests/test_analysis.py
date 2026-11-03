@@ -65,6 +65,7 @@ def test_arms_take_their_slots_dpo_first() -> None:
         run("no-pl", 1, gamma=1.5, pseudo_labels=False),
         run("adpo-1.5", 1, gamma=1.5),
         run("adpo-0.5", 1, gamma=0.5),
+        run("adpo-1.0", 1, gamma=1.0),
         run("random", 1, train_size=30_000),
         run("dpo", 1),
     ]
@@ -73,6 +74,7 @@ def test_arms_take_their_slots_dpo_first() -> None:
         "DPO",
         "DPO on 30,000 random pairs",
         "ADPO, γ 0.5",
+        "ADPO, γ 1.0",
         "ADPO, γ 1.5",
         "ADPO without pseudo-labels, γ 1.5",
     ]

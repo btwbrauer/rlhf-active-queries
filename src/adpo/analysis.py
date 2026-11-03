@@ -81,7 +81,7 @@ class Arm:
         if self.gamma is None:
             return "DPO" if self.train_size is None else f"DPO on {self.train_size:,} random pairs"
         name = "ADPO" if self.pseudo_labels else "ADPO without pseudo-labels"
-        return f"{name}, γ {self.gamma:g}"
+        return f"{name}, γ {float(self.gamma)}"
 
     def setting(self, key: str) -> Any:
         """One of the other settings the runs share, None where they leave it at its default."""
