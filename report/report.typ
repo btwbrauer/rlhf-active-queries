@@ -11,6 +11,8 @@
 #set par(justify: true)
 #set heading(numbering: "1.1")
 #show link: set text(fill: rgb("#2a78d6"))
+#show table: set par(justify: false)
+#show table: set text(size: 10pt)
 
 #let todo(body) = text(fill: rgb("#52514e"), style: "italic")[#body]
 
@@ -38,36 +40,39 @@ and not in a line of code. We train `AIR-hl/Qwen2.5-1.5B-ultrachat200k`, a
 1.5B model after supervised fine-tuning on UltraChat, with LoRA at the paper's
 LoRA settings (rank 64, α 16, β 0.1, γ 1.5, learning rate 1e-5, batch 64, one
 epoch) on the 60,112 pairs of UltraFeedback that fit a length of 1,024 tokens.
-Each arm runs on three seeds, and every run is scored on ARC-Challenge,
+Each arm runs on three seeds, ADPO at $gamma$ 0.5 on one, and every run is
+scored on ARC-Challenge,
 HellaSwag and TruthfulQA through lm-evaluation-harness @gao2024lmeval. All of
-it on one RTX 3090, 8.3 hours a run, about 125 GPU-hours in total.
+it on one RTX 3090, about nine hours a run with its benchmarks, 138 GPU-hours
+for the first 15 runs.
 
-*Results.* The quality half of the first claim reproduces and the label half
-does not, at the threshold the paper uses for its LoRA runs. ADPO at γ 1.5
-scores 58.80 against DPO's 57.26 on the average of the three benchmarks, and
-leads DPO on all three benchmarks on all three seeds, but it queried 36,661
-labels where DPO used 60,112, 61 % rather than at most 50 %. At γ 1.0, one
-threshold below, ADPO queried 36 % of the labels and still led by 1.69 points
-on one seed. The second claim reproduces in the direction the paper's own
-ablations point: without pseudo-labels ADPO drops from 58.80 to 57.23, which
-is DPO's 57.26, while querying 87 % of the labels, and DPO on a random subset
-of the same 52k pairs scores 57.10.
+*Results.* The first claim fails at the threshold the paper uses for its LoRA
+runs and holds one threshold below it. At $gamma$ 1.5 ADPO beats DPO on all
+three benchmarks over three seeds, by 1.42, 0.54 and 2.65 points, but queries
+61~% of the labels, where the claim allows half and the paper has 52~%. At
+$gamma$ 1.0 it queries 36~% and beats DPO on all three, on one seed so far.
+The second claim fails narrowly, by the rule we set for it: without
+pseudo-labels ADPO beats DPO on a random subset of its size on HellaSwag, by
+0.13 points [+0.003, +0.26], and on neither of the others, while at the same
+$gamma$ the pseudo-labels add 1.65, 0.54 and 2.51 points. They also inflate
+the model's margins: pairs leave the threshold while held-out preference
+accuracy falls, so much of the saving in labels is the model's growing
+confidence, not better judgement.
 
 *What was easy.* Implementing ADPO on a current TRL, because the paper states
 its algorithm precisely and the first author published the code; the data and
 evaluation pipelines, because the alignment handbook and lm-evaluation-harness
 already do it; and running the study, because one 1.5B model with LoRA fits a
-24 GB card and finishes in an evening.
+24 GB card and finishes overnight.
 
 *What was difficult.* The paper and its code disagree on enough settings that
 we had to decide which one we reproduce, and the code cannot produce the query
 counts the paper reports. Beyond that, the study is a compute-bound sequence
-of eight-hour runs on the machine one of us also works at.
+of nine-hour runs on the machine one of us also works at.
 
-*Communication with original authors.* None. The repository the first author
-published was our reference for the loss, and we report where it and the paper
-disagree; we did not write to the authors, whose conclusions do not depend on
-our questions.
+*Communication with original authors.* We wrote to the three authors on 28
+October 2026 with five questions, on $gamma$, the revision of the data, the
+query counts, the ablation and the evaluation, and have no answer so far.
 
 = Introduction
 
@@ -80,16 +85,13 @@ prediction otherwise. They report DPO's quality with at most half of the
 labels, and their ablations suggest that the pseudo-labels, not the choice of
 queries, carry that saving.
 
-Both matters twice over for anyone who wants to use the method. If the saving
-comes from the selection, the query rule is the contribution and every
-unlabelled pair is a chance to save a label; if it comes from the
-pseudo-labels, the algorithm is a way to train on data whose labels nobody
-verified, and its value depends on how far that is safe. In a course of 60
-students with one GPU each, the second reading is also the cheaper one to
-test: it needs no annotation budget, only a second arm. This report
-re-establishes the two claims at a fifth of the paper's model size and at a
-hundredth of its compute, and adds the baseline the paper never runs, DPO on a
-random subset of as many pairs as ADPO queried.
+That difference decides what the method is good for. If the saving comes from
+the selection, the query rule is the contribution, and every label it does not
+ask for is one the model did not need. If it comes from the pseudo-labels, the
+algorithm trains on data whose labels nobody verified, and its value depends
+on how far that is safe. This report tests both claims at a fifth of the
+paper's model size and adds the baseline the paper never runs, DPO on a random
+subset of as many pairs as an arm queried.
 
 = Scope of reproducibility
 
@@ -98,8 +100,8 @@ paper reports, the comparison that tests it, and the rule that decides it. One
 arm beats another on a benchmark when the 95~% interval of their difference
 lies wholly above zero, and falls behind it when the interval lies wholly
 below. The difference is the mean over the seeds both arms ran, and its
-interval comes from a bootstrap that resamples the seeds and, paired between
-the arms, the questions. Labels are counted as the run counted them: the sum
+interval comes from a bootstrap of 100,000 draws that resamples the seeds and,
+paired between the arms, the questions. Labels are counted as the run counted them: the sum
 over the epoch of the pairs whose preference was queried, against DPO's 60,112
 pairs, the share the paper reports too.
 
@@ -163,15 +165,17 @@ authors' code cuts a prompt longer than 512 tokens to its last 512 and keeps
 the pair, TRL keeps the prompt whole and drops the 1,023 pairs whose prompt
 alone fills the 1,024, so every run trains on 60,112.
 
-The random subsets of the second claim hold 36,887 and 53,087 pairs, drawn
-from those 60,112. ADPO queried 36,270 labels on seed 1, and the arm without
-pseudo-labels 51,682 to 52,315 over its three seeds, so one subset matches
-ADPO's own budget and one matches the ablation's. The runs of a subset train on the pairs TRL
-keeps, which is how many labels the results files count.
+A random subset holds as many pairs as an arm queried on the same seed, so its
+size differs from seed to seed. To match the labels of ADPO without
+pseudo-labels, 52,199, 51,682 and 52,315 on the three seeds, the subsets draw
+53,087, 52,562 and 53,205 of the 61,135 pairs; to match ADPO's 36,270 on seed
+1, 36,887. They draw 1.7~% more than they need because TRL drops the overlong
+pairs after the draw. The runs of one budget form one arm, which the figures
+name by the mean of their sizes.
 
 == Hyperparameters
 
-The paper's appendix C states every setting of its LoRA runs; we take them and
+The paper's appendix C states the settings of its LoRA runs; we take them and
 change two things: a smaller model, and three seeds instead of one. @tab-hparams
 sets the two side by side.
 
@@ -187,13 +191,13 @@ sets the two side by side.
     [target modules], [not stated], [every linear layer of the blocks],
     [dropout], [0.1], [0.1, off in TRL's DPO],
     [$beta$], [0.1], [0.1],
-    [$gamma$], [1.5], [1.5, and 1.0 and 0.5 on one seed],
+    [$gamma$], [1.5], [1.5, and below it 1.0 and 0.5],
     [learning rate], [1e-5, linear, warm-up 0.1], [the same],
     [batch], [4 × 4 accumulated on 4 GPUs = 64], [2 × 32 on one = 64],
     [epochs], [1], [1],
     [max. length], [1,024 tokens], [the same],
     [hardware], [4 × RTX A6000, 49 GB each], [1 × RTX 3090, 24 GB],
-    [runtime], [roughly 7 hours], [8.3 hours on average],
+    [training], [roughly 7 hours], [about 7.5 hours],
     [seeds], [1], [3],
   ),
   caption: [The settings of the study against the paper's LoRA runs. Both
@@ -212,9 +216,8 @@ adapter trains in float32, where a step of 1e-5 is not rounded away.
 Every run is one YAML file in `configs/`. Its record, with the settings, the
 commit, the hardware and the logged curves, lies in `results/`, and every figure
 here is drawn from those files. Each run also logs live to an MLflow server,
-which is how a run that takes an evening can be watched; the figures read only
-the committed records, so every number on this page traces back to the run that
-produced it. The benchmarks run through lm-evaluation-harness
+which is how a run of nine hours can be watched; the figures read only the
+committed records, so every figure traces back to the runs it shows. The benchmarks run through lm-evaluation-harness
 @gao2024lmeval with the paper's settings: ARC-Challenge with 25 examples in the
 prompt, HellaSwag with 10 and TruthfulQA with none, scored by `acc_norm`,
 `acc_norm` and `mc2`. AlpacaEval and MT-Bench, which need GPT-4 as the judge,
@@ -222,18 +225,18 @@ the paper itself skips in its LoRA runs, and so do we.
 
 == Computational requirements
 
-Each run trains for one epoch on one RTX 3090 in 5.6 to 9.2 hours, 8.3 hours
-on average, and evaluates in the same process: two pairs at a time, 32
-accumulated, gradient checkpointing on, and the reference log-probabilities
-computed once up front with the adapter switched off, since DPO holds a policy
-and a reference and both fit the card only one pair at a time. Training peaks
-at about 11 GB of the 24 GB that the desktop the card also drives leaves
-practically available. The 15 runs of the study sum to 124.5 GPU-hours.
+A run on all 60,112 pairs trains for one epoch in about 7.5 hours on one RTX
+3090, and its benchmarks, in a process of their own, take 1.2 hours more. The
+reference log-probabilities take another 1.6 hours, once per seed and set of
+pairs, since the runs that share both share them. A run trains two pairs at a
+time, 32 accumulated, with gradient checkpointing on, and peaks at about 11 GB
+of the card's 24 GB, of which the desktop it also drives takes about 8. The
+first 15 runs of the study took 138 GPU-hours.
 
 Smoke tests: the two configs in `configs/` fully fine-tune a 0.5B model on
 1,000 pairs with $gamma$ 1.5 and without it, about four minutes of training
 each, and about twenty minutes for the three benchmarks. They check the
-pipeline end to end on the same card before an evening goes into a study run.
+pipeline end to end on the same card before a night goes into a study run.
 
 = Results
 
@@ -242,12 +245,13 @@ The arms of the study are in @tab-arms, the two models we only benchmarked in
 
 #figure(
   table(
-    columns: (auto, auto, auto, auto, auto, auto, auto),
-    align: (left, right, right, right, right, right, right),
+    columns: (auto, auto, auto, auto, auto, auto, auto, auto),
+    align: (left, right, right, right, right, right, right, right),
     stroke: none,
     inset: (x: 0.5em, y: 3pt),
     table.header(
       [Arm],
+      [Seeds],
       [Labels],
       [ARC],
       [HellaSwag],
@@ -255,19 +259,22 @@ The arms of the study are in @tab-arms, the two models we only benchmarked in
       [Average],
       [Pref. acc.],
     ),
-    [DPO], [60,112], [55.09], [68.34], [48.35], [57.26], [.702],
-    [ADPO, $gamma$ 1.5], [36,661], [56.51], [68.88], [51.01], [58.80], [.681],
-    [ADPO, no PL, $gamma$ 1.5], [52,065], [54.86], [68.33], [48.49], [57.23], [.693],
-    [DPO, 52,075 random pairs], [52,075], [54.81], [68.20], [48.28], [57.10], [.699],
-    [ADPO, $gamma$ 1.0], [21,811], [57.17], [69.24], [50.46], [58.95], [.645],
-    [ADPO, $gamma$ 0.5], [13,002], [56.14], [69.66], [46.73], [57.51], [.581],
+    [DPO], [3], [60,112], [55.09], [68.34], [48.35], [57.26], [.700],
+    [ADPO, $gamma$ 1.5], [3], [36,661], [56.51], [68.88], [51.01], [58.80], [.679],
+    [ADPO, $gamma$ 1.5, no PL], [3], [52,065], [54.86], [68.33], [48.49], [57.23], [.701],
+    [Random, no-PL budget], [3], [52,075], [54.81], [68.20], [48.28], [57.10], [.701],
+    [Random, ADPO budget], [1], [35,840], [54.86], [68.23], [48.31], [57.13], [.697],
+    [ADPO, $gamma$ 1.0], [1], [21,811], [57.17], [69.24], [50.46], [58.95], [.642],
+    [ADPO, $gamma$ 0.5], [1], [13,002], [56.14], [69.66], [46.73], [57.51], [.593],
   ),
-  caption: [The arms of the study, scores in %. The first four rows are means
-    over three seeds, and the two thresholds below are one seed each. Labels
-    are the preference labels a run queried, out of DPO's 60,112 pairs.
-    Held-out preference accuracy is the share of the 2,000 held-out pairs whose
-    chosen answer the model ranks above the rejected one, in %.
-    PL is pseudo-labels.],
+  caption: [The arms of the study, scores in %, the means over their seeds. Labels
+    are the preference labels a run queried, out of DPO's 60,112 pairs, as its
+    record counts them; the log of the random subset at ADPO's budget ends seven
+    steps early, so it counts 35,840 of its 36,270 pairs. Held-out preference
+    accuracy is the share of the roughly 2,000 held-out pairs whose chosen answer
+    the model ranks above the rejected one, at the end of training. PL is
+    pseudo-labels, and random is DPO on a random subset as large as an arm's
+    labels on the same seed.],
 ) <tab-arms>
 
 #figure(
@@ -288,12 +295,13 @@ The arms of the study are in @tab-arms, the two models we only benchmarked in
 
 #figure(
   image("/figures/label-budget.svg", width: 85%),
-  caption: [Labels queried over training, for each run.],
+  caption: [Labels queried over training, each arm on its first seed.],
 )
 
 #figure(
   image("/figures/benchmarks.svg", width: 85%),
-  caption: [Benchmark scores with one standard error.],
+  caption: [Benchmark scores, the mean over an arm's seeds with one standard
+    error.],
 )
 
 #figure(
@@ -305,100 +313,138 @@ The arms of the study are in @tab-arms, the two models we only benchmarked in
 
 === Claim 1: DPO's quality with half the labels
 
-The quality half reproduces. ADPO at $gamma$ 1.5 averages 58.80 against DPO's
-57.26, and it leads DPO on ARC-Challenge, HellaSwag and TruthfulQA, on each of
-the three seeds: nine of nine, with a seed-to-seed spread of 0.6 points at
-most within an arm and no overlap between the arms on any benchmark. Against
-the starting model at 56.32 the two preference-trained arms sit +2.48 and
-+0.94 points up, so preference training moves the benchmarks at this size and
-the comparison is not read off noise. On seed 1, the interval of the paired
-difference over questions excludes zero on all three benchmarks: +1.79 points
-on ARC-Challenge [0.51, 3.07], +0.60 on HellaSwag [0.37, 0.82] and +2.91 on
-TruthfulQA [2.01, 3.83], +1.77 on the average [1.24, 2.27]. The paper's lead
-of 1.73 points (table 3) is inside that interval.
+At the paper's threshold the claim fails, on the labels and not on the
+quality. ADPO at $gamma$ 1.5 beats DPO on all three benchmarks over three
+seeds: by 1.42 points on ARC-Challenge [+0.23, +2.65], by 0.54 on HellaSwag
+[+0.35, +0.74] and by 2.65 on TruthfulQA [+1.85, +3.51], and by 1.54 on the
+average [+1.02, +2.06], on every seed. The paper's lead of 1.73 points lies
+inside that interval, and as in the paper more than half of it comes from
+TruthfulQA. But ADPO queried 36,661 labels, 61~% of the 60,112 that DPO
+trained on, where the claim allows at most half and the paper reports 52~%.
+The first figure shows how the count comes about: the share of pairs queried
+per batch falls from 1.0 at the start, where the policy has not left its
+reference and every pair lies inside $gamma$, to about 0.4 at the end of the
+epoch, and its mean over the epoch is 0.61.
 
-The label half does not, at the paper's own threshold. ADPO queried 36,661
-labels, 61 % of the 60,112 that DPO trained on, where the claim allows at most
-half. The reason is visible in the first figure: the fraction of pairs queried
-per batch falls from 1.0 at initialisation, where the policy is maximally
-unsure and every pair lies inside $gamma$, to 0.40 at the end of the epoch, and
-the integral over the epoch is 0.61. The paper's numbers on Zephyr-β at the
-same $gamma$, 52 % of the pairs, are not far off, but their count sits below
-half and ours above it.
+One threshold lower the claim holds, on the one seed run so far. ADPO at
+$gamma$ 1.0 queried 21,811 labels, 36~%, where the paper's table 5 has 26~%,
+and beat DPO by 2.13 points on ARC-Challenge [+0.60, +3.67], by 0.90 on
+HellaSwag [+0.63, +1.17] and by 2.05 on TruthfulQA [+0.36, +3.73], and by 1.69
+on the average [+0.93, +2.46].
+#todo[Seeds 2 and 3 of this arm are running.]
 
-One threshold lower, the claim holds as stated. ADPO at $gamma$ 1.0 queried
-21,811 labels, 36 % of the pairs, and averaged 58.95 against DPO's 57.26,
-+1.69 points; on seed 1 the paired interval excludes zero on ARC-Challenge
-[0.60, 3.67] and on the average [0.91, 2.45]. So the saving does reproduce,
-one step below the threshold the paper uses for its LoRA runs; what does not
-reproduce is that the paper's $gamma$ is already below half at a fifth of the
-model size.
-
-What our runs also show is that the budget is the wrong thing to hold ADPO to.
-DPO trained on 36,887 random pairs, ADPO's own budget on seed 1, scored 54.86,
-68.23 and 48.31, average 57.13; ADPO at 36,270 labels scored +1.96, +0.71 and
-+3.01 points above it, +1.89 on the average [1.37, 2.43]. At equal labels,
-ADPO is better than DPO by more than it is at 60,112 labels.
+Reaching DPO's quality says little about the query rule, though. DPO on as
+many random pairs as ADPO queried scores like DPO on all of them, within 0.2
+points on each benchmark and inside the interval, so at this scale DPO does
+not need the other 40~% of its pairs either. What sets ADPO apart is that it
+goes beyond DPO: it beats that random subset by 1.96 points [+0.68, +3.24],
+0.71 [+0.48, +0.94] and 3.01 [+2.11, +3.93], on seed 1 so far.
 
 === Claim 2: the pseudo-labels, not the selection
 
-The second claim reproduces in the direction the paper's ablations point.
-Removing the pseudo-labels leaves the query rule in place: the same pairs are
-queried at the same $gamma$, and the unqueried ones no longer enter the
-gradient. That arm scores 57.23, a point and a half below ADPO's 58.80 and
-0.03 points below DPO's 57.26, while querying 87 % of the labels rather than
-61 %. On seed 1 the interval of its difference to DPO over questions is
-[−0.29, 0.13] on the average: indistinguishable, and not above. The
-pseudo-labels are worth 1.57 points of the average; the selection, on its own,
-is worth nothing measurable.
+By the rule we set for it the claim fails, narrowly. ADPO without
+pseudo-labels beats DPO on a random subset of its size on HellaSwag, by 0.13
+points [+0.003, +0.26], 16, 8 and 15 of the 10,042 questions net on the three
+seeds, and not on ARC-Challenge, +0.06 [−0.40, +0.48], or TruthfulQA, +0.21
+[−0.01, +0.41]. On the average it leads by 0.13 [−0.03, +0.30]. One benchmark
+is enough, so the choice of queries does matter.
 
-Against the baseline the paper never runs, the result is a wash. DPO on 52,075
-random pairs, the ablation's own label count, scores 57.10; ADPO without
-pseudo-labels scores 57.23. On seed 1 the paired interval over questions is
-+0.07 points on the average [−0.10, 0.26], +0.09 on ARC-Challenge [−0.43,
-0.60], +0.16 on HellaSwag [0.01, 0.31] and −0.02 on TruthfulQA [−0.15, 0.11].
-By the rule of our own scope that one benchmark decides the claim against the
-selection: choosing the pairs by uncertainty beats a random subset by a sixth
-of a point on HellaSwag. We read it as a null result with a rounding error,
-and say so on the poster: a choice of pairs worth a sixth of a point is not
-what the paper's section 7.2 promises, and it is an order of magnitude below
-what the pseudo-labels are worth.
+Two things limit what that verdict says. The bound lies next to zero: at
+10,000 draws of the bootstrap it moved between 0 and +0.007 with the
+bootstrap's own seed, so we draw it 100,000 times, where it holds at +0.003,
+as it does at a million. And a rule that any of three benchmarks can trigger
+would fail the claim about 7~% of the time even if the choice of queries did
+nothing, were the benchmarks independent. We report the verdict as the rule
+gives it, and its size next to it.
+
+The size is small. The 0.13 points on HellaSwag are a quarter of the 0.54 the
+pseudo-labels add there at the same $gamma$ [+0.36, +0.74], and about what DPO
+loses by training on 87~% of the pairs at random, −0.13 [−0.27, +0.003]. On
+ARC-Challenge and TruthfulQA, where the pseudo-labels add 1.65 [+0.60, +2.79]
+and 2.51 [+1.72, +3.37], the choice of queries adds nothing we can resolve.
+Without pseudo-labels ADPO scores like DPO, inside the interval on
+ARC-Challenge and HellaSwag and 0.14 points above it on TruthfulQA [+0.001,
++0.28], while querying 87~% of the labels. So the first half of the claim
+stands, the pseudo-labels carry ADPO's lead, and what fails is the second:
+that the choice of queries adds nothing at all.
 
 == Results beyond the original paper
 
+*The pseudo-labels save labels by inflating the margins.* At the same
+threshold ADPO queries 87~% of the labels without pseudo-labels and 61~% with
+them. The paper's table 4 shows the same, with 32k queries at $gamma$ 1.5 with
+pseudo-labels and 38k to 43k at the smaller thresholds 0.8 to 1.2 without
+them. @tab-margins shows why on the held-out pairs at the end of training.
+Without pseudo-labels the mean reward margin stays at DPO's level. With them
+it grows, to 2.7 times DPO's at $gamma$ 1.5 and more than 8 times at $gamma$
+0.5, the share of pairs inside $gamma$ falls with it, and so does the share of
+pairs the model orders as the label does. Training on its own predictions
+widens the model's margins on pairs it never saw, so more pairs look sure and
+fewer are queried. Much of the saving in labels is that confidence, and not
+better judgement.
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto, auto),
+    align: (left, right, right, right, right),
+    stroke: none,
+    inset: (x: 0.5em, y: 3pt),
+    table.header([Arm], [Labels], [Mean margin], [Inside $gamma$], [Pref. acc.]),
+    [DPO], [100~%], [0.52], [], [.700],
+    [ADPO, $gamma$ 1.5, no PL], [87~%], [0.53], [.81], [.701],
+    [ADPO, $gamma$ 1.5], [61~%], [1.40], [.41], [.679],
+    [ADPO, $gamma$ 1.0], [36~%], [2.39], [.17], [.642],
+    [ADPO, $gamma$ 0.5], [22~%], [4.36], [.04], [.593],
+  ),
+  caption: [The share of labels an arm queried against its mean reward margin, the
+    share of pairs inside its threshold and its preference accuracy, all three on
+    the held-out pairs at the end of training. The means over three seeds, the two
+    smaller thresholds on seed 1.],
+) <tab-margins>
+
 *The threshold trades labels for quality, down to a floor.* From $gamma$ 1.5
-to 1.0 to 0.5 the labels fall 36,661, 21,811, 13,002, and the average goes
-58.80, 58.95, 57.51. The paper's appendix D.2 sees the same shape between
-1.0 and 1.8: fewer queries with a smaller threshold, and the best average at
-1.0. Below it, the shape breaks: at $gamma$ 0.5 the model queries a fifth of
-the labels and loses 1.62 points on TruthfulQA against DPO, while gaining on
-ARC-Challenge and HellaSwag. TruthfulQA is where ADPO's lead lives, so it is
-also where a threshold set too loose or too tight costs the most. With one
-seed per threshold we state the shape, not the significance.
+to 1.0 to 0.5 the labels fall from 61~% to 36~% and 22~%, and on seed 1 the
+lead over DPO on the average goes 1.77, 1.69 and 0.25 points. The paper's
+appendix D.2 sees the same shape between 1.0 and 1.8: fewer queries with a
+smaller threshold, and the best average at 1.0. Below it, the shape breaks. At
+$gamma$ 0.5 ADPO beats DPO on HellaSwag only, by 1.31 points [+0.98, +1.65],
+and falls 4.58 points behind $gamma$ 1.5 on TruthfulQA [−6.67, −2.54], where
+ADPO's lead lies. With one seed at this threshold we state the shape and not
+more.
 
-*The seeds agree; the held-out preference accuracy does not.* The arms are
-tight: ADPO spans 56.31 to 56.83 on ARC-Challenge and 50.74 to 51.32 on
-TruthfulQA, DPO 54.78 to 55.46 and 48.27 to 48.41. The ordering of ADPO above
-DPO therefore needs no bootstrap over questions to be read, and the interval
-over questions on seed 1 agrees with it. What does not agree is the metric the
-labels are about: on the 2,000 held-out pairs ADPO ranks the chosen answer
-above the rejected one in 68.1 % of the cases, DPO in 70.2 %, and the random
-subset in 69.9 %. The arm that gains most on the benchmarks orders held-out
-preferences worst. We do not have an explanation we would defend, and we put
-the number next to the others rather than hide it: at this size, benchmark
-scores and held-out preference accuracy are two measurements of different
-things, and the paper reports only the first.
+*Preference accuracy runs against the benchmarks.* The arm that gains most on
+the benchmarks orders held-out preferences worst: ADPO at $gamma$ 1.5 ranks
+the chosen answer above the rejected one in 67.9~% of the held-out pairs, DPO
+in 70.0~%, and DPO on a random subset of 87~% of the pairs in 70.1~%. The
+paper reports only the benchmarks. We have no explanation yet of why they rise
+all the same.
 
-*The starting model matters more than the threshold.* The SFT start scores
-56.32 on the average. One epoch of preference training on 60,112 pairs buys
-DPO +0.94 points; ADPO buys +2.48 at 61 % of the labels and +2.63 at 36 %. The
-paper's full fine-tuning gains +3.01 over its own start on a model seven times
-larger, and `Qwen2.5-1.5B-DPO`, the same start as ours with every weight
-trained, +2.42. Everything in this study sits in the range where a point of
-benchmark score is within what one epoch of LoRA moves, which is the argument
-for the seeds and the paired intervals rather than single runs.
+#todo[Label noise: whether ADPO's lead survives labels that carry no
+information. Tim's option, runs to come.]
+
+*One epoch of LoRA may simply stop short.* The start scores 56.32 on the
+average. One epoch of DPO with LoRA buys 0.94 points, ADPO at $gamma$ 1.5 buys
+2.48, and `Qwen2.5-1.5B-DPO`, the same start with every weight trained, 2.42.
+ADPO thus reaches about what full fine-tuning reaches, where DPO with LoRA
+falls short of it, as it does in the paper, 61.60 against 62.80. Whether
+ADPO's lead is something the labels teach, or whether the pseudo-labels let a
+LoRA run move further in one epoch, these runs cannot tell.
 
 = Discussion
+
+== Limitations
+
+- *One small model.* A fifth of the paper's size, one dataset, and LoRA on all
+  seven projections, 73.9M parameters where PEFT's default would train 8.7M, since
+  the paper names no target modules. What fails or holds here need not at 7B.
+- *Three seeds.* A bootstrap over three seeds can only draw those three, so it
+  understates the spread between seeds; the runs per seed are in the figures.
+- *The rule of the second claim* can be triggered by any of three benchmarks, and
+  its verdict rests on a bound next to zero.
+- *The labels stand in for humans.* UltraFeedback's preferences come from GPT-4's
+  ratings, and a query here reads the stored one.
+- *No subjective benchmarks.* AlpacaEval and MT-Bench need GPT-4 as the judge; the
+  paper leaves them out of its LoRA runs too.
 
 == What was easy
 
@@ -411,8 +457,8 @@ for the seeds and the paired intervals rather than single runs.
 - *The pipeline is not the contribution.* The alignment handbook's DPO script
   and lm-evaluation-harness do the data and the benchmarks, and both are
   documented; a run is one YAML file.
-- *The model fits.* A 1.5B model with LoRA on 24 GB means a run is an evening,
-  not a request for a cluster.
+- *The model fits.* A 1.5B model with LoRA on 24 GB means a run is a night, not
+  a request for a cluster.
 
 == What was difficult
 
@@ -428,7 +474,7 @@ We could not reproduce the paper's query counts from its code. `neglected`,
 the number of pairs outside the threshold, is computed and then dropped, and
 the code has no ablation without pseudo-labels, so the query budget of a run
 is measurable only after adding the counter ourselves. The headline number is
-then stated four ways in the paper: "about half" in the abstract, "only one
+then stated four ways: "about half" in the abstract, "only one
 quarters" in the README, 26 % and 53 % in section 7.2 against the two training
 sets, and 52 % in table 3; table 5 lists DPO with 35.7k queries where every
 other table gives 62k.
@@ -439,18 +485,28 @@ a port of the authors' change would have used, so ADPO now replaces
 exact; the upgrade path is a test that compares the override with TRL's own
 DPO loss on a tiny model.
 
-Everything else was arithmetic on a shared machine: eight hours a run, one run
-at a time, on the card that also drives a desktop, and a card whose 24 GB are
-gone to the compositor, the browser and a resident speech model before the
-first pair is loaded.
+Everything else was waiting: nine hours a run, one run at a time, on the card
+that also drives a desktop.
 
 == Communication with original authors
 
-None. The authors publish the code that the paper describes, and our questions
-about it are answered by reading it; the two things we could not settle from
-the code, the missing query counter and the missing ablation, are now features
-of ours rather than questions of theirs. A mail would have asked which of four
-statements of the label saving is the intended one; we report the disagreement
-instead, since a reader of the paper needs it either way.
+We wrote to the three authors on 28 October 2026, with the group in copy, with
+five questions: which $gamma$ their runs used, given that the README's
+`--Gamma=1.3` never reaches the trainer; which revision of UltraFeedback they
+trained on; how they counted the queries, which the released code does not
+log; how the ablation of appendix D.1 treats the pairs it does not query; and
+whether the evaluation used a chat template. We have no answer so far.
+
+= Conclusion
+
+At a fifth of the paper's model size ADPO beats DPO on all three benchmarks,
+as the paper reports, but not with the labels it reports: 61~% at the paper's
+threshold, 36~% one threshold lower. A random subset of the same size reaches
+DPO's quality as well, so that saving says little about the query rule. The
+pseudo-labels carry the lead, and the choice of queries adds a fraction of a
+point on one benchmark. The pseudo-labels also cost something the benchmarks
+do not show: they widen the model's margins, which is much of why it asks
+less, and it orders held-out preferences worse for it. Why the benchmarks rise
+all the same is the question this study leaves open.
 
 #bibliography("refs.bib", style: "apa")
