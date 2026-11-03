@@ -4,7 +4,7 @@ Group project for Reinforcement Learning (Prof. Giorgia Ramponi, UZH), autumn se
 
 **Paper:** Ji, He & Gu, *Reinforcement Learning from Human Feedback with Active Queries*, TMLR 2024 ([arXiv:2402.09401](https://arxiv.org/abs/2402.09401)), project P28 in the course. Its algorithm ADPO trains like DPO, but asks for a preference label only where the policy is unsure which answer is better, and otherwise trains on its own prediction. The paper reports DPO's quality with a fraction of the labels.
 
-**Status:** ADPO is implemented on TRL and tested against the authors' code. The study's runs are under way on one RTX 3090, seed 1 first and then seeds 2 and 3, and each run's record lands in `results/` when it ends. [docs/open-questions.md](docs/open-questions.md) lists what is still open.
+**Status:** ADPO is implemented on TRL and tested against the authors' code. Three seeds of the study's arms are done on one RTX 3090, with their records in `results/`; the last runs, ADPO at γ 1.0 and DPO on a random subset of ADPO's size on seeds 2 and 3, are under way. [docs/open-questions.md](docs/open-questions.md) lists what is still open.
 
 ## Setup
 

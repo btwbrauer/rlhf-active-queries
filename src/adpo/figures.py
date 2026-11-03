@@ -156,7 +156,7 @@ def benchmarks(records: Sequence[Record]) -> Figure:
     return figure
 
 
-def quality_labels(records: Sequence[Record], resamples: int = 10_000) -> Figure:
+def quality_labels(records: Sequence[Record], resamples: int = analysis.RESAMPLES) -> Figure:
     """How far each arm scores above DPO against the labels it queried, a panel per benchmark.
 
     An arm is a point at the mean of its seeds' labels, with the 95 % interval

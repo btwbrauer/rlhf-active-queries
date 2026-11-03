@@ -26,6 +26,11 @@ def run(
     return record
 
 
+def queried(record: dict[str, Any], count: int) -> dict[str, Any]:
+    """The record of a run whose log counts count labels."""
+    return {**record, "history": [{"step": 1, "queries/total": count}]}
+
+
 def answers(rng: np.random.Generator) -> dict[str, list[float]]:
     """Right or wrong on every question, at random."""
     return {name: rng.integers(0, 2, n).astype(float).tolist() for name, n in QUESTIONS.items()}
@@ -60,6 +65,7 @@ def test_arms_take_their_slots_dpo_first() -> None:
         run("no-pl", 1, gamma=1.5, pseudo_labels=False),
         run("adpo-1.5", 1, gamma=1.5),
         run("adpo-0.5", 1, gamma=0.5),
+        run("adpo-1.0", 1, gamma=1.0),
         run("random", 1, train_size=30_000),
         run("dpo", 1),
     ]
@@ -68,9 +74,44 @@ def test_arms_take_their_slots_dpo_first() -> None:
         "DPO",
         "DPO on 30,000 random pairs",
         "ADPO, γ 0.5",
+        "ADPO, γ 1.0",
         "ADPO, γ 1.5",
         "ADPO without pseudo-labels, γ 1.5",
     ]
+
+
+def test_random_subsets_of_one_budget_share_an_arm_whatever_their_sizes() -> None:
+    records = [
+        queried(run("adpo-s1", 1, gamma=1.5), 600),
+        queried(run("adpo-s2", 2, gamma=1.5), 620),
+        queried(run("no-pl-s1", 1, gamma=1.5, pseudo_labels=False), 870),
+        queried(run("no-pl-s2", 2, gamma=1.5, pseudo_labels=False), 860),
+        run("random-610-s1", 1, train_size=610),
+        run("random-630-s2", 2, train_size=630),
+        run("random-885-s1", 1, train_size=885),
+        run("random-875-s2", 2, train_size=875),
+    ]
+    arms, _ = group(records)
+    subsets = {
+        arm.label: {seed: record["run"] for seed, record in runs.items()}
+        for arm, runs in arms.items()
+        if arm.is_subset
+    }
+    assert subsets == {
+        "DPO on 620 random pairs": {1: "random-610-s1", 2: "random-630-s2"},
+        "DPO on 880 random pairs": {1: "random-885-s1", 2: "random-875-s2"},
+    }
+
+
+def test_a_random_subset_that_matches_no_arm_keeps_its_own() -> None:
+    records = [
+        queried(run("adpo-s1", 1, gamma=1.5), 600),
+        run("nothing-near", 1, train_size=900),
+        run("no-arm-on-its-seed", 2, train_size=610),
+        run("other-settings", 1, train_size=620, learning_rate=1e-4),
+    ]
+    arms, _ = group(records)
+    assert {arm.train_size for arm in arms if arm.is_subset} == {610, 620, 900}
 
 
 def test_the_newest_file_of_a_seed_counts() -> None:

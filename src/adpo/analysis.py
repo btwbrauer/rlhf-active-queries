@@ -3,6 +3,8 @@
 A run we trained belongs to an arm: the settings it shares with the other runs
 of its configuration, all of them but the seed and where it wrote. The arms are
 DPO, DPO on a random subset, and ADPO at one γ, with or without pseudo-labels.
+A random subset holds as many pairs as an arm queried on its seed, so its size
+differs from seed to seed, and the arm it matches is what holds its runs together.
 Two arms compare on the seeds both ran, question by question, since every run
 answers the same questions in the same order (adpo.evaluation.per_question).
 """
@@ -10,6 +12,7 @@ answers the same questions in the same order (adpo.evaluation.per_question).
 import json
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from statistics import fmean
 from typing import Any
 
 import numpy as np
@@ -18,10 +21,17 @@ from numpy.typing import NDArray
 # The benchmarks of the paper's appendix B, and the mean of their scores.
 BENCHMARKS = ("arc_challenge/acc_norm", "hellaswag/acc_norm", "truthfulqa_mc2/acc")
 AVERAGE = "benchmarks/average"
+# Draws of the paired bootstrap. A verdict can hang on a bound next to zero: at
+# 10,000 draws the second claim's on HellaSwag moved between 0 and +0.007 points
+# with the bootstrap's own seed, at 100,000 and at a million it holds at +0.003.
+RESAMPLES = 100_000
 # Settings that tell the runs of one arm apart, or only say where a run wrote.
 _PER_RUN = frozenset({"seed", "output_dir", "run_name", "resume_from_checkpoint"})
 # A results file leaves out every setting at its default, the seed too.
 _DEFAULT_SEED = 42
+# How far a random subset's size may lie from the labels of the arm it matches.
+# It is larger by the pairs TRL then drops, 1.7 % of UltraFeedback.
+_SAME_BUDGET = 0.05
 
 type Record = Mapping[str, Any]
 
@@ -32,6 +42,7 @@ class Arm:
 
     gamma: float | None = None
     pseudo_labels: bool = True
+    # The pairs of a random subset, the mean of the runs' sizes where they differ by seed.
     train_size: int | None = None
     # Every other setting, as sorted JSON, so that runs which differ in any
     # setting but the seed never share an arm.
@@ -56,6 +67,11 @@ class Arm:
         return self.gamma is None and self.train_size is None
 
     @property
+    def is_subset(self) -> bool:
+        """DPO on a random subset of the pairs."""
+        return self.gamma is None and self.train_size is not None
+
+    @property
     def family(self) -> int:
         """0 for DPO and its random subsets, 1 for ADPO, 2 for ADPO without pseudo-labels."""
         return 0 if self.gamma is None else 1 if self.pseudo_labels else 2
@@ -65,7 +81,7 @@ class Arm:
         if self.gamma is None:
             return "DPO" if self.train_size is None else f"DPO on {self.train_size:,} random pairs"
         name = "ADPO" if self.pseudo_labels else "ADPO without pseudo-labels"
-        return f"{name}, γ {self.gamma:g}"
+        return f"{name}, γ {float(self.gamma)}"
 
     def setting(self, key: str) -> Any:
         """One of the other settings the runs share, None where they leave it at its default."""
@@ -101,12 +117,57 @@ def group(records: Iterable[Record]) -> tuple[dict[Arm, dict[int, Record]], list
         if arm is None:
             others.append(record)
             continue
-        seed = int(record["settings"].get("seed", _DEFAULT_SEED))
-        runs = arms.setdefault(arm, {})
-        if seed not in runs or record.get("started", "") > runs[seed].get("started", ""):
-            runs[seed] = record
+        _keep_newest(arms.setdefault(arm, {}), record)
+    arms = _join_subsets(arms)
     ordered = {arm: dict(sorted(arms[arm].items())) for arm in sorted(arms, key=Arm.slot)}
     return ordered, others
+
+
+def _keep_newest(runs: dict[int, Record], record: Record) -> None:
+    """Add a run to an arm's runs by seed, unless a newer one holds its seed."""
+    seed = int(record["settings"].get("seed", _DEFAULT_SEED))
+    if seed not in runs or record.get("started", "") > runs[seed].get("started", ""):
+        runs[seed] = record
+
+
+def _join_subsets(arms: Mapping[Arm, dict[int, Record]]) -> dict[Arm, dict[int, Record]]:
+    """The arms, with the random subsets that match one arm's labels joined into one arm.
+
+    A subset that matches no arm keeps an arm of its own, by its size.
+    """
+    joined = {arm: runs for arm, runs in arms.items() if not arm.is_subset}
+    by_budget: dict[Arm, dict[int, Record]] = {}
+    for arm, runs in arms.items():
+        if arm.train_size is None or not arm.is_subset:
+            continue
+        for seed, record in runs.items():
+            budget = _budget(arm.train_size, arm.rest, seed, arms)
+            if budget is None:
+                joined.setdefault(arm, {})[seed] = record
+            else:
+                _keep_newest(by_budget.setdefault(budget, {}), record)
+    for budget, runs in by_budget.items():
+        size = round(fmean(run["settings"]["train_size"] for run in runs.values()))
+        joined.setdefault(Arm(train_size=size, rest=budget.rest), {}).update(runs)
+    return joined
+
+
+def _budget(
+    size: int, rest: str, seed: int, arms: Mapping[Arm, Mapping[int, Record]]
+) -> Arm | None:
+    """The arm with the settings rest that queried about size labels on seed, if one did."""
+    queried = {
+        arm: count
+        for arm, runs in arms.items()
+        if arm.gamma is not None
+        and arm.rest == rest
+        and seed in runs
+        and (count := labels(runs[seed])) is not None
+    }
+    nearest = min(queried, key=lambda arm: abs(queried[arm] - size), default=None)
+    if nearest is None or abs(queried[nearest] - size) > _SAME_BUDGET * size:
+        return None
+    return nearest
 
 
 def labels(record: Record) -> float | None:
@@ -121,7 +182,7 @@ def compare(
     a: Mapping[int, Record],
     b: Mapping[int, Record],
     *,
-    resamples: int = 10_000,
+    resamples: int = RESAMPLES,
     seed: int = 0,
 ) -> dict[str, Difference]:
     """A's scores minus B's on every benchmark and on their mean, paired by seed and question.
