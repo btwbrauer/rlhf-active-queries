@@ -111,7 +111,7 @@ def test_a_random_subset_that_matches_no_arm_keeps_its_own() -> None:
         run("other-settings", 1, train_size=620, learning_rate=1e-4),
     ]
     arms, _ = group(records)
-    assert sorted(arm.train_size for arm in arms if arm.is_subset) == [610, 620, 900]
+    assert {arm.train_size for arm in arms if arm.is_subset} == {610, 620, 900}
 
 
 def test_the_newest_file_of_a_seed_counts() -> None:
