@@ -10,6 +10,7 @@
 #set page(paper: "a0", margin: 3cm, fill: rgb("#fcfcfb"))
 #set text(font: "New Computer Modern", size: 32pt, fill: ink, lang: "en")
 #set par(justify: true, leading: 0.65em)
+#show table: set par(justify: false)
 
 #let panel(title, body) = block(
   width: 100%,
@@ -71,9 +72,9 @@
       `Qwen2.5-1.5B-ultrachat200k` (Qwen2.5-1.5B after SFT on UltraChat) with
       LoRA, rank 64 and α 16 as in the paper's appendix C, on the 60,112 pairs
       of UltraFeedback that fit 1,024 tokens; $beta$ 0.1, one epoch, effective
-      batch 64, learning rate 1e-5. Three seeds per arm.
+      batch 64, learning rate 1e-5. Three seeds per arm, $gamma$ 0.5 on one.
 
-      One RTX 3090, 8.3 hours a run, 124.5 GPU-hours for the 15 runs.
+      One RTX 3090, about nine hours a run with its benchmarks.
       Benchmarks through lm-evaluation-harness with the paper's settings.
     ],
     panel[One trainer for every arm][
@@ -96,9 +97,9 @@
     panel[Benchmarks][
       #image("/figures/benchmarks.svg", width: 100%)
       ARC-Challenge with 25 examples in the prompt, HellaSwag with 10,
-      TruthfulQA with none. Three seeds per arm, the mean with one standard
-      error; the two grey marks are the start and the authors' own DPO
-      checkpoint.
+      TruthfulQA with none. The mean over an arm's seeds with one standard
+      error; the two grey marks are the starting model and the same start after
+      full DPO, as its author published it.
     ],
     panel[Quality against the labels it cost][
       #image("/figures/quality-labels.svg", width: 100%)
@@ -109,22 +110,36 @@
   ),
   stack(
     spacing: 2cm,
-    panel[What reproduces][
-      Validated. The quality, not the label count: ADPO at $gamma$ 1.5
-      averages 58.80 against DPO's 57.26, on all three benchmarks and on all
-      three seeds, but it queried 61 % of the labels, not at most half. One
-      threshold lower, at $gamma$ 1.0, it queried 36 % and led by 1.69 points.
+    panel[Verdicts][
+      *Claim 1 fails at the paper's threshold and holds below it.* At $gamma$
+      1.5 ADPO beats DPO on all three benchmarks over three seeds, by 1.42, 0.54
+      and 2.65 points, but queries 61 % of the labels. At $gamma$ 1.0 it queries
+      36 % and beats DPO on all three, on one seed so far; at $gamma$ 0.5, with
+      22 %, on HellaSwag only. DPO on as many random pairs as ADPO queries scores
+      like DPO, so reaching DPO's quality says little about the query rule.
 
-      Refuted for the selection. ADPO without pseudo-labels scores 57.23,
-      DPO's own 57.26, while querying 87 % of the labels; DPO on 52,075
-      random pairs, the ablation's own label count, scores 57.10.
-      Pseudo-labels: 1.57 points. Choice of pairs: 0.07.
+      *Claim 2 fails narrowly, by our own rule.* Without pseudo-labels ADPO beats
+      DPO on a random subset of its size on HellaSwag, by 0.13 points [+0.003,
+      +0.26], and on nothing else. At the same $gamma$ the pseudo-labels add
+      1.65, 0.54 and 2.51 points.
     ],
-    panel[What the threshold buys][
-      From $gamma$ 1.5 to 1.0 to 0.5 the labels fall 36,661, 21,811, 13,002,
-      and the average goes 58.80, 58.95, 57.51: the same shape as the paper's
-      appendix D.2, with a floor. At $gamma$ 0.5 the model loses 1.62 points
-      on TruthfulQA, where ADPO's lead lives. One seed per threshold.
+    panel[More confident, not more right][
+      #table(
+        columns: (1fr, auto, auto, auto),
+        align: (left, right, right, right),
+        stroke: none,
+        inset: (x: 0.3em, y: 0.2em),
+        table.header([Arm], [Labels], [Margin], [Acc.]),
+        [DPO], [100 %], [0.52], [.700],
+        [No pseudo-labels], [87 %], [0.53], [.701],
+        [ADPO, $gamma$ 1.5], [61 %], [1.40], [.679],
+        [ADPO, $gamma$ 1.0], [36 %], [2.39], [.642],
+        [ADPO, $gamma$ 0.5], [22 %], [4.36], [.593],
+      )
+      On held-out pairs, pseudo-labels widen the model's margins, so more pairs
+      leave $gamma$ and fewer are queried, while its preference accuracy falls.
+      Much of the saving in labels is that confidence. Why the benchmarks rise all
+      the same is open.
     ],
     panel[What we found in the authors' code][
       The README's command passes `--Gamma=1.3`, which the alignment handbook's
@@ -132,12 +147,6 @@
       README and recipes also disagree on $beta$, the schedule, the epochs and
       dropout, and the query counts the paper reports cannot be produced by
       the released code: the counter is computed and then dropped.
-    ],
-    panel[One number we would not hide][
-      On the 2,000 held-out pairs ADPO orders 68.1 % right, DPO 70.2 %, the
-      random subset 69.9 %: the arm that gains most on the benchmarks orders
-      held-out preferences worst. Scores and preference accuracy are two
-      measurements, and the paper reports only the first.
     ],
     panel[Code and data][
       `github.com/btwbrauer/rlhf-active-queries`, private while the course

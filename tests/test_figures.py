@@ -100,15 +100,33 @@ def test_more_arms_than_markers_are_refused() -> None:
         label_budget(records)
 
 
+def documents(directory: Path) -> None:
+    """The documents' sources in directory, with figures of the size the real ones have."""
+    for source in ("poster/poster.typ", "report/report.typ", "report/refs.bib"):
+        (directory / source).parent.mkdir(exist_ok=True)
+        shutil.copy(ROOT / source, directory / source)
+    draw_all(directory / "results", directory / "figures")
+
+
 @pytest.mark.parametrize("document", ["poster/poster.typ", "report/report.typ"])
 def test_the_documents_typeset_without_warnings(tmp_path: Path, document: str) -> None:
-    for source in ("poster/poster.typ", "report/report.typ", "report/refs.bib"):
-        (tmp_path / source).parent.mkdir(exist_ok=True)
-        shutil.copy(ROOT / source, tmp_path / source)
-    draw_all(tmp_path / "results", tmp_path / "figures")
+    documents(tmp_path)
     pdf, warnings = typst.compile_with_warnings(
         str(tmp_path / document), root=str(tmp_path), ignore_system_fonts=True
     )
     assert isinstance(pdf, bytes)
     assert pdf.startswith(b"%PDF")
     assert [warning.message for warning in warnings] == []
+
+
+def test_the_poster_fits_one_page(tmp_path: Path) -> None:
+    documents(tmp_path)
+    # With format="png", typst gives one image for one page and a list for more.
+    pages = typst.compile(
+        str(tmp_path / "poster/poster.typ"),
+        root=str(tmp_path),
+        format="png",
+        ppi=1,
+        ignore_system_fonts=True,
+    )
+    assert isinstance(pages, bytes)
