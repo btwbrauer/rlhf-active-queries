@@ -21,6 +21,10 @@ from numpy.typing import NDArray
 # The benchmarks of the paper's appendix B, and the mean of their scores.
 BENCHMARKS = ("arc_challenge/acc_norm", "hellaswag/acc_norm", "truthfulqa_mc2/acc")
 AVERAGE = "benchmarks/average"
+# Draws of the paired bootstrap. A verdict can hang on a bound next to zero: at
+# 10,000 draws the second claim's on HellaSwag moved between 0 and +0.007 points
+# with the bootstrap's own seed, at 100,000 and at a million it holds at +0.003.
+RESAMPLES = 100_000
 # Settings that tell the runs of one arm apart, or only say where a run wrote.
 _PER_RUN = frozenset({"seed", "output_dir", "run_name", "resume_from_checkpoint"})
 # A results file leaves out every setting at its default, the seed too.
@@ -178,7 +182,7 @@ def compare(
     a: Mapping[int, Record],
     b: Mapping[int, Record],
     *,
-    resamples: int = 10_000,
+    resamples: int = RESAMPLES,
     seed: int = 0,
 ) -> dict[str, Difference]:
     """A's scores minus B's on every benchmark and on their mean, paired by seed and question.
