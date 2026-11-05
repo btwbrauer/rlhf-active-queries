@@ -71,8 +71,9 @@
     panel[Setup][
       `Qwen2.5-1.5B-ultrachat200k` (Qwen2.5-1.5B after SFT on UltraChat) with
       LoRA, rank 64 and α 16 as in the paper's appendix C, on the 60,112 pairs
-      of UltraFeedback that fit 1,024 tokens; $beta$ 0.1, one epoch, effective
-      batch 64, learning rate 1e-5. Three seeds per arm, $gamma$ 0.5 on one.
+      of UltraFeedback that fit 1,024 tokens, whose labels are GPT-4's ratings;
+      $beta$ 0.1, one epoch, effective batch 64, learning rate 1e-5. Three seeds
+      per arm, $gamma$ 0.5 on one.
 
       One RTX 3090, about nine hours a run with its benchmarks.
       Benchmarks through lm-evaluation-harness with the paper's settings.
@@ -91,7 +92,7 @@
     panel[Labels queried][
       #image("/figures/label-budget.svg", width: 100%)
       DPO queried all 60,112 pairs. ADPO queried 36,661 at $gamma$ 1.5, 61 %,
-      21,811 at $gamma$ 1.0, 36 %, and 13,002 at $gamma$ 0.5, 22 %; ADPO
+      21,726 at $gamma$ 1.0, 36 %, and 13,002 at $gamma$ 0.5, 22 %; ADPO
       without pseudo-labels 52,065, 87 %.
     ],
     panel[Benchmarks][
@@ -114,9 +115,10 @@
       *Claim 1 fails at the paper's threshold and holds below it.* At $gamma$
       1.5 ADPO beats DPO on all three benchmarks over three seeds, by 1.42, 0.54
       and 2.65 points, but queries 61 % of the labels. At $gamma$ 1.0 it queries
-      36 % and beats DPO on all three, on one seed so far; at $gamma$ 0.5, with
-      22 %, on HellaSwag only. DPO on as many random pairs as ADPO queries scores
-      like DPO, so reaching DPO's quality says little about the query rule.
+      36 % and beats DPO on all three, by 1.99, 0.89 and 1.99 points; at $gamma$
+      0.5, with 22 % on one seed, on HellaSwag only. DPO on a random 61 % of the
+      pairs scores like DPO, so reaching DPO's quality says little about the
+      query rule.
 
       *Claim 2 fails narrowly, by our own rule.* Without pseudo-labels ADPO beats
       DPO on a random subset of its size on HellaSwag, by 0.13 points [+0.003,
@@ -133,13 +135,14 @@
         [DPO], [100 %], [0.52], [.700],
         [No pseudo-labels], [87 %], [0.53], [.701],
         [ADPO, $gamma$ 1.5], [61 %], [1.40], [.679],
-        [ADPO, $gamma$ 1.0], [36 %], [2.39], [.642],
+        [ADPO, $gamma$ 1.0], [36 %], [2.46], [.640],
         [ADPO, $gamma$ 0.5], [22 %], [4.36], [.593],
       )
       On held-out pairs, pseudo-labels widen the model's margins, so more pairs
       leave $gamma$ and fewer are queried, while its preference accuracy falls.
-      Much of the saving in labels is that confidence. Why the benchmarks rise all
-      the same is open.
+      That accuracy is how often training favoured the chosen answer over the
+      rejected one, relative to the start, with .5 as chance. Much of the saving
+      in labels is that confidence. Why the benchmarks rise all the same is open.
     ],
     panel[What we found in the authors' code][
       The README's command passes `--Gamma=1.3`, which the alignment handbook's
