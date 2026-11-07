@@ -37,7 +37,8 @@ Qwen2.5-1.5B after supervised fine-tuning on UltraChat, the recipe of the
 paper's Zephyr-β at a fifth of its size, with LoRA on one RTX 3090. Every arm
 trains one epoch on the 60,112 pairs of UltraFeedback's `train_prefs` that fit
 1,024 tokens, and is scored on ARC-Challenge, HellaSwag and TruthfulQA through
-lm-evaluation-harness. Three seeds per arm, 22 runs, about 170 GPU-hours.
+lm-evaluation-harness. Three seeds for every arm but the smallest γ, 22 runs,
+about 170 GPU-hours.
 
 *Results.* At γ 1.5 ADPO queries 61~% of the labels and beats DPO on all three
 benchmarks, by 1.42, 0.54 and 2.65 points, so the first claim fails on its

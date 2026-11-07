@@ -70,9 +70,10 @@
     ],
     panel[Setup][
       Qwen2.5-1.5B after SFT on UltraChat, LoRA, one epoch on 60,112
-      UltraFeedback pairs, one RTX 3090, 7 to 9 hours a run, three seeds. The
-      smoke tests: Qwen2.5-0.5B-Instruct on 1,000 pairs, about 4 minutes of
-      training per run.
+      UltraFeedback pairs, one RTX 3090, 7 to 9 hours a run, three seeds for
+      every arm but the smallest $gamma$. The smoke tests:
+      Qwen2.5-0.5B-Instruct on 1,000 pairs, about 4 minutes of training per
+      run.
     ],
   ),
   stack(
