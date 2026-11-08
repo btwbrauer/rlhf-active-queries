@@ -14,11 +14,11 @@ Open: why the benchmarks rise all the same. Tim adds a label-noise option, which
 
 ## 2. Which further runs are worth the GPU
 
-The 19 runs settle both claims, and each candidate below costs a night or more on the 3090, so each has to say something the records do not.
+The 22 runs settle both claims, and each candidate below costs a night or more on the 3090, so each has to say something the records do not.
 
-Running since 6 November 2026: DPO on as many random pairs as ADPO queried at γ 1.0 on the same seed, 22,182, 22,067 and 22,039, about 13 hours for the three. At 61 % a random subset reaches DPO's quality, so the labels ADPO saves there say little about its query rule, and at 36 %, where the first claim holds, the comparison is missing. If a random 36 % reaches DPO's quality too, the first claim is a low bar in this setting; if it falls short, ADPO does at 36 % what random labels cannot. That ADPO beats it is all but certain, since it beats DPO on every pair by 1.63 points, and the report has to say that this comparison came after the results.
+Done, 6 to 8 November 2026: DPO on as many random pairs as ADPO queried at γ 1.0 on the same seed, 22,182, 22,067 and 22,039, about 13 hours for the three. A random 36 % falls behind DPO by 0.29 points on the mean, with an interval of [−0.52, −0.08] that excludes zero, and ADPO at γ 1.0 leads it by 1.92 [1.15, 2.69]. So the first claim is not a low bar in this setting: at 36 % the labels ADPO saves are not what random labels replace. At 61 % a random subset is within 0.18 points of DPO, so the comparison there says less about the query rule. The report says that this comparison came after the results.
 
-Open, to decide once it is in:
+Open:
 
 - DPO with a larger learning rate, 5e-5 instead of 1e-5, or with two epochs, on one seed, and ADPO at γ 1.0 at the same rate for a fair comparison, about 18 hours. It tests the obvious objection that DPO with LoRA at the paper's rate is too weak: it lowers the chosen answers' log-likelihood by 0.6 nats where ADPO at γ 1.5 lowers it by 14, and `AIR-hl/Qwen2.5-1.5B-DPO`, which trained every weight, reaches 58.74 against ADPO's 58.80. The random subsets point the other way, as 61 % of the pairs and steps cost DPO only 0.18 points, and one rate is a probe, not a tuning. It leaves the paper's recipe, and `adpo.analysis` would have to tell two DPO arms apart, which today would both be labelled DPO.
 - ADPO at γ 0.5 on seeds 2 and 3, about 17 hours, which would put the floor of the label budget on three seeds like every other arm. The first claim is settled at γ 1.0, and the seeds have agreed closely so far: γ 1.0 beats DPO by 1.69, 1.73 and 1.46 points on average.

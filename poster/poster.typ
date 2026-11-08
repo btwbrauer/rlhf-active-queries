@@ -118,7 +118,7 @@
     ],
     panel[The random baseline][
       DPO on a random subset of the same size falls behind DPO at every size
-      we ran: by 0.25 points at 22,124 pairs, 0.18 at 37,285 and 0.16 at
+      we ran: by 0.29 points at 22,096 pairs, 0.18 at 37,285 and 0.16 at
       52,951. At 36 % the interval excludes zero, so the labels ADPO saves at
       $gamma = 1.0$ are not what random labels replace.
     ],

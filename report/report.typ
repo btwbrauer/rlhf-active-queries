@@ -38,7 +38,7 @@ paper's Zephyr-β at a fifth of its size, with LoRA on one RTX 3090. Every arm
 trains one epoch on the 60,112 pairs of UltraFeedback's `train_prefs` that fit
 1,024 tokens, and is scored on ARC-Challenge, HellaSwag and TruthfulQA through
 lm-evaluation-harness. Three seeds for every arm but the smallest γ, 22 runs,
-about 170 GPU-hours.
+about 175 GPU-hours.
 
 *Results.* At γ 1.5 ADPO queries 61~% of the labels and beats DPO on all three
 benchmarks, by 1.42, 0.54 and 2.65 points, so the first claim fails on its
@@ -48,7 +48,7 @@ labels, it beats DPO on HellaSwag only. The second claim fails narrowly:
 without pseudo-labels ADPO queries 87~% and scores within 0.03 points of DPO,
 and beats DPO on a random subset of its size by 0.09, 0.12 and 0.24 points, of
 which only TruthfulQA's interval excludes zero. DPO on a random 36~% falls
-0.25 points behind DPO, so the labels ADPO saves at γ 1.0 are not what random
+0.29 points behind DPO, so the labels ADPO saves at γ 1.0 are not what random
 labels replace.
 
 *What was easy.* TRL's `DPOTrainer` takes the whole loss in one method, so ADPO
@@ -196,7 +196,7 @@ prompt, HellaSwag with 10 and TruthfulQA with none, scored by `acc_norm`,
 One RTX 3090 with 24 GB, which also drives a desktop and so has about 16 GB
 free. A full-epoch run takes 7 to 9 hours, a random subset 3 to 8 hours
 depending on its size, and the three benchmarks about 70 minutes on the 1.5B
-model. The 22 runs together took about 145 hours of training and 25 of
+model. The 22 runs together took about 148 hours of training and 26 of
 benchmarking. The smoke tests, on Qwen2.5-0.5B-Instruct and 1,000 pairs, take
 about 4 minutes of training and 20 minutes of benchmarking.
 
@@ -266,10 +266,10 @@ scope, on one benchmark and by a quarter of a point.
 == Results beyond the original paper
 
 DPO on a random subset of the same size falls behind DPO at every size we ran:
-by 0.25 [−0.50, −0.01] points at 22,124 pairs, 0.18 [−0.40, +0.01] at 37,285
+by 0.29 [−0.52, −0.08] points at 22,096 pairs, 0.18 [−0.40, +0.01] at 37,285
 and 0.16 [−0.37, +0.02] at 52,951. At 36~% the interval excludes zero, so the
 labels ADPO saves at γ 1.0 are not what random labels replace: ADPO leads the
-random subset by 1.96 [1.18, 2.74] points. At 61~% a random subset is within
+random subset by 1.92 [1.15, 2.69] points. At 61~% a random subset is within
 0.18 points of DPO, and ADPO still leads it by 1.72 [1.24, 2.22], so the
 comparison at the paper's threshold says less about the query rule than the one
 at 36~%.
