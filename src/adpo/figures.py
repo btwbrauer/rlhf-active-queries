@@ -104,7 +104,7 @@ def label_budget(records: Sequence[Record]) -> Figure:
             markersize=5,
             markevery=max(1, len(steps) // 6),
         )
-        ends.append((steps[-1], queries[-1], arm.label))
+        ends.append((steps[-1], queries[-1], arm.short))
     if not ends:
         return placeholder(figure, axes, "No run in results/ has queried labels yet")
     style(axes, grid="y")
@@ -125,7 +125,7 @@ def benchmarks(records: Sequence[Record]) -> Figure:
     for arm, runs in arms.items():
         scores = [record["benchmarks"] for record in runs.values() if record.get("benchmarks")]
         if scores:
-            series.append((arm.label, colour(arm), marks[arm], scores))
+            series.append((arm.short, colour(arm), marks[arm], scores))
     for i, record in enumerate(other for other in others if other.get("benchmarks")):
         series.append(
             (record["run"], MUTED, OTHER_MARKERS[i % len(OTHER_MARKERS)], [record["benchmarks"]])
@@ -206,7 +206,7 @@ def quality_labels(records: Sequence[Record], resamples: int = analysis.RESAMPLE
     most = max(x for entries in lines.values() for x, _, _ in entries)
     grid.flat[0].set_xlim(0, 1.05 * most)
     handles: list[Line2D] = [
-        Line2D([], [], color=colour(arm), marker=marks[arm], linestyle="none", label=arm.label)
+        Line2D([], [], color=colour(arm), marker=marks[arm], linestyle="none", label=arm.short)
         for entries in lines.values()
         for _, _, arm in entries
     ]
@@ -304,7 +304,16 @@ def label_ends(axes: Axes, ends: list[tuple[float, float, str]]) -> None:
     ends = sorted(ends, key=lambda end: end[1])
     heights = spread([value for _, value, _ in ends], gap=0.07 * (high - low))
     for (step, _, name), y in zip(ends, heights, strict=True):
-        axes.text(step + 0.03 * last, y, name, ha="left", va="center", color=INK, fontsize=8)
+        axes.text(
+            step + 0.03 * last,
+            y,
+            name,
+            ha="left",
+            va="center",
+            color=INK,
+            fontsize=8,
+            bbox={"facecolor": SURFACE, "edgecolor": "none", "pad": 0.6},
+        )
 
 
 def spread(values: list[float], gap: float) -> list[float]:

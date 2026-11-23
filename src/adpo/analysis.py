@@ -83,6 +83,18 @@ class Arm:
         name = "ADPO" if self.pseudo_labels else "ADPO without pseudo-labels"
         return f"{name}, γ {float(self.gamma)}"
 
+    @property
+    def short(self) -> str:
+        """The label for a figure, where the long one does not fit."""
+        if self.gamma is None:
+            if self.train_size is None:
+                return "DPO"
+            thousands = self.train_size / 1000
+            size = f"{thousands:.0f}k" if thousands >= 1 else f"{self.train_size}"
+            return f"DPO, {size} random"
+        name = "ADPO" if self.pseudo_labels else "ADPO, no pseudo-labels"
+        return f"{name}, γ {float(self.gamma)}"
+
     def setting(self, key: str) -> Any:
         """One of the other settings the runs share, None where they leave it at its default."""
         return json.loads(self.rest).get(key)

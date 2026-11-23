@@ -86,10 +86,10 @@ def test_quality_against_labels_draws_every_arm_against_dpo() -> None:
     legend = figure.legends[0]
     assert [text.get_text() for text in legend.get_texts()] == [
         "DPO",
-        "DPO on 366 random pairs",
+        "DPO, 366 random",
         "ADPO, γ 0.5",
         "ADPO, γ 1.5",
-        "ADPO without pseudo-labels, γ 1.5",
+        "ADPO, no pseudo-labels, γ 1.5",
         "starting model",
     ]
 

@@ -12,10 +12,31 @@ What the runs explain is how the labels fall. On the held-out pairs at the end o
 
 Open: why the benchmarks rise all the same. Tim adds a label-noise option, which swaps chosen and rejected in a share of the training pairs: if ADPO's lead survives labels that carry no information, it does not come from what they say. The swap changes neither ADPO's decision to query nor the loss of a pair it does not query (`test_unqueried_pairs_ignore_their_label`), so it acts as a wrong answer to a query and nothing else. How far the margins grow may depend on the labels too, so the curves of a run's queries have to be read with its scores. One explanation is that the pseudo-labels let one epoch of LoRA move further: ADPO at γ 1.5 averages 58.80, level with `AIR-hl/Qwen2.5-1.5B-DPO` at 58.74, which trained every weight, where DPO with LoRA reaches 57.26. ADPO does move further: on the held-out pairs the chosen answers' log-likelihood falls from the start by 0.6 nats under DPO, by 14 at γ 1.5, 52 at γ 1.0 and 212 at γ 0.5. But the lead on the average does not grow with that distance, +1.54, +1.63 and, on one seed, +0.25, and DPO's preference accuracy gains less than a point after step 300 of 940, from 69.1 % to 70.0 %, so more of the same DPO looks unlikely to close the gap, though we have not run it.
 
-## 2. How the group works in this repository
+## 2. Which further runs are worth the GPU
+
+The 22 runs settle both claims, and each candidate below costs a night or more on the 3090, so each has to say something the records do not.
+
+Done, 6 to 8 November 2026: DPO on as many random pairs as ADPO queried at γ 1.0 on the same seed, 22,182, 22,067 and 22,039, about 13 hours for the three. A random 36 % falls behind DPO by 0.29 points on the mean, with an interval of [−0.52, −0.08] that excludes zero, and ADPO at γ 1.0 leads it by 1.92 [1.15, 2.69]. So the first claim is not a low bar in this setting: at 36 % the labels ADPO saves are not what random labels replace. At 61 % a random subset is within 0.18 points of DPO, so the comparison there says less about the query rule. The report says that this comparison came after the results.
+
+Open:
+
+- DPO with a larger learning rate, 5e-5 instead of 1e-5, or with two epochs, on one seed, and ADPO at γ 1.0 at the same rate for a fair comparison, about 18 hours. It tests the obvious objection that DPO with LoRA at the paper's rate is too weak: it lowers the chosen answers' log-likelihood by 0.6 nats where ADPO at γ 1.5 lowers it by 14, and `AIR-hl/Qwen2.5-1.5B-DPO`, which trained every weight, reaches 58.74 against ADPO's 58.80. The random subsets point the other way, as 61 % of the pairs and steps cost DPO only 0.18 points, and one rate is a probe, not a tuning. It leaves the paper's recipe, and `adpo.analysis` would have to tell two DPO arms apart, which today would both be labelled DPO.
+- ADPO at γ 0.5 on seeds 2 and 3, about 17 hours, which would put the floor of the label budget on three seeds like every other arm. The first claim is settled at γ 1.0, and the seeds have agreed closely so far: γ 1.0 beats DPO by 1.69, 1.73 and 1.46 points on average.
+
+Weighed, with more against than for:
+
+- Benchmarks at intermediate steps: each run keeps only its last checkpoint (`save_total_limit: 1`), so DPO and ADPO would have to train again, over 20 hours, and under a linear schedule a late plateau says little.
+- More seeds for the second claim, about 35 hours. Its verdict hangs on a lower bound of +0.003, but seeds added after a close result are optional stopping, the plan was three, and what the claim is about stands either way: the pseudo-labels add 1.65, 0.54 and 2.51 points, the choice of queries 0.06, 0.13 and 0.21.
+- ADPO querying at random, with pseudo-labels elsewhere, about 26 hours. It would test the second claim from the other side, but it needs new code in the trainer, whose loss is held bit for bit to the authors', and at the start every margin is close to 0, so a pseudo-label says nothing.
+- γ 0.75, which needs γ 0.5 on three seeds first; γ 2.0, which the command in the authors' README trains in effect, since its `--Gamma=1.3` is dropped, and whose result the trend predicts; the ablation at γ 1.0 with its random subset, about 50 hours, which without pseudo-labels would query most pairs and train like DPO; seed 3 at γ 1.0 again without its pause, which would only tidy its record.
+- Out of reach: full fine-tuning, as the 0.5B smoke configs already take about 22 GB; Zephyr-7B as in the paper; AlpacaEval and MT-Bench, which need GPT-4 as the judge and were left out with the TA.
+
+Label noise is the open item of question 1.
+
+## 3. How the group works in this repository
 
 Exactly four students. Björn implements the study and runs it; Simon, Tim and Timon review it, look for bugs and approve each change. Open: whether changes reach `main` only as pull requests one of them has approved, or as direct pushes reviewed afterwards. basedpyright runs in strict mode except for the types the ML libraries leave unknown; if even that costs the group more than it catches, `standard` is a one-line change in `pyproject.toml`.
 
-## 3. After the course
+## 4. After the course
 
 The repository stays private while the course runs. Open: whether it goes public afterwards, and under which license. `tests/test_loss.py` transcribes a few lines of the authors' Apache-2.0 code with their notice, which a public release has to keep.
