@@ -117,8 +117,8 @@
       and 2.65 points, but queries 61 % of the labels. At $gamma$ 1.0 it queries
       36 % and beats DPO on all three, by 1.99, 0.89 and 1.99 points; at $gamma$
       0.5, with 22 % on one seed, on HellaSwag only. DPO on a random 61 % of the
-      pairs scores like DPO, so reaching DPO's quality says little about the
-      query rule.
+      pairs scores like DPO, but a random 36 % falls 0.29 points behind it
+      [−0.52, −0.08]: at $gamma$ 1.0 the saving is ADPO's own.
 
       *Claim 2 fails narrowly, by our own rule.* Without pseudo-labels ADPO beats
       DPO on a random subset of its size on HellaSwag, by 0.13 points [+0.003,
@@ -152,10 +152,8 @@
       the released code: the counter is computed and then dropped.
     ],
     panel[Code and data][
-      `github.com/btwbrauer/rlhf-active-queries`, private while the course
-      runs. One YAML file per run, one JSON file per run in `results/` with
-      its settings, commit, curves and every question's score, so each figure
-      here traces back to the run that produced it.
+      `github.com/btwbrauer/rlhf-active-queries`: one YAML file and one JSON
+      record per run, and every figure here drawn from the records.
     ],
   ),
 )
