@@ -63,6 +63,9 @@ poster-variants: figures
     uv run python scripts/typeset.py poster/variants/swiss-flow.typ
     uv run python scripts/typeset.py poster/variants/triptych.typ
     uv run python scripts/typeset.py poster/variants/two-halves.typ
+    uv run python scripts/typeset.py poster/variants/landscape-band.typ
+    uv run python scripts/typeset.py poster/variants/landscape-sidebar.typ
+    uv run python scripts/typeset.py poster/variants/landscape-paper.typ
 
 # Build report/report.pdf from report/report.typ, after drawing the figures.
 report: figures

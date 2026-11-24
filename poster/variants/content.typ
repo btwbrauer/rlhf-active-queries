@@ -144,3 +144,26 @@
 #let dpo-blue = rgb("#2a78d6")
 #let ablation-green = rgb("#1baf7a")
 #let adpo-orange = rgb("#eb6834")
+
+// Captions for the poster's own figures in figures/poster-*.svg, which the
+// landscape drafts use. Same facts as the captions above, said of the new
+// figures; no number in them is new.
+#let quality-poster-caption = [
+  The average over the three benchmarks, in points above DPO, against the
+  labels an arm queried. The bars are the 95 % interval of a bootstrap paired
+  by seed and question, the open circles single seeds. The shaded half is the
+  paper's claim.
+]
+#let panels-caption = [
+  Each benchmark on its own scale: ARC-Challenge with 25 examples in the
+  prompt, HellaSwag with 10, TruthfulQA with none. Dashed, the starting
+  model; dotted, the same start after full DPO, as its author published it.
+]
+#let confidence-caption = [
+  Mean reward margin and preference accuracy on held-out pairs at the end of
+  training, the mean over an arm's seeds.
+]
+#let fig-quality-poster = "/figures/poster-quality.svg"
+#let fig-panels = "/figures/poster-panels.svg"
+#let fig-labels-poster = "/figures/poster-labels.svg"
+#let fig-confidence = "/figures/poster-confidence.svg"
