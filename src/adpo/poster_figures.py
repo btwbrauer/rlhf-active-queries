@@ -3,7 +3,7 @@
 The report's figures in adpo.figures are drawn small, for a page of A4, and
 an A0 poster would enlarge their 8 pt labels only as far as its columns are
 wide. These are drawn at their printed size instead, so a point here is a
-point on the paper: labels of 22 to 26 pt and lines of 3 pt and more, which
+point on the paper: labels of 28 to 30 pt and lines of 4.5 pt, which
 read from two metres. They take the poster's palette, navy, gold and steel,
 name the arms on the plot instead of in a legend, and use the poster's own
 typeface, Source Sans 3 from poster/fonts. Like the report's, they read only
@@ -33,11 +33,11 @@ TINT = "#f4efe3"
 # that its marks keep 3:1 against the paper.
 FAMILY = {0: "#2a6496", 1: "#9a7424", 2: "#8c2f39"}
 FONT = "Source Sans 3"
-TICK = 22
-LABEL = 24
-TITLE = 26
-LINE = 3.5
-MARK = 15
+TICK = 28
+LABEL = 30
+TITLE = 30
+LINE = 4.5
+MARK = 18
 # The published DPO model, a reference that the starting model's maker trained.
 PUBLISHED = "AIR-hl/Qwen2.5-1.5B-DPO"
 # Width and height in inches, at the size the poster prints them.
@@ -163,13 +163,13 @@ def quality(records: Sequence[Record]) -> Figure:
     full = lines[0][0][0]
     axes.axvspan(0, full / 2, color=TINT, zorder=0, linewidth=0)
     axes.text(
-        full / 2 - 0.6,
-        0.97,
-        "the paper's claim: DPO's quality\nwith at most half of the labels",
-        transform=axes.get_xaxis_transform(),
-        ha="right",
+        0.012,
+        0.975,
+        "the paper's claim:\nDPO's quality with at\nmost half of the labels",
+        transform=axes.transAxes,
+        ha="left",
         va="top",
-        **text(fontsize=LABEL, style="italic", color=MUTED),
+        **text(fontsize=TICK, style="italic", color=MUTED),
     )
     for level, label, dash in reference_levels(key, dpo, start, records):
         axes.axhline(level, color=MUTED, linewidth=2, linestyle=dash, zorder=1)
@@ -201,12 +201,14 @@ def quality(records: Sequence[Record]) -> Figure:
                     **text(fontsize=TICK, color=FAMILY[family], weight="semibold"),
                 )
             else:
+                # Full DPO above its point, its random subsets below theirs.
+                above = arm.train_size is None
                 axes.text(
                     x + 0.6,
-                    y - 0.12,
+                    y + 0.12 if above else y - 0.12,
                     name(arm),
                     ha="left",
-                    va="top",
+                    va="bottom" if above else "top",
                     **text(fontsize=TICK, color=FAMILY[family], weight="semibold"),
                 )
     style(axes)
