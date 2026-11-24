@@ -4,7 +4,7 @@
 
 #set document(
   title: "[Re] Reinforcement Learning from Human Feedback with Active Queries",
-  author: ("Simon Klipp", "Tim Schmid", "Timon Leupp", "Björn Brauer"),
+  author: ("Björn Brauer", "Simon Klipp", "Tim Schmid", "Timon Leupp"),
 )
 #set page(paper: "a4", margin: 2.5cm, numbering: "1")
 #set text(font: "New Computer Modern", size: 11pt, lang: "en")
@@ -21,7 +21,7 @@
     \[Re\] Reinforcement Learning from Human Feedback with Active Queries
   ]
   #v(0.6em)
-  Simon Klipp, Tim Schmid, Timon Leupp, Björn Brauer \
+  Björn Brauer, Simon Klipp, Tim Schmid, Timon Leupp \
   Reinforcement Learning, University of Zurich, autumn 2026
 ]
 

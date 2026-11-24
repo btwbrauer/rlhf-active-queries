@@ -34,7 +34,7 @@
   ]
   #v(0.5em)
   #text(size: 36pt, fill: muted)[
-    Simon Klipp · Tim Schmid · Timon Leupp · Björn Brauer ·
+    Björn Brauer · Simon Klipp · Tim Schmid · Timon Leupp ·
     Reinforcement Learning, University of Zurich, autumn 2026
   ]
 ]
