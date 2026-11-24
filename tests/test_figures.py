@@ -10,6 +10,7 @@ import pytest
 import typst
 
 from adpo.figures import MARKERS, draw_all, label_budget, load, quality_labels, spread
+from adpo.poster_figures import draw_poster
 
 ROOT = Path(__file__).parent.parent
 
@@ -43,6 +44,18 @@ def test_every_figure_is_drawn_with_runs_and_without(tmp_path: Path) -> None:
     (tmp_path / "empty").mkdir()
     for results in ("results", "empty"):
         for path in draw_all(tmp_path / results, tmp_path / f"figures-{results}"):
+            assert path.read_text().startswith("<?xml")
+
+
+def test_every_poster_figure_is_drawn_with_runs_and_without(tmp_path: Path) -> None:
+    write_runs(tmp_path / "results")
+    (tmp_path / "empty").mkdir()
+    for results in ("results", "empty"):
+        paths = draw_poster(
+            tmp_path / results, tmp_path / f"poster-{results}", ROOT / "poster/fonts"
+        )
+        assert len(paths) == 4
+        for path in paths:
             assert path.read_text().startswith("<?xml")
 
 
