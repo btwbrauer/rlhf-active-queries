@@ -37,7 +37,7 @@
 #let setup = [
   `Qwen2.5-1.5B-ultrachat200k` (Qwen2.5-1.5B after SFT on UltraChat) with
   LoRA, rank 64 and α 16 as in the paper's appendix C, on the 60,112 pairs
-  of UltraFeedback that fit 1,024 tokens, whose labels are GPT-4's ratings;
+  of UltraFeedback that fit 1,024 tokens, whose labels are GPT-4’s ratings;
   $beta$ 0.1, one epoch, effective batch 64, learning rate 1e-5. Three seeds
   per arm, $gamma$ 0.5 on one.
 
