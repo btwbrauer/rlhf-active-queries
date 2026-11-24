@@ -57,6 +57,13 @@ figures *runs:
 poster: figures
     uv run python scripts/typeset.py poster/poster.typ
 
+# Build the design drafts in poster/variants/, each a PDF next to its source.
+poster-variants: figures
+    uv run python scripts/typeset.py poster/variants/results-first.typ
+    uv run python scripts/typeset.py poster/variants/swiss-flow.typ
+    uv run python scripts/typeset.py poster/variants/triptych.typ
+    uv run python scripts/typeset.py poster/variants/two-halves.typ
+
 # Build report/report.pdf from report/report.typ, after drawing the figures.
 report: figures
     uv run python scripts/typeset.py report/report.typ
