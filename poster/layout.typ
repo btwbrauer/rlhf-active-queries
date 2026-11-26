@@ -1,6 +1,6 @@
-// What the landscape drafts share: the palette of the CV, navy and gold, the
-// schematic of ADPO's decision, and the three columns. Each draft passes in
-// how a section, a verdict and a caption look, and sets page and title itself.
+// The poster's layout: the palette, navy and gold, the schematic of ADPO's
+// decision, and the three columns. poster.typ passes in how a section, a
+// verdict and a caption look, and sets page and title itself.
 
 #import "content.typ": *
 
@@ -77,11 +77,11 @@
     column-gutter: gutter,
     verdict(verdict-1-head, verdict-1), verdict(verdict-2-head, verdict-2),
   ),
-  section(heads.quality, shown(fig-quality-poster, quality-poster-caption, caption)),
+  section(heads.quality, shown(fig-quality, quality-caption, caption)),
   section(heads.benchmarks, shown(fig-panels, panels-caption, caption)),
 )
 #let right-parts(section, caption) = (
-  section(heads.labels, shown(fig-labels-poster, labels-caption, caption)),
+  section(heads.labels, shown(fig-labels, labels-caption, caption)),
   section(heads.confidence)[
     #shown(fig-confidence, confidence-caption, caption)
     #v(0.2cm)

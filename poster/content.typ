@@ -1,6 +1,5 @@
-// The poster's text, word for word as in poster/poster.typ, for the design
-// variants beside this file to lay out. Change wording there, not here: these
-// are drafts of the look, and only the chosen one replaces poster.typ.
+// The poster's text and its figures, for layout.typ to arrange and
+// poster.typ to style. Change wording here.
 
 #let title = [Fewer labels, same quality?]
 #let subtitle = [
@@ -60,19 +59,6 @@
   without pseudo-labels 52,065, 87 %.
 ]
 
-#let benchmarks-caption = [
-  ARC-Challenge with 25 examples in the prompt, HellaSwag with 10,
-  TruthfulQA with none. The mean over an arm's seeds with one standard
-  error; the two grey marks are the starting model and the same start after
-  full DPO, as its author published it.
-]
-
-#let quality-caption = [
-  Points above DPO against the labels an arm queried. The bars are the
-  95 % interval of a bootstrap paired by seed and question, the hollow
-  marks single seeds, the dashed line the starting model.
-]
-
 #let verdict-1-head = [Claim 1 fails at the paper's threshold and holds below it.]
 #let verdict-1 = [
   At $gamma$
@@ -91,15 +77,6 @@
   1.65, 0.54 and 2.51 points.
 ]
 
-// The table's rows, so each variant can set its own rules and colours.
-#let confidence-header = ([Arm], [Labels], [Margin], [Acc.])
-#let confidence-rows = (
-  ([DPO], [100 %], [0.52], [.700]),
-  ([No pseudo-labels], [87 %], [0.53], [.701]),
-  ([ADPO, $gamma$ 1.5], [61 %], [1.40], [.679]),
-  ([ADPO, $gamma$ 1.0], [36 %], [2.46], [.640]),
-  ([ADPO, $gamma$ 0.5], [22 %], [4.36], [.593]),
-)
 #let confidence = [
   On held-out pairs, pseudo-labels widen the model's margins, so more pairs
   leave $gamma$ and fewer are queried, while its preference accuracy falls.
@@ -116,11 +93,6 @@
   the released code: the counter is computed and then dropped.
 ]
 
-#let code-data = [
-  `github.com/btwbrauer/rlhf-active-queries`: one YAML file and one JSON
-  record per run, and every figure here drawn from the records.
-]
-
 #let heads = (
   claim: [The claim],
   decides: [How ADPO decides],
@@ -130,25 +102,11 @@
   labels: [Labels queried],
   benchmarks: [Benchmarks],
   quality: [Quality against the labels it cost],
-  verdicts: [Verdicts],
   confidence: [More confident, not more right],
   authors-code: [What we found in the authors' code],
-  code-data: [Code and data],
 )
 
-#let fig-labels = "/figures/label-budget.svg"
-#let fig-benchmarks = "/figures/benchmarks.svg"
-#let fig-quality = "/figures/quality-labels.svg"
-
-// The figures' own colours, so text can name an arm in its colour.
-#let dpo-blue = rgb("#2a78d6")
-#let ablation-green = rgb("#1baf7a")
-#let adpo-orange = rgb("#eb6834")
-
-// Captions for the poster's own figures in figures/poster-*.svg, which the
-// landscape drafts use. Same facts as the captions above, said of the new
-// figures; no number in them is new.
-#let quality-poster-caption = [
+#let quality-caption = [
   The average over the three benchmarks, in points above DPO, against the
   labels an arm queried. The bars are the 95 % interval of a bootstrap paired
   by seed and question, the open circles single seeds. The shaded half is the
@@ -163,7 +121,7 @@
   Mean reward margin and preference accuracy on held-out pairs at the end of
   training, the mean over an arm's seeds.
 ]
-#let fig-quality-poster = "/figures/poster-quality.svg"
+#let fig-quality = "/figures/poster-quality.svg"
 #let fig-panels = "/figures/poster-panels.svg"
-#let fig-labels-poster = "/figures/poster-labels.svg"
+#let fig-labels = "/figures/poster-labels.svg"
 #let fig-confidence = "/figures/poster-confidence.svg"

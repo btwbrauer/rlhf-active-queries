@@ -115,10 +115,18 @@ def test_more_arms_than_markers_are_refused() -> None:
 
 def documents(directory: Path) -> None:
     """The documents' sources in directory, with figures of the size the real ones have."""
-    for source in ("poster/poster.typ", "report/report.typ", "report/refs.bib"):
-        (directory / source).parent.mkdir(exist_ok=True)
-        shutil.copy(ROOT / source, directory / source)
+    sources = [
+        *(ROOT / "poster").glob("*.typ"),
+        ROOT / "poster/uzh-logo.svg",
+        ROOT / "report/report.typ",
+        ROOT / "report/refs.bib",
+    ]
+    for source in sources:
+        target = directory / source.relative_to(ROOT)
+        target.parent.mkdir(exist_ok=True)
+        shutil.copy(source, target)
     draw_all(directory / "results", directory / "figures")
+    draw_poster(directory / "results", directory / "figures", ROOT / "poster/fonts")
 
 
 @pytest.mark.parametrize("document", ["poster/poster.typ", "report/report.typ"])

@@ -26,5 +26,4 @@ mlartifacts/
 # Figures and PDFs, built from results/ and the Typst sources
 figures/
 poster/*.pdf
-poster/variants/*.pdf
 report/*.pdf
