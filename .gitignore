@@ -23,7 +23,14 @@ mlflow.db
 mlruns/
 mlartifacts/
 
-# Figures and PDFs, built from results/ and the Typst sources
+# Figures and PDFs, built from results/, the Typst poster and the LaTeX report
 figures/
 poster/*.pdf
 report/*.pdf
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out

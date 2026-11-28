@@ -57,9 +57,9 @@ figures *runs:
 poster: figures
     uv run python scripts/typeset.py poster/poster.typ
 
-# Build report/report.pdf from report/report.typ, after drawing the figures.
+# Build report/main.pdf from report/main.tex with pdfLaTeX, after drawing the figures.
 report: figures
-    uv run python scripts/typeset.py report/report.typ
+    latexmk -pdf -cd -interaction=nonstopmode report/main.tex
 
 # Print every number the report and the poster quote, from results/ alone (about 7 minutes).
 numbers:

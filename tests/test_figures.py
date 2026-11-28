@@ -119,8 +119,6 @@ def documents(directory: Path) -> None:
     sources = [
         *(ROOT / "poster").glob("*.typ"),
         ROOT / "poster/uzh-logo.svg",
-        ROOT / "report/report.typ",
-        ROOT / "report/refs.bib",
     ]
     for source in sources:
         target = directory / source.relative_to(ROOT)
@@ -130,11 +128,10 @@ def documents(directory: Path) -> None:
     draw_poster(directory / "results", directory / "figures", ROOT / "poster/fonts")
 
 
-@pytest.mark.parametrize("document", ["poster/poster.typ", "report/report.typ"])
-def test_the_documents_typeset_without_warnings(tmp_path: Path, document: str) -> None:
+def test_the_poster_typesets_without_warnings(tmp_path: Path) -> None:
     documents(tmp_path)
     pdf, warnings = typst.compile_with_warnings(
-        str(tmp_path / document), root=str(tmp_path), ignore_system_fonts=True
+        str(tmp_path / "poster/poster.typ"), root=str(tmp_path), ignore_system_fonts=True
     )
     assert isinstance(pdf, bytes)
     assert pdf.startswith(b"%PDF")
