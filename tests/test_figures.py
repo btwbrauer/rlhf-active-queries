@@ -45,6 +45,7 @@ def test_every_figure_is_drawn_with_runs_and_without(tmp_path: Path) -> None:
     for results in ("results", "empty"):
         for path in draw_all(tmp_path / results, tmp_path / f"figures-{results}"):
             assert path.read_text().startswith("<?xml")
+            assert path.with_suffix(".pdf").read_bytes().startswith(b"%PDF")
 
 
 def test_every_poster_figure_is_drawn_with_runs_and_without(tmp_path: Path) -> None:

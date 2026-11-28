@@ -65,7 +65,10 @@ def load(directory: Path, runs: Sequence[str] | None = None) -> list[dict[str, A
 
 
 def draw_all(directory: Path, out: Path, runs: Sequence[str] | None = None) -> list[Path]:
-    """Every figure, as SVG files in out, for the documents to include."""
+    """Every figure in out, as SVG for the poster and as PDF for the report's LaTeX.
+
+    Returns the SVG files; each has its PDF beside it.
+    """
     records = load(directory, runs)
     out.mkdir(parents=True, exist_ok=True)
     figures = {
@@ -75,6 +78,7 @@ def draw_all(directory: Path, out: Path, runs: Sequence[str] | None = None) -> l
     }
     for name, figure in figures.items():
         figure.savefig(out / name, facecolor=SURFACE)
+        figure.savefig((out / name).with_suffix(".pdf"), facecolor=SURFACE)
     return [out / name for name in figures]
 
 
