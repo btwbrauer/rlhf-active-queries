@@ -5,8 +5,8 @@
 
   # A convenience for NixOS, not the source of truth: uv.lock pins the Python
   # dependencies and .python-version the interpreter, the same on every machine
-  # in the group. All this does is put uv, just and Manim on PATH and keep uv
-  # off the nixpkgs interpreter.
+  # in the group. All this does is put uv, just, Manim and LaTeX on PATH and
+  # keep uv off the nixpkgs interpreter.
   outputs =
     { nixpkgs, ... }:
     let
@@ -25,6 +25,19 @@
             # would put its Python modules on PYTHONPATH, where the venv's
             # interpreter would import numpy built for another Python.
             (pkgs.writeShellScriptBin "manim" ''exec ${pkgs.manim}/bin/manim "$@"'')
+            # Builds report/, on the course's TMLR template: pdfLaTeX with the
+            # packages tmlr.sty and main.tex load, and latexmk to run BibTeX.
+            (pkgs.texliveSmall.withPackages (ps: [
+              ps.latexmk
+              ps.eso-pic
+              ps.booktabs
+              ps.natbib
+              ps.lm
+              ps.amsfonts
+              ps.hyperref
+              ps.url
+              ps.xcolor
+            ]))
           ];
 
           # uv's own CPython build, never nixpkgs': the nixpkgs one does not

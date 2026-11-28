@@ -71,7 +71,7 @@ How many labels ADPO saves is stated four ways:
 - Section 7.2: 16k queries for Zephyr-β and 3.6k for Zephyr-Gemma, "only about a half of the size of the training dataset". Against the training sets above that is 26 % and 53 %.
 - Appendix C, Table 3, LoRA on Zephyr-β: 32k queries for ADPO against 62k for DPO, 52 %, described as "about only a quarter to half".
 
-So the saving is about three quarters for Zephyr-β with full fine-tuning and about half in the other two settings. We test the half, the saving in the LoRA setting our study scales down; the scope of reproducibility in `report/report.typ` states the claim.
+So the saving is about three quarters for Zephyr-β with full fine-tuning and about half in the other two settings. We test the half, the saving in the LoRA setting our study scales down; the scope of reproducibility in `report/main.tex` states the claim.
 
 ## Evaluation in the paper
 

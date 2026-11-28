@@ -10,6 +10,7 @@ import pytest
 import typst
 
 from adpo.figures import MARKERS, draw_all, label_budget, load, quality_labels, spread
+from adpo.poster_figures import draw_poster
 
 ROOT = Path(__file__).parent.parent
 
@@ -43,6 +44,19 @@ def test_every_figure_is_drawn_with_runs_and_without(tmp_path: Path) -> None:
     (tmp_path / "empty").mkdir()
     for results in ("results", "empty"):
         for path in draw_all(tmp_path / results, tmp_path / f"figures-{results}"):
+            assert path.read_text().startswith("<?xml")
+            assert path.with_suffix(".pdf").read_bytes().startswith(b"%PDF")
+
+
+def test_every_poster_figure_is_drawn_with_runs_and_without(tmp_path: Path) -> None:
+    write_runs(tmp_path / "results")
+    (tmp_path / "empty").mkdir()
+    for results in ("results", "empty"):
+        paths = draw_poster(
+            tmp_path / results, tmp_path / f"poster-{results}", ROOT / "poster/fonts"
+        )
+        assert len(paths) == 4
+        for path in paths:
             assert path.read_text().startswith("<?xml")
 
 
@@ -100,15 +114,39 @@ def test_more_arms_than_markers_are_refused() -> None:
         label_budget(records)
 
 
-@pytest.mark.parametrize("document", ["poster/poster.typ", "report/report.typ"])
-def test_the_documents_typeset_without_warnings(tmp_path: Path, document: str) -> None:
-    for source in ("poster/poster.typ", "report/report.typ", "report/refs.bib"):
-        (tmp_path / source).parent.mkdir(exist_ok=True)
-        shutil.copy(ROOT / source, tmp_path / source)
-    draw_all(tmp_path / "results", tmp_path / "figures")
+def documents(directory: Path) -> None:
+    """The documents' sources in directory, with figures of the size the real ones have."""
+    sources = [
+        *(ROOT / "poster").glob("*.typ"),
+        ROOT / "poster/uzh-logo.svg",
+        ROOT / "poster/qr-repo.svg",
+    ]
+    for source in sources:
+        target = directory / source.relative_to(ROOT)
+        target.parent.mkdir(exist_ok=True)
+        shutil.copy(source, target)
+    draw_all(directory / "results", directory / "figures")
+    draw_poster(directory / "results", directory / "figures", ROOT / "poster/fonts")
+
+
+def test_the_poster_typesets_without_warnings(tmp_path: Path) -> None:
+    documents(tmp_path)
     pdf, warnings = typst.compile_with_warnings(
-        str(tmp_path / document), root=str(tmp_path), ignore_system_fonts=True
+        str(tmp_path / "poster/poster.typ"), root=str(tmp_path), ignore_system_fonts=True
     )
     assert isinstance(pdf, bytes)
     assert pdf.startswith(b"%PDF")
     assert [warning.message for warning in warnings] == []
+
+
+def test_the_poster_fits_one_page(tmp_path: Path) -> None:
+    documents(tmp_path)
+    # With format="png", typst gives one image for one page and a list for more.
+    pages = typst.compile(
+        str(tmp_path / "poster/poster.typ"),
+        root=str(tmp_path),
+        format="png",
+        ppi=1,
+        ignore_system_fonts=True,
+    )
+    assert isinstance(pages, bytes)

@@ -65,7 +65,10 @@ def load(directory: Path, runs: Sequence[str] | None = None) -> list[dict[str, A
 
 
 def draw_all(directory: Path, out: Path, runs: Sequence[str] | None = None) -> list[Path]:
-    """Every figure, as SVG files in out, for the documents to include."""
+    """Every figure in out, as SVG for the poster and as PDF for the report's LaTeX.
+
+    Returns the SVG files; each has its PDF beside it.
+    """
     records = load(directory, runs)
     out.mkdir(parents=True, exist_ok=True)
     figures = {
@@ -75,6 +78,7 @@ def draw_all(directory: Path, out: Path, runs: Sequence[str] | None = None) -> l
     }
     for name, figure in figures.items():
         figure.savefig(out / name, facecolor=SURFACE)
+        figure.savefig((out / name).with_suffix(".pdf"), facecolor=SURFACE)
     return [out / name for name in figures]
 
 
@@ -167,37 +171,12 @@ def quality_labels(records: Sequence[Record], resamples: int = analysis.RESAMPLE
     and is left out.
     """
     figure = Figure(figsize=(6.4, 4.8), layout="constrained")
-    arms, others = analysis.group(records)
-    marks = markers(arms)
-    reference = next((arm for arm, runs in arms.items() if arm.is_dpo and scored(runs)), None)
-    if reference is None:
+    found = quality_lines(records, resamples)
+    if found is None:
         return placeholder(
             figure, figure.add_subplot(), "No DPO run in results/ has scores per question yet"
         )
-    dpo = arms[reference]
-    # Per family the arms as (labels in thousands, difference to DPO or None for DPO, arm).
-    lines: dict[int, list[tuple[float, dict[str, Difference] | None, Arm]]] = {
-        0: [(fmean(labels(run) for run in dpo.values()) / 1000, None, reference)]
-    }
-    for arm, runs in arms.items():
-        if arm == reference or arm.rest != reference.rest or not scored(runs):
-            continue
-        if not set(runs) & set(dpo):
-            continue
-        differences = analysis.compare(runs, dpo, resamples=resamples)
-        seeds = differences[analysis.AVERAGE].seeds
-        lines.setdefault(arm.family, []).append(
-            (fmean(labels(runs[s]) for s in seeds) / 1000, differences, arm)
-        )
-    start = next(
-        (
-            other
-            for other in others
-            if other.get("model") == reference.setting("model_name_or_path")
-            and other.get("benchmarks")
-        ),
-        None,
-    )
+    lines, marks, dpo, start = found
     grid = figure.subplots(2, 2, sharex=True, squeeze=False)
     for axes, key in zip(grid.flat, BENCHMARKS, strict=True):
         draw_quality(axes, key, lines, marks, dpo, start)
@@ -225,10 +204,50 @@ def quality_labels(records: Sequence[Record], resamples: int = analysis.RESAMPLE
     return figure
 
 
+Lines = dict[int, list[tuple[float, dict[str, Difference] | None, Arm]]]
+
+
+def quality_lines(
+    records: Sequence[Record], resamples: int = analysis.RESAMPLES
+) -> tuple[Lines, dict[Arm, str], Mapping[int, Record], Record | None] | None:
+    """What quality_labels draws: per family the arms, their markers, DPO and the start.
+
+    Per family the arms are (labels in thousands, difference to DPO or None for
+    DPO, arm). None when no DPO run has scores per question.
+    """
+    arms, others = analysis.group(records)
+    marks = markers(arms)
+    reference = next((arm for arm, runs in arms.items() if arm.is_dpo and scored(runs)), None)
+    if reference is None:
+        return None
+    dpo = arms[reference]
+    lines: Lines = {0: [(fmean(labels(run) for run in dpo.values()) / 1000, None, reference)]}
+    for arm, runs in arms.items():
+        if arm == reference or arm.rest != reference.rest or not scored(runs):
+            continue
+        if not set(runs) & set(dpo):
+            continue
+        differences = analysis.compare(runs, dpo, resamples=resamples)
+        seeds = differences[analysis.AVERAGE].seeds
+        lines.setdefault(arm.family, []).append(
+            (fmean(labels(runs[s]) for s in seeds) / 1000, differences, arm)
+        )
+    start = next(
+        (
+            other
+            for other in others
+            if other.get("model") == reference.setting("model_name_or_path")
+            and other.get("benchmarks")
+        ),
+        None,
+    )
+    return lines, marks, dpo, start
+
+
 def draw_quality(
     axes: Axes,
     key: str,
-    lines: Mapping[int, list[tuple[float, dict[str, Difference] | None, Arm]]],
+    lines: Lines,
     marks: Mapping[Arm, str],
     dpo: Mapping[int, Record],
     start: Record | None,
