@@ -34,3 +34,5 @@ report/*.fdb_latexmk
 report/*.fls
 report/*.log
 report/*.out
+# The authors' e-mail addresses and student IDs, see report/main.tex
+report/authors.tex

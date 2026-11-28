@@ -27,17 +27,17 @@
 
 \title{[Re] Reinforcement Learning from Human Feedback with Active Queries}
 
-\author{\name Björn Brauer \email \todo{e-mail} \\
-      \addr University of Zurich, \todo{student ID}
+% E-mail addresses and student IDs stay out of git, since the repository is
+% public: report/authors.tex holds the \author block with them and is ignored.
+% Without it the names alone are typeset.
+\IfFileExists{authors.tex}{\input{authors.tex}}{%
+\author{\name Björn Brauer \\ \addr University of Zurich
       \AND
-      \name Simon Klipp \email \todo{e-mail} \\
-      \addr University of Zurich, \todo{student ID}
+      \name Simon Klipp \\ \addr University of Zurich
       \AND
-      \name Tim Schmid \email \todo{e-mail} \\
-      \addr University of Zurich, \todo{student ID}
+      \name Tim Schmid \\ \addr University of Zurich
       \AND
-      \name Timon Leupp \email \todo{e-mail} \\
-      \addr University of Zurich, \todo{student ID}}
+      \name Timon Leupp \\ \addr University of Zurich}}
 
 \begin{document}
 
@@ -677,14 +677,16 @@ All group members have read this statement. \todo{Each member: confirm.}
 
 \subsubsection*{AI Use Disclosure}
 
-Björn Brauer used Claude Code (Anthropic) as a coding and writing assistant: to
-write and test the trainer, the analysis and the figure scripts, to run and watch
-the experiments, and to draft and edit the text of this report and of the poster.
-Its output was checked by tests (the loss bit for bit against the authors' code,
+We used Claude (Claude Opus 5.5, Anthropic) through Claude Code. For the code, it
+wrote large parts of the trainer, the analysis, the figure scripts and the tests
+from our specifications, and set up the repository and its environment. For the
+experiments, it helped to start and watch the runs. For this report and the
+poster, it drafted and edited text in every section, which we revised. We
+checked its output with tests (the loss bit for bit against the authors' code,
 the trainer against TRL's DPO), by computing every number in the text from the
 committed run records with \texttt{scripts/report\_numbers.py}, and by
-proofreading. \todo{Simon, Tim, Timon: add your own use of AI tools, or that you
-used none.} The group remains responsible for the code, the results and the text.
+proofreading. The group remains fully responsible for the code, the results and
+the text.
 
 \bibliography{refs}
 \bibliographystyle{tmlr}
@@ -700,7 +702,7 @@ falls behind DPO at the budget of $\gamma = 1.0$ does so on every seed.
 Figure~\ref{fig:benchmarks} shows the absolute scores of every arm and of the two
 models we only benchmarked.
 
-\begin{table}[h]
+\begin{table}[ht]
 \caption{Points above DPO on the average of the three benchmarks, by seed, with
 the mean and its 95\,\% interval.}
 \label{tab:seeds}
@@ -722,7 +724,7 @@ Random, $\gamma$ 1.0 budget & $-0.36$ & $-0.14$ & $-0.38$ & $-0.29$ \ci{-0.52}{-
 \end{center}
 \end{table}
 
-\begin{figure}[h]
+\begin{figure}[ht]
 \begin{center}
 \includegraphics[width=0.9\linewidth]{benchmarks.pdf}
 \end{center}
