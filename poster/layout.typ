@@ -1,6 +1,6 @@
 // The poster's layout: the palette, navy and gold, the schematic of ADPO's
-// decision, and the three columns. poster.typ passes in how a section, a
-// verdict and a caption look, and sets page and title itself.
+// decision, and the bands of the A0 portrait page. poster.typ passes in how a
+// section, a verdict and a caption look, and sets page and title itself.
 
 #import "content.typ": *
 
@@ -16,10 +16,10 @@
 #let serif = "Libertinus Serif"
 #let sans = "Source Sans 3"
 
-// A0 landscape, and the widths the figures are drawn for: 30.5 cm and 50.8 cm.
+// A0 portrait, 84.1 by 118.9 cm, and the widths the figures are drawn for:
+// the page's 79.7 cm between the margins, or one of its two columns, 39.2 cm.
 #let margin = 2.2cm
-#let side = 30.5cm
-#let gutter = 1.35cm
+#let gutter = 1.3cm
 
 // The decision, drawn: the margin m on one axis, the band |m| ≤ γ in gold.
 #let schematic(ink: navy, axis: muted, label-size: 24pt) = {
@@ -52,54 +52,58 @@
   )
 }
 
-// The parts of each column, for a draft to arrange: question and method,
-// the evidence, the answer.
-#let spread(..parts) = parts.pos().join(v(1fr))
+// The figures, each with its caption under it.
 #let shown(path, body, caption, gap: 0.4cm) = {
   image(path, width: 100%)
   v(-gap)
   caption(body)
 }
-#let left-parts(section, schematic-args: (:)) = (
-  section(heads.claim, claim),
-  section(heads.claims, enum(tight: false, spacing: 0.55em, claim-1, claim-2)),
-  section(heads.decides)[
-    #decides
-    #v(0.3cm)
-    #schematic(..schematic-args)
-  ],
-  section(heads.setup, setup),
-  section(heads.trainer, trainer),
-)
-#let centre-parts(section, verdict, caption) = (
-  grid(
-    columns: (1.25fr, 1fr),
-    column-gutter: gutter,
-    verdict(verdict-1-head, verdict-1), verdict(verdict-2-head, verdict-2),
-  ),
-  section(heads.quality, shown(fig-quality, quality-caption, caption)),
-  section(heads.benchmarks, shown(fig-panels, panels-caption, caption)),
-)
-#let right-parts(section, caption) = (
-  section(heads.labels, shown(fig-labels, labels-caption, caption)),
-  section(heads.confidence)[
-    #shown(fig-confidence, confidence-caption, caption)
-    #v(0.2cm)
-    #confidence
-  ],
-  section(heads.authors-code, authors-code),
+
+// Two columns side by side, the parts of each stacked.
+#let pair(left, right, spacing: 0.9cm) = grid(
+  columns: (1fr, 1fr),
+  column-gutter: gutter,
+  stack(spacing: spacing, ..left), stack(spacing: spacing, ..right),
 )
 
-// The three columns under a header across them all. They fill the page's
-// height, the room left over spread between their sections, so all three end
-// on one line.
-#let columns(header, section, verdict, caption, below-header: 1cm) = grid(
-  columns: (side, 1fr, side),
-  rows: (auto, below-header, 1fr),
-  column-gutter: gutter,
-  grid.cell(colspan: 3, header),
-  grid.cell(colspan: 3, []),
-  spread(..left-parts(section)),
-  spread(..centre-parts(section, verdict, caption)),
-  spread(..right-parts(section, caption)),
-)
+// The page from the top: the question and the method beside the verdicts, the
+// evidence across the full width, what explains it, and what we found on the
+// way. The room left over goes between the bands.
+#let bands(header, section, verdict, caption, below-header: 1cm) = {
+  header
+  v(below-header)
+  pair(
+    (
+      section(heads.claim, claim),
+      section(heads.claims, enum(tight: false, spacing: 0.55em, claim-1, claim-2)),
+      section(heads.decides)[
+        #decides
+        #v(0.3cm)
+        #schematic()
+      ],
+    ),
+    (
+      v(0.4cm),
+      verdict(verdict-1-head, verdict-1),
+      verdict(verdict-2-head, verdict-2),
+      section(heads.setup, setup),
+    ),
+  )
+  v(1fr)
+  section(heads.quality, shown(fig-quality, quality-caption, caption))
+  v(1fr)
+  section(heads.benchmarks, shown(fig-panels, panels-caption, caption))
+  v(1fr)
+  pair(
+    (
+      section(heads.confidence)[
+        #shown(fig-confidence, confidence-caption, caption)
+        #v(0.2cm)
+        #confidence
+      ],
+    ),
+    (section(heads.labels, shown(fig-labels, labels-caption, caption)),),
+  )
+  v(1fr)
+  pair((section(heads.trainer, trainer),), (section(heads.authors-code, authors-code),))
+}

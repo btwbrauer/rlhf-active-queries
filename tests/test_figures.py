@@ -119,6 +119,7 @@ def documents(directory: Path) -> None:
     sources = [
         *(ROOT / "poster").glob("*.typ"),
         ROOT / "poster/uzh-logo.svg",
+        ROOT / "poster/qr-repo.svg",
     ]
     for source in sources:
         target = directory / source.relative_to(ROOT)

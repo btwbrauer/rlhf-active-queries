@@ -40,12 +40,13 @@ LINE = 4.5
 MARK = 18
 # The published DPO model, a reference that the starting model's maker trained.
 PUBLISHED = "AIR-hl/Qwen2.5-1.5B-DPO"
-# Width and height in inches, at the size the poster prints them.
+# Width and height in inches, at the size the poster prints them: A0 portrait,
+# the page's width of 79.7 cm (31.4 in) or one of its two columns, 39.2 cm.
 SIZES = {
-    "poster-quality.svg": (20.0, 10.0),
-    "poster-panels.svg": (20.0, 5.2),
-    "poster-labels.svg": (12.0, 6.4),
-    "poster-confidence.svg": (12.0, 6.0),
+    "poster-quality.svg": (31.0, 8.0),
+    "poster-panels.svg": (31.0, 4.8),
+    "poster-labels.svg": (15.4, 5.6),
+    "poster-confidence.svg": (15.4, 5.6),
 }
 
 
