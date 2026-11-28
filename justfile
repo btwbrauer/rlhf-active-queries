@@ -61,6 +61,10 @@ poster: figures
 report: figures
     uv run python scripts/typeset.py report/report.typ
 
+# Print every number the report and the poster quote, from results/ alone (about 7 minutes).
+numbers:
+    uv run python scripts/report_numbers.py
+
 # Not on MLflow's default port 5000, which macOS's AirPlay receiver holds.
 # Browse the group's runs and your own at http://127.0.0.1:5001, after importing results/.
 mlflow: mlflow-import
