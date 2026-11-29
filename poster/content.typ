@@ -18,19 +18,23 @@
   and mostly thanks to the pseudo-labels, not to which labels it asks for.
 ]
 
-// The three numbers of the answer: the figure, then what it means.
+// The three numbers of the answer: the claim each belongs to, the figure,
+// then what it means.
 #let stats = (
   (
+    [Claim 1, at the paper's $gamma$],
     [61 %],
-    [of the labels ADPO asks for at the paper's $gamma$ 1.5, where the claim
-      allows 50 %. It still beats DPO on all three benchmarks.],
+    [of the labels ADPO asks for at $gamma$ 1.5, where the claim allows 50 %.
+      It still beats DPO on all three benchmarks.],
   ),
   (
+    [Claim 1, one threshold lower],
     [36 %],
     [at $gamma$ 1.0, and it beats DPO by 1.6 points. A random 36 % of the
       labels falls behind DPO.],
   ),
   (
+    [Claim 2, the query rule alone],
     [+0.13],
     [points on one benchmark is all the choice of queries adds. The
       pseudo-labels add 1.6.],
@@ -70,27 +74,33 @@
   grow; DPO counts every pair it trains on.
 ]
 
+#let confidence-caption = [
+  Held-out pairs at the end of training, the mean over an arm's seeds.
+]
 #let confidence = [
-  Pseudo-labels widen the margins on pairs the model never saw: more pairs
-  look sure, fewer are asked, and agreement with the held-out labels falls
-  from 70 % to 59 %. The benchmarks rise all the same; why is open.
+  Pseudo-labels widen the margins even on pairs the model never saw: more
+  pairs look sure, fewer are asked, and agreement with the held-out labels
+  falls from 70 % to 59 %. The model stops asking because it grows bolder,
+  not wiser. Yet the benchmarks rise; why is the open question.
 ]
 
 #let found = (
   [The README's `--Gamma=1.3` is dropped without a word: the code trains
     with $gamma$ 2.0.],
   [The released code cannot count its queries; we added the counter.],
-  [Each number here is recomputed from the 22 run records: `just numbers`.],
+  [Code, configurations and all 22 run records are public: scan the QR
+    code.],
 )
 
 #let heads = (
-  idea: [How ADPO decides],
-  claims: [What we tested],
-  quality: [Quality against the labels it cost],
+  idea: [The promise],
+  claims: [Our test],
+  quality: [ADPO beats DPO, and random labels too],
   labels: [How the labels fall],
-  confidence: [More confident, not more right],
+  confidence: [Plot twist: more confident, not more right],
   found: [Along the way],
 )
+#let qr-label = [Report, code and all 22 runs]
 
 #let fig-quality = "/figures/poster-quality.svg"
 #let fig-labels = "/figures/poster-labels.svg"

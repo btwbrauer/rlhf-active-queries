@@ -19,6 +19,7 @@ from typing import Any
 from matplotlib import font_manager
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
+from matplotlib.ticker import MultipleLocator, PercentFormatter
 
 from adpo import analysis
 from adpo.analysis import Arm, Record
@@ -248,7 +249,7 @@ def quality(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
                 # Above its point, and left of it where the line rises steeply to the right.
                 left = arm.gamma is not None and arm.gamma < 0.75
                 axes.text(
-                    x - 0.9 if left else x + 0.9,
+                    x - 0.9 if left else x + 1.4,
                     y + 0.1,
                     name(arm),
                     ha="right" if left else "left",
@@ -323,6 +324,9 @@ def label_budget(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
     axes.set_ylim(bottom=0)
     last = max(step for step, _, _, _ in ends)
     axes.set_xlim(0, 1.42 * last)
+    # The axis ends where training ends; the room right of it holds the names.
+    axes.spines["bottom"].set_bounds(0, last)
+    axes.set_xticks(list(range(0, int(last) + 1, 200)))
     low, high = axes.get_ylim()
     ends.sort(key=lambda end: end[1])
     heights = spread([value for _, value, _, _ in ends], gap=0.085 * (high - low))
@@ -409,6 +413,9 @@ def confidence(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
     axes.grid(axis="x", color=RULE, linewidth=1.5 * scale.k)
     axes.set_xlim(0, 1.15 * max(m for m, _, _ in points))
     axes.set_ylim(top=top + 0.035)
+    # Accuracy in per cent, as the poster's text gives it.
+    axes.yaxis.set_major_locator(MultipleLocator(0.05))
+    axes.yaxis.set_major_formatter(PercentFormatter(xmax=1, decimals=0, symbol="\u2009%"))
     axes.set_xlabel("mean reward margin on held-out pairs", **text(fontsize=scale.label))
     axes.set_ylabel("preference accuracy", **text(fontsize=scale.label))
     return figure

@@ -67,7 +67,7 @@
   caption(body)
 }
 
-#let stat(number, body) = block(
+#let stat(kicker, number, body) = block(
   width: 100%,
   inset: (left: 0.9cm, y: 0.2cm),
   stroke: (left: 6pt + gold),
@@ -75,8 +75,16 @@
   #set par(justify: false)
   #stack(
     dir: ttb,
-    spacing: 1cm,
-    text(size: 96pt, weight: "bold", fill: gold-dark, top-edge: "cap-height", bottom-edge: "baseline", number),
+    spacing: 0.7cm,
+    text(size: 26pt, fill: muted, tracking: 0.06em, smallcaps(kicker)),
+    text(
+      size: 96pt,
+      weight: "bold",
+      fill: gold-dark,
+      top-edge: "cap-height",
+      bottom-edge: "baseline",
+      number,
+    ),
     body,
   )
 ]
@@ -91,7 +99,7 @@
   v(unit)
   block(width: 100%, text(size: 46pt, weight: "semibold", answer))
   v(unit)
-  thirds(..stats.map(((number, body)) => stat(number, body)))
+  thirds(..stats.map(((kicker, number, body)) => stat(kicker, number, body)))
   v(1fr)
   halves(
     section(heads.idea)[
@@ -113,8 +121,8 @@
   halves(
     section(heads.labels, shown(fig-labels, labels-caption, caption)),
     section(heads.confidence)[
-      #image(fig-confidence, width: 100%)
-      #v(0.2cm)
+      #shown(fig-confidence, confidence-caption, caption)
+      #v(0.3cm)
       #confidence
     ],
   )

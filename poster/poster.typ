@@ -46,7 +46,9 @@
       dir: ttb,
       spacing: 0.35cm,
       align(right, image("qr-repo.svg", width: 7.6cm)),
-      align(right, text(size: 20pt, fill: muted, raw(address))),
+      align(right, text(size: 24pt, fill: muted, style: "italic", qr-label)),
+      // Broken after the owner, so the address never splits inside a name.
+      align(right, text(size: 22pt, fill: muted, raw(address.replace("/rlhf", "/\nrlhf")))),
     ),
   )
   v(0.5cm)
