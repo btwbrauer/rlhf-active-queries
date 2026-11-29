@@ -647,14 +647,16 @@ which is much of why it asks less, and its implicit reward agrees less with the
 held-out labels for it.
 
 The main limits are one small model, three seeds, and a second claim decided by a
-bound next to zero. With more compute we would run three things, each about a
-day on our card: label noise, DPO and ADPO with chosen and rejected swapped in a
-share of the training pairs, since if ADPO's lead survives labels that carry no
-information it does not come from what they say; a stronger DPO, with a learning
-rate of $5 \times 10^{-5}$, against the objection that DPO with LoRA at the
-paper's rate moves too little; and $\gamma = 0.5$ on seeds 2 and 3, to put the
-floor of the label budget on three seeds like every other arm. Why the benchmarks
-rise while preference accuracy falls is the question this study leaves open.
+bound next to zero. Neither claim needs more runs: both are decided by the 22
+we have. What the study leaves open is why the benchmarks rise while preference
+accuracy falls. With more compute we would follow that up with two runs of about
+a day each on our card: label noise, DPO and ADPO with chosen and rejected
+swapped in a share of the training pairs, since if ADPO's lead survives labels
+that carry no information it does not come from what they say; and a stronger
+DPO, with a learning rate of $5 \times 10^{-5}$, against the objection that DPO
+with LoRA at the paper's rate moves too little. A third, $\gamma = 0.5$ on seeds
+2 and 3, would put the floor of the label budget on three seeds like every other
+arm.
 
 % ---------------------------------------------------------------------
 % END OF MAIN CONTENT. Everything below does not count towards the page limit.
