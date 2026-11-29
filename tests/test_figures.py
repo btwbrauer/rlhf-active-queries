@@ -10,7 +10,7 @@ import pytest
 import typst
 
 from adpo.figures import MARKERS, draw_all, label_budget, load, quality_labels, spread
-from adpo.poster_figures import draw_poster
+from adpo.poster_figures import REPORT, draw_poster
 
 ROOT = Path(__file__).parent.parent
 
@@ -92,6 +92,19 @@ def study() -> list[dict[str, Any]]:
     start = dict.fromkeys((*keys, "benchmarks/average"), 0.4)
     records.append({"run": "start", "model": "start", "benchmarks": start})
     return records
+
+
+def test_the_poster_figures_are_drawn_at_the_reports_size_too(tmp_path: Path) -> None:
+    write_runs(tmp_path / "results")
+    paths = draw_poster(tmp_path / "results", tmp_path / "out", ROOT / "poster/fonts", REPORT)
+    assert [path.name for path in paths] == [
+        "report-quality.pdf",
+        "report-panels.pdf",
+        "report-labels.pdf",
+        "report-confidence.pdf",
+    ]
+    for path in paths:
+        assert path.read_bytes().startswith(b"%PDF")
 
 
 def test_quality_against_labels_draws_every_arm_against_dpo() -> None:

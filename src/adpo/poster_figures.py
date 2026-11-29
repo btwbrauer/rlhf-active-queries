@@ -11,6 +11,7 @@ results/*.json.
 """
 
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from statistics import fmean
 from typing import Any
@@ -50,26 +51,74 @@ SIZES = {
 }
 
 
-def draw_poster(directory: Path, out: Path, fonts: Path = Path("poster/fonts")) -> list[Path]:
-    """The poster's figures, as SVG files in out, with transparent ground."""
+@dataclass(frozen=True)
+class Scale:
+    """The sizes a set of the figures is drawn at, in points and inches.
+
+    The poster prints them at A0; the report draws the same figures for a page
+    of A4, so that both show one picture. ``k`` scales the thin rules and the
+    ticks with the type.
+    """
+
+    tick: float
+    label: float
+    line: float
+    mark: float
+    k: float
+    sizes: Mapping[str, tuple[float, float]]
+
+
+POSTER = Scale(tick=TICK, label=LABEL, line=LINE, mark=MARK, k=1.0, sizes=SIZES)
+# The report's text block is 6.5 in wide; its type is 10 pt.
+REPORT = Scale(
+    tick=8.0,
+    label=8.5,
+    line=1.6,
+    mark=6.0,
+    k=0.32,
+    sizes={
+        "poster-quality.svg": (6.5, 3.1),
+        "poster-panels.svg": (6.5, 2.1),
+        "poster-labels.svg": (3.2, 2.5),
+        "poster-confidence.svg": (3.2, 2.5),
+    },
+)
+# The report's files, by the poster figure each one draws.
+REPORT_NAMES = {
+    "poster-quality.svg": "report-quality.pdf",
+    "poster-panels.svg": "report-panels.pdf",
+    "poster-labels.svg": "report-labels.pdf",
+    "poster-confidence.svg": "report-confidence.pdf",
+}
+
+
+def draw_poster(
+    directory: Path, out: Path, fonts: Path = Path("poster/fonts"), scale: Scale = POSTER
+) -> list[Path]:
+    """The poster's figures, as SVG files in out, with transparent ground.
+
+    With ``scale=REPORT`` the same figures at the report's size, as PDF files
+    named in REPORT_NAMES.
+    """
     for path in sorted(fonts.glob("SourceSans3-*.otf")):
         font_manager.fontManager.addfont(str(path))
 
     records = load(directory)
     out.mkdir(parents=True, exist_ok=True)
     drawn = {
-        "poster-quality.svg": quality(records),
-        "poster-panels.svg": panels(records),
-        "poster-labels.svg": label_budget(records),
-        "poster-confidence.svg": confidence(records),
+        "poster-quality.svg": quality(records, scale),
+        "poster-panels.svg": panels(records, scale),
+        "poster-labels.svg": label_budget(records, scale),
+        "poster-confidence.svg": confidence(records, scale),
     }
+    names = {name: name if scale is POSTER else REPORT_NAMES[name] for name in drawn}
     for name, figure in drawn.items():
-        figure.savefig(out / name, transparent=True)
-    return [out / name for name in drawn]
+        figure.savefig(out / names[name], transparent=True)
+    return [out / names[name] for name in drawn]
 
 
-def new(name: str) -> Figure:
-    return Figure(figsize=SIZES[name], layout="constrained")
+def new(name: str, scale: Scale) -> Figure:
+    return Figure(figsize=scale.sizes[name], layout="constrained")
 
 
 def text(**extra: Any) -> dict[str, Any]:
@@ -77,17 +126,17 @@ def text(**extra: Any) -> dict[str, Any]:
     return {"fontfamily": FONT, "color": NAVY} | extra
 
 
-def style(axes: Axes) -> None:
+def style(axes: Axes, scale: Scale) -> None:
     for side in ("top", "right"):
         axes.spines[side].set_visible(False)
     for side in ("left", "bottom"):
         axes.spines[side].set_color(MUTED)
         axes.spines[side].set_linewidth(1.5)
-    axes.tick_params(colors=MUTED, labelsize=TICK, width=1.5, length=8)
+    axes.tick_params(colors=MUTED, labelsize=scale.tick, width=1.5 * scale.k, length=8 * scale.k)
     for tick in axes.get_xticklabels() + axes.get_yticklabels():
         tick.set_fontfamily(FONT)
         tick.set_color(MUTED)
-    axes.grid(axis="y", color=RULE, linewidth=1.5)
+    axes.grid(axis="y", color=RULE, linewidth=1.5 * scale.k)
     axes.set_axisbelow(True)
 
 
@@ -108,9 +157,9 @@ def reference_levels(
     return levels
 
 
-def plot_lines(axes: Axes, key: str, lines: Lines, size: float) -> None:
+def plot_lines(axes: Axes, key: str, lines: Lines, size: float, scale: Scale) -> None:
     """Each family's line through its arms, with the interval and the seeds."""
-    axes.axhline(0, color=MUTED, linewidth=1.5)
+    axes.axhline(0, color=MUTED, linewidth=1.5 * scale.k)
     for family, entries in lines.items():
         ordered = sorted(entries, key=lambda entry: entry[0])
         hue = FAMILY[family]
@@ -118,27 +167,27 @@ def plot_lines(axes: Axes, key: str, lines: Lines, size: float) -> None:
             [x for x, _, _ in ordered],
             [0.0 if d is None else d[key].mean for _, d, _ in ordered],
             color=hue,
-            linewidth=LINE * size,
+            linewidth=scale.line * size,
             zorder=2,
         )
         for x, differences, _ in ordered:
             if differences is None:
-                axes.scatter([x], [0.0], s=(MARK * size) ** 2, color=hue, zorder=4)
+                axes.scatter([x], [0.0], s=(scale.mark * size) ** 2, color=hue, zorder=4)
                 continue
             difference = differences[key]
             axes.vlines(
-                x, difference.low, difference.high, color=hue, linewidth=LINE * size, zorder=2
+                x, difference.low, difference.high, color=hue, linewidth=scale.line * size, zorder=2
             )
             axes.scatter(
                 [x] * len(difference.per_seed),
                 difference.per_seed,
-                s=(0.6 * MARK * size) ** 2,
+                s=(0.6 * scale.mark * size) ** 2,
                 facecolors="white",
                 edgecolors=hue,
-                linewidths=2 * size,
+                linewidths=2 * scale.k * size,
                 zorder=3,
             )
-            axes.scatter([x], [difference.mean], s=(MARK * size) ** 2, color=hue, zorder=4)
+            axes.scatter([x], [difference.mean], s=(scale.mark * size) ** 2, color=hue, zorder=4)
 
 
 def name(arm: Arm) -> str:
@@ -148,13 +197,13 @@ def name(arm: Arm) -> str:
     return f"ADPO, γ {arm.gamma:.1f}" if arm.pseudo_labels else "no pseudo-labels"
 
 
-def quality(records: Sequence[Record]) -> Figure:
+def quality(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
     """The average over the three benchmarks, points above DPO against the labels queried.
 
     The paper's claim is the shaded half of the axis: DPO's quality with at
     most half of its labels.
     """
-    figure = new("poster-quality.svg")
+    figure = new("poster-quality.svg", scale)
     axes = figure.add_subplot()
     found = quality_lines(records)
     if found is None:
@@ -170,14 +219,19 @@ def quality(records: Sequence[Record]) -> Figure:
         transform=axes.transAxes,
         ha="left",
         va="top",
-        **text(fontsize=TICK, style="italic", color=MUTED),
+        **text(fontsize=scale.tick, style="italic", color=MUTED),
     )
     for level, label, dash in reference_levels(key, dpo, start, records):
-        axes.axhline(level, color=MUTED, linewidth=2, linestyle=dash, zorder=1)
+        axes.axhline(level, color=MUTED, linewidth=2 * scale.k, linestyle=dash, zorder=1)
         axes.text(
-            1.06 * full, level, label, ha="right", va="bottom", **text(fontsize=TICK, color=MUTED)
+            1.06 * full,
+            level,
+            label,
+            ha="right",
+            va="bottom",
+            **text(fontsize=scale.tick, color=MUTED),
         )
-    plot_lines(axes, key, lines, 1.0)
+    plot_lines(axes, key, lines, 1.0, scale)
     for family, entries in lines.items():
         for x, differences, arm in entries:
             y = 0.0 if differences is None else differences[key].mean
@@ -188,7 +242,7 @@ def quality(records: Sequence[Record]) -> Figure:
                     name(arm),
                     ha="right",
                     va="bottom",
-                    **text(fontsize=TICK, color=FAMILY[family], weight="semibold"),
+                    **text(fontsize=scale.tick, color=FAMILY[family], weight="semibold"),
                 )
             elif family == 1:
                 # Above its point, and left of it where the line rises steeply to the right.
@@ -199,7 +253,7 @@ def quality(records: Sequence[Record]) -> Figure:
                     name(arm),
                     ha="right" if left else "left",
                     va="bottom",
-                    **text(fontsize=TICK, color=FAMILY[family], weight="semibold"),
+                    **text(fontsize=scale.tick, color=FAMILY[family], weight="semibold"),
                 )
             else:
                 # Full DPO above its point, its random subsets below theirs.
@@ -210,18 +264,18 @@ def quality(records: Sequence[Record]) -> Figure:
                     name(arm),
                     ha="left",
                     va="bottom" if above else "top",
-                    **text(fontsize=TICK, color=FAMILY[family], weight="semibold"),
+                    **text(fontsize=scale.tick, color=FAMILY[family], weight="semibold"),
                 )
-    style(axes)
+    style(axes, scale)
     axes.set_xlim(0, 1.08 * full)
-    axes.set_xlabel("labels queried, in thousands", **text(fontsize=LABEL))
-    axes.set_ylabel("points above DPO, average", **text(fontsize=LABEL))
+    axes.set_xlabel("labels queried, in thousands", **text(fontsize=scale.label))
+    axes.set_ylabel("points above DPO, average", **text(fontsize=scale.label))
     return figure
 
 
-def panels(records: Sequence[Record]) -> Figure:
+def panels(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
     """The same, one small panel per benchmark, on a scale of their own."""
-    figure = new("poster-panels.svg")
+    figure = new("poster-panels.svg", scale)
     found = quality_lines(records)
     if found is None:
         return placeholder(
@@ -234,19 +288,19 @@ def panels(records: Sequence[Record]) -> Figure:
     for axes, key in zip(grid.flat, keys, strict=True):
         axes.axvspan(0, full / 2, color=TINT, zorder=0, linewidth=0)
         for level, _, dash in reference_levels(key, dpo, start, records):
-            axes.axhline(level, color=MUTED, linewidth=1.5, linestyle=dash, zorder=1)
-        plot_lines(axes, key, lines, 0.6)
-        style(axes)
-        axes.set_title(BENCHMARKS[key], loc="left", **text(fontsize=LABEL, weight="semibold"))
+            axes.axhline(level, color=MUTED, linewidth=1.5 * scale.k, linestyle=dash, zorder=1)
+        plot_lines(axes, key, lines, 0.6, scale)
+        style(axes, scale)
+        axes.set_title(BENCHMARKS[key], loc="left", **text(fontsize=scale.label, weight="semibold"))
         axes.set_xlim(0, 1.08 * full)
-    grid.flat[0].set_ylabel("points above DPO", **text(fontsize=TICK))
-    figure.supxlabel("labels queried, in thousands", **text(fontsize=TICK))
+    grid.flat[0].set_ylabel("points above DPO", **text(fontsize=scale.tick))
+    figure.supxlabel("labels queried, in thousands", **text(fontsize=scale.tick))
     return figure
 
 
-def label_budget(records: Sequence[Record]) -> Figure:
+def label_budget(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
     """The labels each arm queried over its training steps, on its first seed."""
-    figure = new("poster-labels.svg")
+    figure = new("poster-labels.svg", scale)
     axes = figure.add_subplot()
     arms, _ = analysis.group(records)
     ends: list[tuple[float, float, str, str]] = []
@@ -261,11 +315,11 @@ def label_budget(records: Sequence[Record]) -> Figure:
             continue
         steps, queries = zip(*points, strict=True)
         hue = FAMILY[arm.family]
-        axes.plot(steps, queries, color=hue, linewidth=LINE)
+        axes.plot(steps, queries, color=hue, linewidth=scale.line)
         ends.append((steps[-1], queries[-1], name(arm), hue))
     if not ends:
         return placeholder(figure, axes, "No run in results/ has queried labels yet")
-    style(axes)
+    style(axes, scale)
     axes.set_ylim(bottom=0)
     last = max(step for step, _, _, _ in ends)
     axes.set_xlim(0, 1.42 * last)
@@ -275,23 +329,29 @@ def label_budget(records: Sequence[Record]) -> Figure:
     column = 1.06 * last
     for (step, value, label, hue), y in zip(ends, heights, strict=True):
         # A line that ends early leads to its name, in the column right of the longest.
-        axes.plot([step, column - 0.02 * last], [value, y], color=hue, linewidth=1.5, linestyle=":")
+        axes.plot(
+            [step, column - 0.02 * last],
+            [value, y],
+            color=hue,
+            linewidth=1.5 * scale.k,
+            linestyle=":",
+        )
         axes.text(
             column,
             y,
             label,
             ha="left",
             va="center",
-            **text(fontsize=TICK, color=hue, weight="semibold"),
+            **text(fontsize=scale.tick, color=hue, weight="semibold"),
         )
-    axes.set_xlabel("training step", **text(fontsize=LABEL))
-    axes.set_ylabel("labels queried, thousands", **text(fontsize=LABEL))
+    axes.set_xlabel("training step", **text(fontsize=scale.label))
+    axes.set_ylabel("labels queried, thousands", **text(fontsize=scale.label))
     return figure
 
 
-def confidence(records: Sequence[Record]) -> Figure:
+def confidence(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
     """Held-out margin against preference accuracy at the end of training, the mean of the seeds."""
-    figure = new("poster-confidence.svg")
+    figure = new("poster-confidence.svg", scale)
     axes = figure.add_subplot()
     arms, _ = analysis.group(records)
     points: list[tuple[float, float, Arm]] = []
@@ -318,12 +378,12 @@ def confidence(records: Sequence[Record]) -> Figure:
             [m for m, _, _ in adpo],
             [a for _, a, _ in adpo],
             color=FAMILY[1],
-            linewidth=LINE,
+            linewidth=scale.line,
             zorder=2,
         )
     for margin, accuracy, arm in points:
         hue = FAMILY[arm.family]
-        axes.scatter([margin], [accuracy], s=MARK**2, color=hue, zorder=3)
+        axes.scatter([margin], [accuracy], s=scale.mark**2, color=hue, zorder=3)
         if arm.family == 1:
             axes.text(
                 margin + 0.12,
@@ -331,7 +391,7 @@ def confidence(records: Sequence[Record]) -> Figure:
                 name(arm),
                 ha="left",
                 va="bottom",
-                **text(fontsize=TICK, color=hue, weight="semibold"),
+                **text(fontsize=scale.tick, color=hue, weight="semibold"),
             )
     dpo = [p for p in points if p[2].family != 1]
     top = max(a for _, a, _ in points)
@@ -343,12 +403,12 @@ def confidence(records: Sequence[Record]) -> Figure:
             "DPO, its random subsets and no pseudo-labels",
             ha="left",
             va="bottom",
-            **text(fontsize=TICK, color=FAMILY[0], weight="semibold"),
+            **text(fontsize=scale.tick, color=FAMILY[0], weight="semibold"),
         )
-    style(axes)
-    axes.grid(axis="x", color=RULE, linewidth=1.5)
+    style(axes, scale)
+    axes.grid(axis="x", color=RULE, linewidth=1.5 * scale.k)
     axes.set_xlim(0, 1.15 * max(m for m, _, _ in points))
     axes.set_ylim(top=top + 0.035)
-    axes.set_xlabel("mean reward margin on held-out pairs", **text(fontsize=LABEL))
-    axes.set_ylabel("preference accuracy", **text(fontsize=LABEL))
+    axes.set_xlabel("mean reward margin on held-out pairs", **text(fontsize=scale.label))
+    axes.set_ylabel("preference accuracy", **text(fontsize=scale.label))
     return figure

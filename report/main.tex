@@ -369,25 +369,40 @@ no-PL ablation over random subset, average & not run & +0.13 \ci{-0.03}{+0.30} &
 
 \begin{figure}[t]
 \begin{center}
-\includegraphics[width=0.62\linewidth]{label-budget.pdf}
+\includegraphics[width=\linewidth]{report-quality.pdf}
 \end{center}
-\caption{Labels queried against the training step, on seed~1 of each arm. DPO
-and its random subsets query every pair they train on, so their lines lie on one
-diagonal and end where their subset ends; ADPO's bend away from it as fewer
-pairs fall inside $\gamma$. The arms of random subsets are named by the mean of
-their sizes over the three seeds.}
-\label{fig:labels}
+\caption{The average over the three benchmarks, in points above DPO, against the
+labels an arm queried. Large dots are the means over an arm's seeds (three,
+$\gamma = 0.5$ one), the bars the 95\,\% interval of a bootstrap paired by seed
+and question, the open circles single seeds. Gold is ADPO, blue DPO and its
+random subsets, red ADPO without pseudo-labels; the lines join the arms of one
+method. The shaded half is the paper's claim: DPO's quality with at most half of
+the labels. Dashed, the starting model; dotted, the same start after full DPO, as
+its authors published it.}
+\label{fig:quality}
 \end{figure}
 
 \begin{figure}[t]
 \begin{center}
-\includegraphics[width=\linewidth]{quality-labels.pdf}
+\includegraphics[width=\linewidth]{report-panels.pdf}
 \end{center}
-\caption{Scores above DPO's against the labels each arm queried, in points. The
-filled marks are the means over an arm's seeds (three, $\gamma = 0.5$ one), the
-bars the 95\,\% interval of a bootstrap paired by seed and question, the hollow
-marks single seeds, the dashed line the starting model.}
-\label{fig:quality}
+\caption{The same as Figure~\ref{fig:quality}, each benchmark on a scale of its
+own.}
+\label{fig:panels}
+\end{figure}
+
+\begin{figure}[t]
+\begin{center}
+\includegraphics[width=0.49\linewidth]{report-labels.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{report-confidence.pdf}
+\end{center}
+\caption{Left: labels queried against the training step, on seed~1 of each arm.
+DPO and its random subsets query every pair they train on, so their lines lie on
+one diagonal and end where their subset ends; ADPO's bend away from it as fewer
+pairs fall inside $\gamma$. Right: mean reward margin against preference
+accuracy on the held-out pairs at the end of training, the means over an arm's
+seeds.}
+\label{fig:labels}
 \end{figure}
 
 \paragraph{Claim 1: DPO's quality with half the labels.}
@@ -395,11 +410,11 @@ At the paper's threshold the claim fails, on the labels and not on the quality.
 ADPO at $\gamma = 1.5$ beats DPO on all three benchmarks over three seeds: by 1.42
 points on ARC-Challenge \ci{+0.23}{+2.65}, by 0.54 on HellaSwag
 \ci{+0.35}{+0.74} and by 2.65 on TruthfulQA \ci{+1.85}{+3.51}, and by 1.54 on the
-average \ci{+1.02}{+2.06}, on every seed (Figure~\ref{fig:quality}). The paper's
+average \ci{+1.02}{+2.06}, on every seed (Figures~\ref{fig:quality} and~\ref{fig:panels}). The paper's
 lead of 1.73 points lies inside that interval, and as in the paper more than half
 of it comes from TruthfulQA. But ADPO queried 36,661 labels, 61\,\% of the 60,112
 that DPO trained on, where the claim allows at most half and the paper reports
-52\,\%. Figure~\ref{fig:labels} shows how the count comes about: the share of
+52\,\%. Figure~\ref{fig:labels}, left, shows how the count comes about: the share of
 pairs queried per batch falls from 1.0 at the start, where the policy has not
 left its reference and every pair lies inside $\gamma$, to about 0.4 at the end
 of the epoch, and its mean over the epoch is 0.61.
@@ -458,8 +473,8 @@ that the choice of queries adds nothing at all.
 At the same threshold ADPO queries 87\,\% of the labels without pseudo-labels and
 61\,\% with them. The paper's table~4 shows the same, with 32k queries at
 $\gamma = 1.5$ with pseudo-labels and 38k to 43k at the smaller thresholds 0.8 to
-1.2 without them. Table~\ref{tab:margins} shows why, on the held-out pairs at the
-end of training. Without pseudo-labels the mean reward margin stays at DPO's
+1.2 without them. Table~\ref{tab:margins} and Figure~\ref{fig:labels}, right, show why, on the
+held-out pairs at the end of training. Without pseudo-labels the mean reward margin stays at DPO's
 level. With them it grows, to 2.7 times DPO's at $\gamma = 1.5$ and more than 8
 times at $\gamma = 0.5$; the share of pairs inside $\gamma$ falls with it, and so
 does preference accuracy. Training on its own predictions widens the model's
@@ -706,9 +721,7 @@ the text.
 
 Table~\ref{tab:seeds} gives the lead of each arm over DPO on the average, seed by
 seed; every arm that leads, leads on every seed, and every random subset that
-falls behind DPO at the budget of $\gamma = 1.0$ does so on every seed.
-Figure~\ref{fig:benchmarks} shows the absolute scores of every arm and of the two
-models we only benchmarked.
+falls behind DPO at the budget of $\gamma = 1.0$ does so on every seed. Table~\ref{tab:arms} gives the absolute scores.
 
 \begin{table}[ht]
 \caption{Points above DPO on the average of the three benchmarks, by seed, with
@@ -732,15 +745,6 @@ Random, $\gamma$ 1.0 budget & $-0.36$ & $-0.14$ & $-0.38$ & $-0.29$ \ci{-0.52}{-
 \end{center}
 \end{table}
 
-\begin{figure}[ht]
-\begin{center}
-\includegraphics[width=0.9\linewidth]{benchmarks.pdf}
-\end{center}
-\caption{Benchmark scores of every arm, the mean over its seeds, with
-lm-evaluation-harness's standard error over the questions, averaged over the
-seeds; the two models we only benchmarked in grey.}
-\label{fig:benchmarks}
-\end{figure}
 
 \section{Reproducing the numbers}
 \label{appx:reproduce}

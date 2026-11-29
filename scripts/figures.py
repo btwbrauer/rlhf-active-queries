@@ -4,7 +4,7 @@
     uv run python scripts/figures.py smoke-dpo smoke-adpo
 
 Without run names it draws every run in results/, the newest file of each,
-and the poster's own figures at their printed size as well.
+and the poster's own figures at their printed size, and at the report's.
 `just poster` and `just report` run this first.
 """
 
@@ -12,7 +12,7 @@ import argparse
 from pathlib import Path
 
 from adpo.figures import draw_all
-from adpo.poster_figures import draw_poster
+from adpo.poster_figures import REPORT, draw_poster
 
 
 def main() -> None:
@@ -26,6 +26,8 @@ def main() -> None:
         print(path)
     if not runs:
         for path in draw_poster(Path("results"), Path("figures")):
+            print(path)
+        for path in draw_poster(Path("results"), Path("figures"), scale=REPORT):
             print(path)
 
 
