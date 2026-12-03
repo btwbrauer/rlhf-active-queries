@@ -309,12 +309,18 @@ def panels(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
 
 
 def label_budget(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
-    """The labels each arm queried over its training steps, on its first seed."""
+    """The labels each arm queried over its training steps, on its first seed.
+
+    DPO's random subsets are left out: they query every pair as DPO does, so
+    their lines would only retrace DPO's diagonal and stop early on it.
+    """
     figure = new("poster-labels.svg", scale)
     axes = figure.add_subplot()
     arms, _ = analysis.group(records)
     ends: list[tuple[float, float, str, str]] = []
     for arm, runs in arms.items():
+        if arm.is_subset:
+            continue
         record = next(iter(runs.values()))
         points = [
             (entry["step"], entry["queries/total"] / 1000)
@@ -337,6 +343,12 @@ def label_budget(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
     axes.spines["bottom"].set_bounds(0, last)
     axes.set_xticks(list(range(0, int(last) + 1, 200)))
     low, high = axes.get_ylim()
+    # The grid stops with the axis, so the names right of it stand on white.
+    axes.grid(False)
+    for tick in axes.get_yticks():
+        if low <= tick <= high:
+            axes.plot([0, last], [tick, tick], color=RULE, linewidth=1.5 * scale.k, zorder=0)
+    axes.set_ylim(low, high)
     ends.sort(key=lambda end: end[1])
     heights = spread([value for _, value, _, _ in ends], gap=0.085 * (high - low))
     column = 1.06 * last
@@ -394,6 +406,8 @@ def confidence(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
             linewidth=scale.line,
             zorder=2,
         )
+    # Names stand on a white backing, so the grid breaks behind them.
+    backing = {"facecolor": "white", "edgecolor": "none", "pad": 1.5}
     for margin, accuracy, arm in points:
         hue = FAMILY[arm.family]
         axes.scatter([margin], [accuracy], s=scale.mark**2, color=hue, zorder=3)
@@ -404,20 +418,32 @@ def confidence(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
                 name(arm),
                 ha="left",
                 va="bottom",
+                bbox=backing,
+                zorder=4,
                 **text(fontsize=scale.tick, color=hue, weight="semibold"),
             )
     dpo = [p for p in points if p[2].family != 1]
     top = max(a for _, a, _ in points)
     if dpo:
-        # One name for the cluster, above it, where ADPO's labels do not reach.
-        axes.text(
-            min(m for m, _, _ in dpo),
-            top + 0.008,
-            "DPO, its random subsets and\nADPO without pseudo-labels",
-            ha="left",
-            va="bottom",
-            **text(fontsize=scale.tick, color=FAMILY[0], weight="semibold"),
-        )
+        # One name per colour for the cluster, above it, where ADPO's labels do
+        # not reach: DPO and its subsets in blue, the ablation in red beneath.
+        left = min(m for m, _, _ in dpo)
+        names = [
+            ("DPO and its random subsets", FAMILY[0]),
+            ("ADPO without pseudo-labels", FAMILY[2]),
+        ]
+        for row, (label, hue) in enumerate(names):
+            axes.annotate(
+                label,
+                (left, top + 0.008),
+                xytext=(0, 1.35 * scale.tick * (len(names) - 1 - row)),
+                textcoords="offset points",
+                ha="left",
+                va="bottom",
+                bbox=backing,
+                zorder=4,
+                **text(fontsize=scale.tick, color=hue, weight="semibold"),
+            )
     style(axes, scale)
     axes.grid(axis="x", color=RULE, linewidth=1.5 * scale.k)
     axes.set_xlim(0, 1.15 * max(m for m, _, _ in points))

@@ -26,9 +26,9 @@
   raises the reward of the preferred answer and lowers that of the other.
   So DPO needs a label for every pair it trains on.
 ]
-// Each kept on one line: DPO's reward and loss, which use the label.
+// DPO's reward and loss, which use the label, one per row.
 #let dpo-rule = [
-  $r_theta = beta log pi_theta \/ pi_"frozen"$, #h(0.6em)
+  $r_theta = beta log pi_theta \/ pi_"frozen"$ \
   $cal(L)_"DPO" = -log sigma (r_theta (x, y_"better") - r_theta (x, y_"worse"))$
 ]
 
@@ -45,26 +45,24 @@
 #let adpo-rule = [
   $m = r_theta (x, y^1) - r_theta (x, y^2)$, before the label is known
 ]
-#let adpo-claim = [
-  The paper claims ADPO matches DPO with at most half of the labels.
-]
-
 // 3. What we tested and how.
 #let test = [
-  ADPO asks for fewer labels _and_ trains on pseudo-labels. To see which
-  helps, we compare ADPO without pseudo-labels with DPO on a *random* subset of
-  equally many labels, a control the paper never ran. We test two claims:
+  ADPO picks _which_ pairs to label and trains on pseudo-labels for the rest.
+  To tell the two apart, we add a control the paper never ran: ADPO without
+  pseudo-labels against DPO on a *random* subset of equally many labels.
 ]
 #let claims = (
-  [ADPO reaches DPO's quality with at most half of the labels.],
-  [The pseudo-labels save the labels, not the choice of which pairs to
-    label.],
+  [The paper's: ADPO reaches DPO's quality with at most half of the labels.],
+  [Ours: the pseudo-labels, not the choice of pairs, make up for the missing
+    labels.],
 )
 #let setup = (
-  [Qwen2.5-1.5B with LoRA, trained on 60,112 pairs of UltraFeedback],
-  [scored on ARC, HellaSwag and TruthfulQA, as in the paper],
-  [3 seeds per configuration, 22 runs on one RTX 3090],
+  [Qwen2.5-1.5B, fine-tuned with LoRA],
+  [60,112 preference pairs from UltraFeedback],
+  [Scored on ARC, HellaSwag and TruthfulQA, as in the paper],
   [ADPO at $gamma$ = 1.5 (the paper's value), 1.0 and 0.5],
+  [3 seeds per configuration, 1 for $gamma$ = 0.5],
+  [22 runs on one RTX 3090],
 )
 
 #let quality-caption = [
@@ -95,8 +93,8 @@
   ),
 )
 #let answer = [
-  ADPO saves labels below the paper's threshold, thanks mostly to its
-  pseudo-labels.
+  below the paper's threshold, ADPO beats DPO with under half the labels,
+  mostly thanks to its pseudo-labels.
 ]
 
 #let labels-caption = [
@@ -110,8 +108,9 @@
 ]
 #let confidence = [
   Pseudo-labels make the model more certain, even on pairs it never saw, so it
-  asks less. But it agrees less often with the true labels: 59 % instead of
-  70 %. Its benchmark scores still rise; why is an open question.
+  asks less. But the lower $gamma$, the less often it agrees with the true
+  labels: 68 % at $gamma = 1.5$ and 59 % at 0.5, against DPO's 70 %. Its
+  benchmark scores still rise; why is an open question.
 ]
 
 // 5. What we had to do to reproduce the paper at all.

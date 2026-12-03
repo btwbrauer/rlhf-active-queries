@@ -501,10 +501,10 @@ no-PL ablation over random subset, average & not run & +0.13 \ci{-0.03}{+0.30} &
 \includegraphics[width=0.49\linewidth]{report-labels.pdf}\hfill
 \includegraphics[width=0.49\linewidth]{report-confidence.pdf}
 \end{center}
-\caption{Left: labels queried over training, on seed~1 of each arm. DPO and its
-random subsets query every pair they train on, so their lines share one diagonal
-and end where their subset ends; ADPO's curves flatten as fewer pairs fall
-inside $\gamma$. Right: mean reward margin against preference accuracy on the
+\caption{Left: labels queried over training, on seed~1 of each arm. DPO queries every
+pair it trains on, so its line is a diagonal; DPO's random subsets would follow
+the same diagonal and end where their subset ends, so they are left out. ADPO's
+curves flatten as fewer pairs fall inside $\gamma$. Right: mean reward margin against preference accuracy on the
 held-out pairs at the end of training, averaged over an arm's seeds.}
 \label{fig:labels}
 \end{figure}
@@ -519,7 +519,8 @@ never trained on. Without pseudo-labels, the mean reward margin stays at DPO's
 level. With them it grows, to 2.7 times DPO's at $\gamma = 1.5$ and to more than
 eight times at $\gamma = 0.5$. As the margins grow, fewer pairs fall inside
 $\gamma$, so fewer labels are queried, and at the same time the preference
-accuracy drops from 70\,\% to 59\,\%. Training on its own predictions thus
+accuracy drops, from DPO's 70\,\% to 68\,\% at $\gamma = 1.5$ and 59\,\% at
+$\gamma = 0.5$. Training on its own predictions thus
 appears to widen the model's margins in general, and a good part of the label
 saving is consistent with this growing confidence rather than with better
 judgement.

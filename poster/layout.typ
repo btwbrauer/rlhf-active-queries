@@ -91,7 +91,7 @@
     section(heads.dpo)[
       #dpo
       #v(0.4cm)
-      #box(text(size: 32pt, dpo-rule))
+      #block(text(size: 32pt, dpo-rule))
     ],
     section(heads.adpo)[
       #adpo
@@ -99,9 +99,6 @@
       #box(text(size: 32pt, adpo-rule))
       #v(0.4cm)
       #schematic()
-      #v(0.3cm)
-      #adpo-claim
-      #v(0.3cm)
     ],
   )
   v(0.9cm)
@@ -121,10 +118,12 @@
   v(1fr)
   section(heads.findings)[
     #thirds(..findings.map(((kicker, body)) => finding(kicker, body)))
-    #v(0.8cm)
+    #v(-0.2cm)
     #text(size: 44pt, weight: "semibold")[In short: #answer]
   ]
-  v(0.9cm)
+  // The answer closes the results, so it sits closer to them than to the
+  // next section.
+  v(1.9cm)
   v(1fr)
   halves(
     section(heads.labels, shown(fig-labels, labels-caption, caption)),
