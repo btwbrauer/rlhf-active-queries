@@ -15,13 +15,13 @@
 // A heading: letterspaced small capitals over a gold rule, more space above
 // than below, so it binds to its text.
 #let section(head, body) = block(width: 100%, breakable: false)[
-  #text(size: 44pt, tracking: 0.06em, smallcaps(head))
+  #text(size: 50pt, tracking: 0.06em, smallcaps(head))
   #v(-0.55em)
   #line(length: 100%, stroke: 2pt + gold)
   #v(-0.1em)
   #body
 ]
-#let caption(body) = text(size: 25pt, fill: muted, style: "italic", body)
+#let caption(body) = text(size: 28pt, fill: muted, style: "italic", body)
 
 // The logo and the QR code each take one column of the grid, the title the
 // four between them; all three hang from one line, the title's cap height.

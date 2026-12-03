@@ -2,7 +2,7 @@
 
 For the poster session on 15 December 2026, A0 portrait as the course asks, in Typst. `just poster` draws the figures from `results/` and builds `poster.pdf` next to `poster.typ`, which git ignores.
 
-The poster is three files: `content.typ` holds its text and names its figures, `layout.typ` its palette, navy and gold, its grid of six columns with one gutter, the schematic of ADPO's decision and the bands of the page, and `poster.typ` the page, the type and the title. Change wording in `content.typ`. The poster is read in passing, so it gives the answer, three numbers and one main figure, and leaves the rest to the report behind its QR code.
+The poster is three files: `content.typ` holds its text and names its figures, `layout.typ` its palette, navy and gold, its grid of six columns with one gutter, the schematic of ADPO's decision and the bands of the page, and `poster.typ` the page, the type and the title. Change wording in `content.typ`. The poster tells its work in order, for a reader who knows nothing of it: what DPO is, what ADPO changes, what we tested, the main figure, what it means, and what reproducing the code took. The rest is in the report behind its QR code.
 
 Every figure on it comes from `scripts/figures.py`, which reads only the results files, so that each figure can be redrawn and traced back to its runs. The poster's own, `figures/poster-*.svg` from `src/adpo/poster_figures.py`, are drawn at the size they print at, the page's width or one of its two columns, with labels of 28 to 30 pt, the arms named on the plot and a transparent ground.
 

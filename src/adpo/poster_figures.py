@@ -45,10 +45,10 @@ PUBLISHED = "AIR-hl/Qwen2.5-1.5B-DPO"
 # Width and height in inches, at the size the poster prints them: A0 portrait,
 # the page's width of 79.7 cm (31.4 in) or one of its two columns, 39.2 cm.
 SIZES = {
-    "poster-quality.svg": (31.0, 10.5),
+    "poster-quality.svg": (31.0, 8.0),
     "poster-panels.svg": (31.0, 4.8),
-    "poster-labels.svg": (15.4, 7.4),
-    "poster-confidence.svg": (15.4, 7.4),
+    "poster-labels.svg": (15.4, 5.9),
+    "poster-confidence.svg": (15.4, 5.9),
 }
 
 
@@ -154,7 +154,9 @@ def reference_levels(
         None,
     )
     if published is not None:
-        levels.append((100 * (published["benchmarks"][key] - ours), "published DPO", ":"))
+        levels.append(
+            (100 * (published["benchmarks"][key] - ours), "DPO, full fine-tuning (published)", ":")
+        )
     return levels
 
 
@@ -195,14 +197,15 @@ def name(arm: Arm) -> str:
     """The name an arm carries on the plot."""
     if arm.gamma is None:
         return "DPO" if arm.train_size is None else f"DPO, random {arm.train_size / 1000:.0f}k"
-    return f"ADPO, γ {arm.gamma:.1f}" if arm.pseudo_labels else "no pseudo-labels"
+    return f"ADPO, γ {arm.gamma:.1f}" if arm.pseudo_labels else "ADPO, no pseudo-labels"
 
 
 def quality(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
-    """The average over the three benchmarks, points above DPO against the labels queried.
+    """The average accuracy over the three benchmarks, in percentage points
+    above DPO, against the labels queried.
 
-    The paper's claim is the shaded half of the axis: DPO's quality with at
-    most half of its labels.
+    The paper's claim is the shaded corner where it holds: at most half of the
+    labels, and at least DPO's accuracy.
     """
     figure = new("poster-quality.svg", scale)
     axes = figure.add_subplot()
@@ -212,16 +215,6 @@ def quality(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
     lines, _, dpo, start = found
     key = analysis.AVERAGE
     full = lines[0][0][0]
-    axes.axvspan(0, full / 2, color=TINT, zorder=0, linewidth=0)
-    axes.text(
-        0.012,
-        0.975,
-        "the paper's claim:\nDPO's quality with at\nmost half of the labels",
-        transform=axes.transAxes,
-        ha="left",
-        va="top",
-        **text(fontsize=scale.tick, style="italic", color=MUTED),
-    )
     for level, label, dash in reference_levels(key, dpo, start, records):
         axes.axhline(level, color=MUTED, linewidth=2 * scale.k, linestyle=dash, zorder=1)
         axes.text(
@@ -269,8 +262,24 @@ def quality(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
                 )
     style(axes, scale)
     axes.set_xlim(0, 1.08 * full)
+    # The claim's corner, shaded once the data have fixed the axis: left of
+    # half the labels and above DPO. Its name sits on the tint, clear of the grid.
+    low, high = axes.get_ylim()
+    axes.fill_between([0, full / 2], 0, high, color=TINT, zorder=0, linewidth=0)
+    axes.set_ylim(low, high)
+    axes.text(
+        0.012,
+        0.975,
+        "the paper's claim: ADPO matches DPO\nwith at most half of the labels",
+        transform=axes.transAxes,
+        ha="left",
+        va="top",
+        zorder=5,
+        bbox={"facecolor": TINT, "edgecolor": "none", "pad": 6 * scale.k},
+        **text(fontsize=scale.tick, style="italic", color=MUTED),
+    )
     axes.set_xlabel("labels queried, in thousands", **text(fontsize=scale.label))
-    axes.set_ylabel("points above DPO, average", **text(fontsize=scale.label))
+    axes.set_ylabel("accuracy vs. DPO, percentage points", **text(fontsize=scale.label))
     return figure
 
 
@@ -294,7 +303,7 @@ def panels(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
         style(axes, scale)
         axes.set_title(BENCHMARKS[key], loc="left", **text(fontsize=scale.label, weight="semibold"))
         axes.set_xlim(0, 1.08 * full)
-    grid.flat[0].set_ylabel("points above DPO", **text(fontsize=scale.tick))
+    grid.flat[0].set_ylabel("accuracy vs. DPO, points", **text(fontsize=scale.tick))
     figure.supxlabel("labels queried, in thousands", **text(fontsize=scale.tick))
     return figure
 
@@ -404,7 +413,7 @@ def confidence(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
         axes.text(
             min(m for m, _, _ in dpo),
             top + 0.008,
-            "DPO, its random subsets and no pseudo-labels",
+            "DPO, its random subsets and\nADPO without pseudo-labels",
             ha="left",
             va="bottom",
             **text(fontsize=scale.tick, color=FAMILY[0], weight="semibold"),

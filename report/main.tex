@@ -396,14 +396,15 @@ ADPO $\gamma$ 0.5 $-$ ADPO $\gamma$ 1.5$^\dagger$ & $-$0.68 \ci{-2.30}{+0.94} & 
 \begin{center}
 \includegraphics[width=\linewidth]{report-quality.pdf}
 \end{center}
-\caption{Average score over the three benchmarks, in points above DPO, against
-the number of labels an arm queried. Large dots are means over an arm's seeds
-(three; one for $\gamma = 0.5$), bars are 95\,\% bootstrap intervals over seeds
-and questions, and open circles are single seeds. Gold: ADPO; blue: DPO and its
-random subsets; red: ADPO without pseudo-labels. The shaded area is the paper's
-claim, DPO's quality with at most half of the labels. The dashed line marks the
-starting model, the dotted line the same model after full DPO, as published by
-its authors.}
+\caption{Accuracy averaged over the three benchmarks, in percentage points above
+DPO, against the number of labels an arm queried. Large dots are means over an
+arm's seeds (three; one for $\gamma = 0.5$), bars are 95\,\% bootstrap intervals
+over seeds and questions, and open circles are single seeds. Gold: ADPO; blue:
+DPO and its random subsets; red: ADPO without pseudo-labels, which uses the same
+number of labels as the random 53k subset. The shaded area is where the paper's
+claim holds: at most half of the labels and at least DPO's accuracy. The dashed
+line marks the starting model, the dotted line the same model after DPO with
+full fine-tuning, as published by its authors.}
 \label{fig:quality}
 \end{figure}
 

@@ -24,14 +24,14 @@
 // figures are drawn for; the full width is what the main figure is drawn for.
 #let margin = 2.2cm
 #let gutter = 1.6cm
-#let body-size = 30pt
-#let unit = 1.45cm
+#let body-size = 34pt
+#let unit = 1.2cm
 
 #let halves(left, right) = grid(columns: (1fr, 1fr), column-gutter: gutter, left, right)
 #let thirds(..cells) = grid(columns: (1fr, 1fr, 1fr), column-gutter: gutter, ..cells)
 
 // The decision, drawn: the margin m on one axis, the band |m| ≤ γ in gold.
-#let schematic(label-size: 26pt) = {
+#let schematic(label-size: 29pt) = {
   set text(size: label-size, fill: navy)
   let cell(fill, body) = block(
     width: 100%,
@@ -42,9 +42,9 @@
   )
   grid(
     columns: (1fr, 1.1fr, 1fr),
-    cell(steel.lighten(82%))[sure: train on its own guess \ $"sign"(m) = -1$],
+    cell(steel.lighten(82%))[sure: use a pseudo-label \ $"sign"(m) = -1$],
     cell(gold.lighten(55%))[*$abs(m) <= gamma$: unsure* \ ask for the label],
-    cell(steel.lighten(82%))[sure: train on its own guess \ $"sign"(m) = +1$],
+    cell(steel.lighten(82%))[sure: use a pseudo-label \ $"sign"(m) = +1$],
   )
   v(0.2cm)
   grid(
@@ -67,56 +67,64 @@
   caption(body)
 }
 
-#let stat(kicker, number, body) = block(
+// One finding: what it is about in small capitals, then what it says, on a
+// gold rule down its left edge.
+#let finding(kicker, body) = block(
   width: 100%,
   inset: (left: 0.9cm, y: 0.2cm),
   stroke: (left: 6pt + gold),
 )[
-  #set par(justify: false)
-  #stack(
-    dir: ttb,
-    spacing: 0.7cm,
-    text(size: 26pt, fill: muted, tracking: 0.06em, smallcaps(kicker)),
-    text(
-      size: 96pt,
-      weight: "bold",
-      fill: gold-dark,
-      top-edge: "cap-height",
-      bottom-edge: "baseline",
-      number,
-    ),
-    body,
-  )
+  #text(size: 31pt, fill: gold-dark, tracking: 0.06em, smallcaps(kicker))
+  #v(0.1cm)
+  #body
 ]
 
 #let listed(items) = list(tight: false, spacing: 0.5em, marker: text(fill: gold-dark)[▪], ..items)
 
-// The page from the top: the answer and its three numbers, the idea beside
-// what we tested, the main figure across the full width, then why the labels
-// fall, and a closing band of what we found along the way.
+// The page from the top, as a story: what DPO is beside what ADPO changes,
+// what we tested beside how, the main figure across the full width, what it
+// means, why the labels fall, and what reproducing the code took.
 #let bands(header, section, caption) = {
   header
   v(unit)
-  block(width: 100%, text(size: 46pt, weight: "semibold", answer))
-  v(unit)
-  thirds(..stats.map(((kicker, number, body)) => stat(kicker, number, body)))
-  v(1fr)
   halves(
-    section(heads.idea)[
-      #idea
+    section(heads.dpo)[
+      #dpo
+      #v(0.4cm)
+      #box(text(size: 32pt, dpo-rule))
+    ],
+    section(heads.adpo)[
+      #adpo
+      #v(0.3cm)
+      #box(text(size: 32pt, adpo-rule))
       #v(0.4cm)
       #schematic()
       #v(0.3cm)
-      #text(size: 26pt, fill: muted, rule)
-    ],
-    section(heads.claims)[
-      #enum(tight: false, spacing: 0.5em, ..claims)
-      #v(0.2cm)
-      #listed(setup)
+      #adpo-claim
+      #v(0.3cm)
     ],
   )
+  v(0.9cm)
+  v(1fr)
+  halves(
+    section(heads.test)[
+      #test
+      #v(0.2cm)
+      #enum(tight: false, spacing: 0.5em, ..claims)
+    ],
+    section(heads.setup, listed(setup)),
+  )
+  v(0.9cm)
   v(1fr)
   section(heads.quality, shown(fig-quality, quality-caption, caption))
+  v(0.9cm)
+  v(1fr)
+  section(heads.findings)[
+    #thirds(..findings.map(((kicker, body)) => finding(kicker, body)))
+    #v(0.8cm)
+    #text(size: 44pt, weight: "semibold")[In short: #answer]
+  ]
+  v(0.9cm)
   v(1fr)
   halves(
     section(heads.labels, shown(fig-labels, labels-caption, caption)),
@@ -126,6 +134,7 @@
       #confidence
     ],
   )
+  v(0.9cm)
   v(1fr)
-  section(heads.found, thirds(..found))
+  section(heads.reproduced, halves(..reproduced))
 }

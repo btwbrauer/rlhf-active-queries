@@ -1,7 +1,8 @@
 // The poster's text and its figures, for layout.typ to arrange and
-// poster.typ to style. Change wording here. A poster is read in passing: the
-// answer first, three numbers, one main figure, and the details in the report
-// behind the QR code. Every number here is in `just numbers` and the report.
+// poster.typ to style. Change wording here. The poster tells its story in
+// order: what DPO is, what ADPO changes, what we tested, the main figure, what
+// it means, why, and what we had to fix in the original code. Every number
+// here is in `just numbers` and the report.
 
 #let title = [Fewer labels, same quality?]
 #let subtitle = [
@@ -12,93 +13,126 @@
 #let affiliation = [Reinforcement Learning, University of Zurich, autumn 2026]
 #let address = "github.com/btwbrauer/rlhf-active-queries"
 
-// Broken for sense, not by the measure.
-#let answer = [
-  Yes, but only below the paper's threshold, \
-  and mostly thanks to the pseudo-labels, not to which labels it asks for.
+// 1. Background: where DPO sits in training a language model, and how it works.
+#let dpo = [
+  A chat model is trained in stages: first to continue text, then on example
+  dialogues, and last on _preferences_, so that it answers the way people
+  prefer. For this last stage, someone labels which of two answers to a prompt
+  is better.
+
+  *Direct preference optimization (DPO)* trains the model on these labelled
+  pairs. An answer's _reward_ measures how much more likely the model is to
+  give it than a frozen copy of itself from before this stage. For every pair, DPO
+  raises the reward of the preferred answer and lowers that of the other.
+  So DPO needs a label for every pair it trains on.
+]
+// Each kept on one line: DPO's reward and loss, which use the label.
+#let dpo-rule = [
+  $r_theta = beta log pi_theta \/ pi_"frozen"$, #h(0.6em)
+  $cal(L)_"DPO" = -log sigma (r_theta (x, y_"better") - r_theta (x, y_"worse"))$
 ]
 
-// The three numbers of the answer: the claim each belongs to, the figure,
-// then what it means.
-#let stats = (
-  (
-    [Claim 1, at the paper's $gamma$],
-    [61 %],
-    [of the labels ADPO asks for at $gamma$ 1.5, where the claim allows 50 %.
-      It still beats DPO on all three benchmarks.],
-  ),
-  (
-    [Claim 1, one threshold lower],
-    [36 %],
-    [at $gamma$ 1.0, and it beats DPO by 1.6 points. A random 36 % of the
-      labels falls behind DPO.],
-  ),
-  (
-    [Claim 2, the query rule alone],
-    [+0.13],
-    [points on one benchmark is all the choice of queries adds. The
-      pseudo-labels add 1.6.],
-  ),
-)
-
-#let idea = [
-  DPO learns from pairs of answers, one labelled the better. ADPO asks for
-  that label only where the model is unsure, and trains on its own guess
-  everywhere else.
+// 2. The active part.
+#let adpo = [
+  Before *Active DPO (ADPO)* asks for a pair's label, it checks how sure the
+  model is. The margin $m$ measures how much more reward the model gives one
+  answer than the other. If $m$ is below a threshold $gamma$, the model is
+  unsure: ADPO asks for the label and trains as DPO does. Otherwise it skips
+  the label and treats the answer the model prefers as the better one, a
+  *pseudo-label*.
 ]
-#let rule = [
-  $m = r_theta (x, y^1) - r_theta (x, y^2)$ is the model's implicit reward
-  margin, $r_theta = beta log pi_theta \/ pi_"ref"$.
+// ADPO's margin, which needs no label: answer 1 and answer 2, not better and worse.
+#let adpo-rule = [
+  $m = r_theta (x, y^1) - r_theta (x, y^2)$, before the label is known
+]
+#let adpo-claim = [
+  The paper claims ADPO matches DPO with at most half of the labels.
 ]
 
+// 3. What we tested and how.
+#let test = [
+  ADPO asks for fewer labels _and_ trains on pseudo-labels. To see which
+  helps, we compare ADPO without pseudo-labels with DPO on a *random* subset of
+  equally many labels, a control the paper never ran. We test two claims:
+]
 #let claims = (
   [ADPO reaches DPO's quality with at most half of the labels.],
-  [What saves the labels is the pseudo-labels, not the choice of queries.],
+  [The pseudo-labels save the labels, not the choice of which pairs to
+    label.],
 )
 #let setup = (
-  [Qwen2.5-1.5B with LoRA, 60,112 pairs of UltraFeedback],
-  [ARC, HellaSwag and TruthfulQA, as in the paper],
-  [3 seeds per arm, 22 runs on one RTX 3090],
-  [new: DPO on a random subset of the same size, the baseline the paper
-    never ran],
+  [Qwen2.5-1.5B with LoRA, trained on 60,112 pairs of UltraFeedback],
+  [scored on ARC, HellaSwag and TruthfulQA, as in the paper],
+  [3 seeds per configuration, 22 runs on one RTX 3090],
+  [ADPO at $gamma$ = 1.5 (the paper's value), 1.0 and 0.5],
 )
 
 #let quality-caption = [
-  The average of the three benchmarks, in points above DPO. Bars: 95 %
-  interval of a bootstrap over seeds and questions; circles: single seeds.
-  Shaded: the paper's claim.
+  Accuracy averaged over the three benchmarks, in percentage points above DPO
+  trained on all labels. Bars: 95 % interval of a bootstrap over seeds and
+  questions; circles: single seeds. Shaded: where the paper's claim holds.
+  ADPO without pseudo-labels and DPO on a random 53k label the same number of
+  pairs, chosen by ADPO's rule or at random: the test of Claim 2.
+]
+
+// 4. What the results mean, one finding per column, then the answer.
+#let findings = (
+  (
+    [At the paper's threshold, $gamma$ = 1.5],
+    [ADPO beats DPO on all three benchmarks, by 1.5 points on average. But it
+      asks for *61 %* of the labels, not at most 50 %. Claim 1 fails.],
+  ),
+  (
+    [One threshold lower, $gamma$ = 1.0],
+    [ADPO asks for only *36 %* of the labels and still beats DPO, by 1.6
+      points. DPO on a random 36 % falls behind. Claim 1 holds.],
+  ),
+  (
+    [Where the gain comes from],
+    [Without pseudo-labels, ADPO only matches DPO. Choosing which pairs to
+      label beats random by just *0.13* points, on one of three benchmarks.
+      Pseudo-labels add *1.6*.],
+  ),
+)
+#let answer = [
+  ADPO saves labels below the paper's threshold, thanks mostly to its
+  pseudo-labels.
 ]
 
 #let labels-caption = [
-  Labels asked for over one epoch, seed 1. ADPO stops asking as its margins
-  grow; DPO counts every pair it trains on.
+  Labels asked for so far, over one epoch of training, seed 1. ADPO asks less
+  often as its margins grow; DPO needs a label for every pair.
 ]
 
 #let confidence-caption = [
-  Held-out pairs at the end of training, the mean over an arm's seeds.
+  Measured on held-out pairs after training; the mean over each
+  configuration's seeds.
 ]
 #let confidence = [
-  Pseudo-labels widen the margins even on pairs the model never saw: more
-  pairs look sure, fewer are asked, and agreement with the held-out labels
-  falls from 70 % to 59 %. The model stops asking because it grows bolder,
-  not wiser. Yet the benchmarks rise; why is the open question.
+  Pseudo-labels make the model more certain, even on pairs it never saw, so it
+  asks less. But it agrees less often with the true labels: 59 % instead of
+  70 %. Its benchmark scores still rise; why is an open question.
 ]
 
-#let found = (
-  [The README's `--Gamma=1.3` is dropped without a word: the code trains
-    with $gamma$ 2.0.],
-  [The released code cannot count its queries; we added the counter.],
-  [Code, configurations and all 22 run records are public: scan the QR
-    code.],
+// 5. What we had to do to reproduce the paper at all.
+#let reproduced = (
+  [*We re-implemented ADPO* in TRL, Hugging Face's library for preference
+    training, on its current version. Our loss matches the authors' code
+    exactly.],
+  [*The authors' code does not count its labels*, the paper's main result, and lacks
+    the variant without pseudo-labels. We added both.],
 )
 
 #let heads = (
-  idea: [The promise],
-  claims: [Our test],
+  dpo: [Background: DPO],
+  adpo: [The active part: ADPO],
+  test: [Our test],
+  setup: [Setup],
   quality: [ADPO beats DPO, and random labels too],
-  labels: [How the labels fall],
-  confidence: [Plot twist: more confident, not more right],
-  found: [Along the way],
+  findings: [What the results mean],
+  labels: [ADPO asks less as it trains],
+  confidence: [Plot twist: bolder, not wiser],
+  reproduced: [What reproducing the code took],
 )
 #let qr-label = [Report, code and all 22 runs]
 
