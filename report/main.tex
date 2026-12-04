@@ -246,7 +246,7 @@ alignment handbook falls back to PEFT's default for Qwen2, \texttt{q\_proj} and
 which trains 73.9M instead of 8.7M parameters at rank 64. The frozen weights stay
 in bfloat16 and the adapter trains in float32, so that updates at a learning
 rate of $10^{-5}$ are not rounded away. We did not tune any hyperparameter; the
-thresholds below 1.5 are part of the second claim, not a search.
+thresholds below 1.5 test where Claim~1 holds, not a search.
 
 \begin{table}[t]
 \caption{Settings of our study compared with the paper's LoRA runs. Both start
