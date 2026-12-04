@@ -1,6 +1,6 @@
 % The reproducibility report, on the course's TMLR template.
 % Build it with `just report`: the figures come from results/ first, and
-% `just numbers` prints every number the text quotes, from results/ alone.
+% `just numbers` prints the scores, counts and intervals the text quotes.
 % The style files (tmlr.sty, tmlr.bst, fancyhdr.sty) are the template's,
 % unmodified, under the Apache License in LICENSE-tmlr.
 % Results are in the present tense, what we did in the past tense.
@@ -294,8 +294,9 @@ first results, once Claim~1 turned out to hold at that threshold.
 Our code is available at \repo. Every run is described by one YAML file in
 \texttt{configs/}, and its record (settings, commit, hardware, training curves
 and the score on every question) is stored in \texttt{results/}. All figures and
-every number in this report are computed from these records alone, by
-\texttt{scripts/figures.py} and \texttt{scripts/report\_numbers.py}. The README
+tables, and the scores, label counts and intervals in the text, are computed
+from these records by \texttt{scripts/figures.py} and
+\texttt{scripts/report\_numbers.py}; hardware and timing come from the run logs. The README
 explains how to rebuild the environment from its lock file and rerun any
 experiment.
 
@@ -744,8 +745,8 @@ from our specifications, and set up the repository and its environment. For the
 experiments, it helped to start and watch the runs. For this report and the
 poster, it drafted and edited text in every section, which we revised. We
 checked its output with tests (the loss bit for bit against the authors' code,
-the trainer against TRL's DPO), by computing every number in the text from the
-committed run records with \texttt{scripts/report\_numbers.py}, and by
+the trainer against TRL's DPO), by computing the scores, label counts and intervals
+in the text from the committed run records with \texttt{scripts/report\_numbers.py}, and by
 proofreading. The group remains fully responsible for the code, the results and
 the text.
 
@@ -787,7 +788,7 @@ Random, $\gamma$ 1.0 budget & $-0.36$ & $-0.14$ & $-0.38$ & $-0.29$ \ci{-0.52}{-
 \label{appx:reproduce}
 
 With uv and just installed, \texttt{just setup} builds the environment from
-\texttt{uv.lock}. \texttt{just numbers} prints every number in this report,
+\texttt{uv.lock}. \texttt{just numbers} prints the scores, label counts and intervals this report quotes,
 computed from \texttt{results/} alone, in about seven minutes on a CPU;
 \texttt{just figures} draws the figures and \texttt{just report} builds this PDF.
 A single run of the study is, for example,
