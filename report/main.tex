@@ -325,7 +325,8 @@ about 7.7 hours that two runs spent before being resumed from a checkpoint, the
 In short, ADPO outperforms DPO at every threshold we ran on three seeds, but
 needs more than half of the labels at the paper's threshold. One threshold lower
 it needs 36\,\%, keeps its lead, and clearly beats a random subset of that size.
-The lead, however, comes from the pseudo-labels. Table~\ref{tab:arms} lists all
+At $\gamma = 1.5$, where we could test it, the lead comes from the
+pseudo-labels. Table~\ref{tab:arms} lists all
 arms, Table~\ref{tab:diffs} the paired differences on which the verdicts rest,
 and Table~\ref{tab:comparison} compares our results with the paper's.
 
@@ -700,8 +701,8 @@ seeds. ADPO outperforms DPO on all three benchmarks, as the paper reports, but
 not with the labels it reports: it needs 61\,\% at the paper's threshold and
 36\,\% one threshold lower. A random 61\,\% of the pairs nearly matches DPO as
 well, but a random 36\,\% does not, so at the threshold where the claim holds,
-the saving is ADPO's own. That saving, and ADPO's lead, come from the
-pseudo-labels; the query rule adds a fraction of a point on one benchmark. The
+the saving is ADPO's own. At $\gamma = 1.5$, where we could test it, ADPO's
+lead comes from the pseudo-labels; the query rule adds a fraction of a point on one benchmark. The
 pseudo-labels also have a cost the benchmarks do not show: they make the model
 more confident, which is much of why it asks less, and less accurate on held-out
 preferences.
