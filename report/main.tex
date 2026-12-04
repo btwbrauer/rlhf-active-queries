@@ -638,6 +638,10 @@ accuracy falls is the main open question of this study.
   of $\gamma = 1.0$ was not part of the original plan (Section~\ref{sec:method}).
   It also compares ADPO as a whole with random labels; the query rule alone is
   tested only at $\gamma = 1.5$.
+  \item \emph{Fewer steps for random subsets.} A random subset trains on fewer
+  pairs and so for fewer steps (about 340 instead of 940 at the budget of
+  $\gamma = 1.0$), while ADPO passes all 60,112 pairs. ADPO's lead over a subset
+  therefore combines the choice of labels, the pseudo-labels and more training.
   \item \emph{Labels from GPT-4.} UltraFeedback's preferences are model ratings,
   and a query reads a stored label rather than asking a person.
   \item \emph{No subjective benchmarks.} AlpacaEval and MT-Bench require GPT-4 as
