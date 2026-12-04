@@ -109,13 +109,15 @@ the results and Section~\ref{sec:discussion} discusses what they mean.
 \section{Scope of reproducibility}
 \label{sec:scope}
 
-We test two claims. To make each of them falsifiable, we fixed before running
-the experiments the comparison that tests it and the rule that decides it. One
+We test two claims. To make each of them falsifiable, we fixed the comparison
+that tests it before the first run, and the rule that decides it once seed 1
+of three arms was in, before any random subset. One
 configuration \emph{beats} another on a benchmark if the 95\,\% confidence
 interval of their score difference lies entirely above zero, and \emph{falls
 behind} it if the interval lies entirely below zero. The difference is averaged
 over the seeds both configurations ran, and the interval comes from a bootstrap
-with 100,000 draws that resamples seeds and, paired across the two
+with 100,000 draws (raised from 10,000 once the runs deciding Claim~2 were
+in; see the limitations) that resamples seeds and, paired across the two
 configurations, benchmark questions.
 
 \begin{itemize}
