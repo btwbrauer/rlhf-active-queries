@@ -450,9 +450,9 @@ survives within the paper's range of settings, if not at its default.
 \paragraph{The missing control: random labels at the same budget.}
 Matching DPO's quality with fewer labels is only impressive if fewer labels are
 actually a handicap. At the budget of $\gamma = 1.5$ they are not: DPO on a
-random 61\,\% of the pairs scores within the interval of full DPO on every
-benchmark (average $-0.18$), so at this scale DPO hardly needs the remaining
-39\,\% either. ADPO nevertheless beats this random subset clearly, by 1.72 points
+random 61\,\% of the pairs scores slightly below full DPO on every benchmark,
+though not significantly (average $-0.18$), so at this scale the remaining
+39\,\% add little. ADPO nevertheless beats this random subset clearly, by 1.72 points
 on average. At the budget of $\gamma = 1.0$ the picture changes: a random 36\,\%
 of the pairs falls behind DPO on HellaSwag, on the average ($-0.29$
 points) and, narrowly, on TruthfulQA, and on every seed, while ADPO beats it by 1.92 points. At the threshold
