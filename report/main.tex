@@ -166,7 +166,8 @@ minimizes
 \end{equation}
 where $\pi_\text{ref}$ is the frozen starting model and $\beta$ scales the
 implicit reward $r_\theta$. ADPO first computes the margin
-$m = r_\theta(x, y_w) - r_\theta(x, y_l)$ without looking at the label. If
+$m = r_\theta(x, y^1) - r_\theta(x, y^2)$ between the two answers, before their
+label is known. If
 $|m| \le \gamma$, the model is unsure: the label is queried and the pair is
 trained exactly as in DPO. Otherwise the label is not queried, and the pair is
 trained on the pseudo-label $\operatorname{sign}(m)$, that is, with the loss
