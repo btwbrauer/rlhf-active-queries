@@ -126,7 +126,8 @@ configurations, benchmark questions.
   queries 32k of 62k pairs (52\,\%) and outperforms DPO by 1.73 points on the
   average of three benchmarks (appendix~C, table~3). The claim holds if ADPO
   queries at most 50\,\% of the labels and falls behind DPO on none of the three
-  benchmarks.
+  benchmarks. By this rule the paper's own LoRA run, at 52\,\%, would narrowly
+  fail as well; our verdict at $\gamma = 1.5$ (61\,\%) does not depend on it.
 
   \item \textbf{Claim 2: the labels are saved by the pseudo-labels, not by the
   choice of queries.} The paper attributes the saving to the selection
