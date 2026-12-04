@@ -36,7 +36,7 @@
 #let adpo = [
   Before *Active DPO (ADPO)* asks for a pair's label, it checks how sure the
   model is. The margin $m$ measures how much more reward the model gives one
-  answer than the other. If $m$ is below a threshold $gamma$, the model is
+  answer than the other. If $|m|$ is below a threshold $gamma$, the model is
   unsure: ADPO asks for the label and trains as DPO does. Otherwise it skips
   the label and treats the answer the model prefers as the better one, a
   *pseudo-label*.

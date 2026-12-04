@@ -22,7 +22,7 @@
 
 \newcommand{\repo}{\url{https://github.com/btwbrauer/rlhf-active-queries}}
 % A 95 % interval of the paired bootstrap.
-\newcommand{\ci}[2]{[#1,\,#2]}
+\newcommand{\ci}[2]{[\ensuremath{#1},\,\ensuremath{#2}]}
 
 \title{[Re] Reinforcement Learning from Human Feedback with Active Queries}
 
@@ -121,7 +121,7 @@ configurations, benchmark questions.
 \begin{itemize}
   \item \textbf{Claim 1: ADPO reaches the quality of DPO with at most half of the
   preference labels.} In the paper's LoRA setting, which ours scales down, ADPO
-  queries 32k of 61k pairs (52\,\%) and outperforms DPO by 1.73 points on the
+  queries 32k of 62k pairs (52\,\%) and outperforms DPO by 1.73 points on the
   average of three benchmarks (appendix~C, table~3). The claim holds if ADPO
   queries at most 50\,\% of the labels and falls behind DPO on none of the three
   benchmarks.
@@ -380,7 +380,7 @@ ADPO $\gamma$ 1.5 $-$ matched random & \textbf{+1.73} \ci{+0.63}{+2.90} & \textb
 ADPO $\gamma$ 1.0 $-$ matched random & \textbf{+2.39} \ci{+0.85}{+3.93} & \textbf{+1.14} \ci{+0.85}{+1.43} & \textbf{+2.23} \ci{+0.52}{+3.93} & \textbf{+1.92} \ci{+1.15}{+2.69} \\
 \midrule
 no-PL $-$ matched random & +0.06 \ci{-0.40}{+0.48} & \textbf{+0.13} \ci{+0.003}{+0.26} & +0.21 \ci{-0.01}{+0.41} & +0.13 \ci{-0.03}{+0.30} \\
-no-PL $-$ DPO & $-$0.23 \ci{-0.77}{+0.31} & $-$0.00 \ci{-0.13}{+0.12} & \textbf{+0.14} \ci{+0.001}{+0.28} & $-$0.03 \ci{-0.22}{+0.15} \\
+no-PL $-$ DPO & $-$0.23 \ci{-0.77}{+0.31} & 0.00 \ci{-0.13}{+0.12} & \textbf{+0.14} \ci{+0.001}{+0.28} & $-$0.03 \ci{-0.22}{+0.15} \\
 ADPO $\gamma$ 1.5 $-$ no-PL & \textbf{+1.65} \ci{+0.60}{+2.79} & \textbf{+0.54} \ci{+0.36}{+0.74} & \textbf{+2.51} \ci{+1.72}{+3.37} & \textbf{+1.57} \ci{+1.09}{+2.08} \\
 \midrule
 ADPO $\gamma$ 1.0 $-$ ADPO $\gamma$ 1.5 & +0.57 \ci{-0.51}{+1.68} & \textbf{+0.35} \ci{+0.15}{+0.55} & $-$0.66 \ci{-1.83}{+0.51} & +0.09 \ci{-0.45}{+0.62} \\
@@ -574,11 +574,11 @@ Measured from the starting model's average of 56.32, one epoch of DPO with LoRA
 gains 0.94 points, ADPO gains 2.48 at $\gamma = 1.5$ and 2.57 at $\gamma = 1.0$,
 and full DPO (\texttt{Qwen2.5-1.5B-DPO}) gains 2.42. ADPO with LoRA thus reaches
 about what full fine-tuning reaches, while DPO with LoRA falls short of it, as in
-the paper (61.60 against 62.80).
+the paper (61.60 with LoRA against 62.80 with full fine-tuning).
 
 One explanation is that the pseudo-labels let a LoRA run move further from its
 starting point within one epoch. They do: on held-out pairs, the log-likelihood
-of the chosen answers falls by 0.6 nats under DPO, by 14 at $\gamma = 1.5$, 52 at
+of the chosen answers falls by 0.6 nats under DPO, by 14 at $\gamma = 1.5$, 51 at
 $\gamma = 1.0$ and 212 at $\gamma = 0.5$, and that of the rejected answers by
 5.8, 28, 76 and 255. But the lead does not grow with this distance, as the
 thresholds above show. Nor does DPO look cut short: after step 300, with three
