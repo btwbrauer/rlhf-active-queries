@@ -87,8 +87,8 @@
   ),
   (
     [Where the gain comes from],
-    [Without pseudo-labels, ADPO only matches DPO. Choosing which pairs to
-      label beats random by just *0.13* points, on one of three benchmarks.
+    [Without pseudo-labels, ADPO only matches DPO. Choosing pairs beats
+      random by just *0.13* points, on one benchmark: Claim 2 narrowly fails.
       Pseudo-labels add *1.6*.],
   ),
 )
