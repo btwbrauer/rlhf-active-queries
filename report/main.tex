@@ -556,7 +556,8 @@ ADPO, $\gamma$ 0.5 & 22\,\% & 4.36 & .04 & .593 \\
 \end{table}
 
 \paragraph{Preference accuracy and benchmarks move in opposite directions.}
-The arms that gain most on the benchmarks agree least with the held-out labels:
+Among DPO and ADPO at $\gamma = 1.5$ and 1.0, the arms that gain most on the
+benchmarks agree least with the held-out labels:
 DPO prefers the chosen answer in 70.0\,\% of the held-out pairs, ADPO at
 $\gamma = 1.5$ in 67.9\,\% and at $\gamma = 1.0$ in 64.0\,\%. The training curves
 show when the gap opens. DPO reaches 69.1\,\% by step 300 of 940 and gains less
