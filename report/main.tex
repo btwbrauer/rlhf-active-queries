@@ -478,8 +478,9 @@ the labels. The query
 rule on its own adds little: ADPO without pseudo-labels beats a random subset of
 the same size on HellaSwag, by 0.13 points \ci{+0.003}{+0.26}, and on neither of
 the other benchmarks. Under the rule we fixed in advance, this single benchmark
-is enough to reject Claim~2, so formally the claim fails. In substance it
-largely holds: the effect of the query rule is a quarter of what the
+is enough to reject Claim~2, so formally the claim fails. This is a borderline
+result: the interval's lower bound is only +0.003. In substance it largely
+holds: the effect of the query rule is a quarter of what the
 pseudo-labels add on HellaSwag, about as large as what DPO loses when trained on
 a random 87\,\% of its pairs, and not detectable on ARC-Challenge or TruthfulQA.
 We read this as support for the main part of the claim, that the pseudo-labels
