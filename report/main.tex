@@ -56,12 +56,13 @@ ADPO outperforms DPO on ARC-Challenge, HellaSwag and TruthfulQA, but queries
 61\,\% of the labels, so the first claim is not supported. In an exploratory
 analysis one threshold lower, at $\gamma = 1.0$, it queries 36\,\% and still
 outperforms DPO, while a random 36\,\% of the labels falls behind DPO; there
-the claim holds. The second claim is largely supported:
-the pseudo-labels account for ADPO's lead, and the query rule adds only 0.13
-points on one benchmark, narrowly crossing the strict test we set in advance.
-We also find that the pseudo-labels make the model more confident rather than
-more accurate on held-out preferences. Code, run records and the scripts behind
-every number are available at \repo.
+the claim holds. The second claim is largely supported: the pseudo-labels
+account for ADPO's lead. The query rule adds 0.13 points on HellaSwag, but its
+interval barely excludes zero, narrowly triggering our decision rule.
+In the pseudo-label runs, held-out reward margins are wider but preference
+accuracy is lower. Code, run records and the scripts behind
+every number are available at \repo. These savings concern queried labels, not
+compute: ADPO still passes every training pair through the model.
 \end{abstract}
 
 
