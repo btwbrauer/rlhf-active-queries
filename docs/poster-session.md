@@ -2,7 +2,7 @@
 
 How the four of us present the poster: a 60-second pitch, a 3-minute walkthrough split into one segment per person, the questions we expect with who takes each, and a one-page cheat sheet. Every number here is the report's (`report/main.tex`), computed from `results/` by `just numbers`; where a number is open in the proofreading pull request, the note says so.
 
-Order of the walkthrough: Timon opens, Björn explains the method, Simon the main result, Tim the controls and the twist, Timon closes. Each of us leads the part we led in the project (see the report's Member Contributions).
+Order of the walkthrough: Timon opens, Björn explains the method, Simon the main result, Tim the controls and the twist, Timon closes. The segments split the story for the session; who did what in the project is in the report's Member Contributions.
 
 ## 1. The 60-second pitch
 
@@ -38,7 +38,7 @@ Points to *Our test*.
 
 > We tested two claims. One: ADPO reaches DPO's quality with at most half of the labels, tested at the paper's γ = 1.5, with lower thresholds as an exploratory check. Two: the saving comes from the pseudo-labels, not from the choice of which pairs to ask about, tested by switching the pseudo-labels off.
 
-**Handover:** "Simon ran the evaluation, so he'll show you what came out."
+**Handover:** "Simon will walk you through what came out."
 
 ### Segment 3, Simon: the main result (top numbers, main figure)
 
@@ -48,7 +48,7 @@ Points to the main figure, then to the first two numbers in the top band.
 >
 > At the paper's threshold, the gold dot is 1.5 points above DPO, on all three benchmarks and every seed, about what the paper reports. But it asked for 61 % of the labels, outside the shaded area, so in our primary test Claim 1 fails. We then explored one threshold lower, γ = 1.0: ADPO asks for 36 % and is still 1.6 points ahead, inside the shaded area. So Claim 1 fails at the default and holds exploratively one step lower; 1.0 is also the best value in the paper's own sweep.
 
-**Handover:** "But fewer labels only count if fewer labels are a handicap, and that's the control Tim designed."
+**Handover:** "But fewer labels only count if fewer labels are a handicap, and that's the control Tim will show you."
 
 ### Segment 4, Tim: the controls and the twist (blue and red dots, *How the labels fall*, *Plot twist*)
 
@@ -113,6 +113,8 @@ Who takes it is in brackets; anyone can start, the owner adds. The hard ones com
 20. **"What would you do with more compute?"** (Timon) Three things, each about a day: label noise, to see whether ADPO's lead depends on the labels at all; DPO at a higher learning rate, against the weak-baseline objection; and γ = 0.5 on two more seeds.
 
 ## 4. Cheat sheet
+
+The names in brackets say who presents each part, not who did it.
 
 **The study.** Reproduction of Ji, He & Gu, *RLHF with Active Queries* (TMLR 2024), ML Reproducibility Challenge format. Qwen2.5-1.5B (after SFT on UltraChat), LoRA rank 64 on all linear layers, UltraFeedback 60,112 pairs, β 0.1, lr 1e-5, one epoch. ARC-Challenge (25-shot), HellaSwag (10-shot), TruthfulQA MC2 (0-shot). 8 arms, 3 seeds (γ 0.5: 1), 22 runs, about 180 GPU-hours on one RTX 3090.
 
