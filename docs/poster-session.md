@@ -12,7 +12,7 @@ Anyone of us can give this one, alone, to a visitor in passing.
 >
 > We re-implemented it, trained a 1.5-billion-parameter model on 60,000 preference pairs, 22 runs on three seeds, and added the control the paper never ran: plain DPO on a random subset of the same size.
 >
-> The answer is yes, but only below the paper's threshold. At the paper's setting ADPO beats DPO but asks for 61 % of the labels. One threshold lower it asks for 36 % and still wins, while a random 36 % falls behind. And the saving comes from the guessed labels, not from choosing which pairs to ask about. The twist: those guesses make the model more confident, not more right.
+> At the paper's own setting, our primary test, the answer is no: ADPO beats DPO but asks for 61 % of the labels. In an exploratory run one threshold lower it asks for 36 % and still wins, while a random 36 % falls behind. And the saving comes from the guessed labels, not from choosing which pairs to ask about. The twist: those guesses make the model more confident, not more right.
 
 ## 2. The 3-minute walkthrough, along the poster
 
@@ -22,7 +22,7 @@ The poster reads top to bottom in five bands: the answer with its three numbers;
 
 Points to the title and the answer line.
 
-> Our question is on top: fewer labels, same quality? Training a chatbot to follow human preferences means showing people two answers and asking which is better, thousands of times. The paper we reproduced, by Ji, He and Gu, says you can skip half of those questions. Their method, ADPO, only asks when the model is unsure. Our answer is the line below the title: yes, but only below the paper's threshold, and mostly thanks to the guessed labels, not to which labels it asks for.
+> Our question is on top: fewer labels, same quality? Training a chatbot to follow human preferences means showing people two answers and asking which is better, thousands of times. The paper we reproduced, by Ji, He and Gu, says you can skip half of those questions. Their method, ADPO, only asks when the model is unsure. Our answer is the line below the title: not at the paper's threshold, but one step lower, and mostly thanks to the guessed labels, not to which labels it asks for.
 
 **Handover:** "Björn built the method and ran the experiments, so he'll show you how ADPO decides when to ask."
 
@@ -36,7 +36,7 @@ Points to the margin formula and the number line under it.
 
 Points to *Our test*.
 
-> We tested two claims. One: ADPO reaches DPO's quality with at most half of the labels. Two: the saving comes from the pseudo-labels, not from the choice of which pairs to ask about.
+> We tested two claims. One: ADPO reaches DPO's quality with at most half of the labels, tested at the paper's γ = 1.5, with lower thresholds as an exploratory check. Two: the saving comes from the pseudo-labels, not from the choice of which pairs to ask about, tested by switching the pseudo-labels off.
 
 **Handover:** "Simon ran the evaluation, so he'll show you what came out."
 
@@ -46,7 +46,7 @@ Points to the main figure, then to the first two numbers in the top band.
 
 > Each dot is one configuration: on the x-axis the labels it asked for, on the y-axis its average score on three benchmarks, ARC, HellaSwag and TruthfulQA, in points above DPO. The bars are 95 % bootstrap intervals over seeds and questions; we call something a win only if the whole bar is above zero. The shaded area is the paper's claim.
 >
-> At the paper's threshold, the gold dot is 1.5 points above DPO, on all three benchmarks and every seed, about what the paper reports. But it asked for 61 % of the labels, outside the shaded area, so Claim 1 does not hold there. One threshold lower, at γ = 1.0, ADPO asks for 36 % and is still 1.6 points ahead. That is inside the shaded area: Claim 1 holds, just not at the paper's own setting.
+> At the paper's threshold, the gold dot is 1.5 points above DPO, on all three benchmarks and every seed, about what the paper reports. But it asked for 61 % of the labels, outside the shaded area, so in our primary test Claim 1 fails. We then explored one threshold lower, γ = 1.0: ADPO asks for 36 % and is still 1.6 points ahead, inside the shaded area. So Claim 1 fails at the default and holds exploratively one step lower; 1.0 is also the best value in the paper's own sweep.
 
 **Handover:** "But fewer labels only count if fewer labels are a handicap, and that's the control Tim designed."
 
@@ -64,7 +64,7 @@ Points to the blue dots, then the red one, then the right-hand figure.
 
 ### Segment 5, Timon: the close (*Along the way*, QR code)
 
-> So: ADPO does beat DPO with fewer labels, but at a lower threshold than the paper's, and it's the guessed labels that do the work, not the clever choice of questions. Along the way we found that the README's gamma flag is silently ignored, so the released code trains at γ 2.0, and that the code can't count its own queries, so we added the counter. The open question is why the benchmarks rise while preference accuracy falls. Everything, code and all 22 run records, is behind the QR code.
+> So: ADPO does beat DPO, but at the paper's threshold it needs more than half the labels; only one step lower, in our exploratory runs, does the saving hold, and it's the guessed labels that do the work, not the clever choice of questions. Along the way we found that the README's gamma flag is silently ignored, so the released code trains at γ 2.0, and that the code can't count its own queries, so we added the counter. The open question is why the benchmarks rise while preference accuracy falls. Everything, code and all 22 run records, is behind the QR code.
 
 If a visitor stays, the person whose segment their question touches takes it (section 3).
 
@@ -90,9 +90,9 @@ Who takes it is in brackets; anyone can start, the owner adds. The hard ones com
 
 9. **"Why do you get 61 % and the paper 52 %?"** (Björn) We can't say for sure. γ is an absolute margin, and how fast margins grow past it depends on the model and the adapter, both different from theirs. We also train on the corrected UltraFeedback. The authors' code throws away the query count, so their 52 % can't be re-derived from it. We wrote to the authors on 28 October; no answer yet.
 
-10. **"Did you pick γ = 1.0 because it worked?"** (Simon) No tuning: the thresholds below 1.5 were planned before the first run, and 1.0 is the smallest threshold in the paper's own sweep, where it also scores best. What we added afterwards is the random subset at γ = 1.0's budget, once Claim 1 held there, and the report says so.
+10. **"Did you pick γ = 1.0 because it worked?"** (Simon) That's why we call it exploratory. Our primary test is the paper's γ = 1.5, and there Claim 1 fails. γ = 1.0 and 0.5 we ran after the first results, as a sensitivity analysis of the label budget, and the random subset at γ = 1.0's budget we added once Claim 1 held there. What speaks for 1.0: it is the paper's own smallest threshold and the best-scoring one in its sweep (appendix D.2), not a value we found by searching.
 
-11. **"What does an interval above zero mean?"** (Simon) For two configurations we take the score difference on every question and every seed. A bootstrap redraws seeds and questions 100,000 times, paired, so both see the same questions. If 95 % of those redrawn differences lie above zero, we say "beats". It's a strict rule: three seeds can't capture all seed-to-seed variation, so the intervals are, if anything, a bit too narrow.
+11. **"What does an interval above zero mean?"** (Simon) For two configurations we take the score difference on every question and every seed. A bootstrap redraws seeds and questions 100,000 times, paired, so both see the same questions. If 95 % of those redrawn differences lie above zero, we say "beats". It's a strict rule: three seeds can't capture all seed-to-seed variation, so the intervals are, if anything, a bit too narrow. In full honesty: we started at 10,000 draws and raised it to 100,000 after the runs that decide Claim 2, because the deciding bound moved with the bootstrap's own seed; at 100,000 and at a million it sits at +0.003.
 
 12. **"Three seeds, is that enough?"** (Tim) It's three times the paper's one, and enough to see that every effect we call a win shows up on every seed (appendix A). It isn't enough to pin down seed variance; the bootstrap can only reshuffle the three we have.
 
@@ -118,13 +118,15 @@ Who takes it is in brackets; anyone can start, the owner adds. The hard ones com
 
 **ADPO in one line.** Margin m = how much more the model now prefers answer 1 over answer 2; if |m| ≤ γ ask for the label and train like DPO, else train on the guess sign(m).
 
-**Decision rule.** A beats B if the 95 % paired bootstrap interval (100,000 draws over seeds and questions) lies entirely above zero.
+**Decision rule.** A beats B if the 95 % paired bootstrap interval (100,000 draws over seeds and questions, raised from 10,000 after the deciding runs) lies entirely above zero. Primary test at the paper's γ = 1.5; γ 1.0 and 0.5 are an exploratory sensitivity analysis.
+
+**Claims.** Claim 1 (labels) is decided by γ, so the threshold sweep belongs to it. Claim 2 (pseudo-labels vs. query rule) is decided by the ablation without pseudo-labels.
 
 | | Labels | Lead over DPO (average) | Verdict |
 |---|---|---|---|
 | Paper, LoRA, γ 1.5 | 52 % | +1.73 | |
-| Ours, γ 1.5 | 61 % | +1.54 [+1.02, +2.06] | Claim 1 **not** supported (labels) |
-| Ours, γ 1.0 | 36 % | +1.63 [+0.85, +2.39] | Claim 1 **supported** |
+| Ours, γ 1.5 (primary test) | 61 % | +1.54 [+1.02, +2.06] | Claim 1 **not** supported (labels) |
+| Ours, γ 1.0 (exploratory) | 36 % | +1.63 [+0.85, +2.39] | Claim 1 **holds**, exploratory |
 | Ours, γ 0.5 (1 seed) | 22 % | +0.25 [−0.80, +1.30] | indication only |
 | Random 61 % | 61 % | −0.18 [−0.40, +0.01] | not distinguishable from DPO |
 | Random 36 % | 36 % | −0.29 [−0.52, −0.08] | falls behind DPO |
@@ -138,8 +140,8 @@ Held-out preference accuracy: DPO .700, γ 1.5 .679, γ 1.0 .640, γ 0.5 .593. M
 
 **Method (Björn).** ADPO is a subclass of TRL's DPOTrainer whose loss matches the authors' code bit for bit. Same model, data and settings for every arm; only γ, pseudo-labels on or off, and the subset size change. Random subsets are the first n pairs of a seeded shuffle, matched per seed to the labels ADPO queried.
 
-**Results (Simon).** ADPO beats DPO on all three benchmarks and every seed, at both 1.5 and 1.0. Claim 1 fails at 1.5 (61 % of labels) and holds at 1.0 (36 %), where a random 36 % falls behind DPO. Absolute scores differ from the paper's because the model is a fifth of the size; the lead over DPO matches theirs.
+**Results (Simon).** ADPO beats DPO on all three benchmarks and every seed, at both 1.5 and 1.0. Claim 1 fails at the paper's 1.5 (61 % of labels), our primary test, and holds exploratively at 1.0 (36 %), where a random 36 % falls behind DPO. Absolute scores differ from the paper's because the model is a fifth of the size; the lead over DPO matches theirs.
 
-**Controls and discussion (Tim).** Without pseudo-labels ADPO scores like DPO, and its query rule beats random by only 0.13 points on one benchmark. The pseudo-labels widen margins even on unseen pairs, so the model asks less because it is bolder, and its held-out preference accuracy falls from 70 % to 59 %. Limits: one small model, three seeds, a Claim 2 verdict decided by a bound of +0.003, a γ 1.0 control added after the fact, and random subsets that train fewer steps.
+**Controls and discussion (Tim).** Without pseudo-labels ADPO scores like DPO, and its query rule beats random by only 0.13 points on one benchmark. The pseudo-labels widen margins even on unseen pairs, so the model asks less because it is bolder, and its held-out preference accuracy falls from 70 % to 59 %. Limits: one small model, three seeds, a Claim 2 verdict decided by a bound of +0.003, an exploratory γ 1.0 with its control added after the fact, and random subsets that train fewer steps.
 
-**Conclusion (Timon).** The saving is real at a lower threshold than the paper's, and it comes from the guessed labels, not from choosing the questions. Why benchmarks rise while preference accuracy falls is the open question. Next: label noise, a stronger DPO baseline, γ 0.5 on three seeds.
+**Conclusion (Timon).** At the paper's threshold the claim fails; the saving is real one step lower, in an exploratory analysis, and it comes from the guessed labels, not from choosing the questions. Why benchmarks rise while preference accuracy falls is the open question. Next: label noise, a stronger DPO baseline, γ 0.5 on three seeds.

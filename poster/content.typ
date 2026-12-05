@@ -81,7 +81,7 @@
       asks for *61 %* of the labels, not at most 50 %. Claim 1 fails.],
   ),
   (
-    [One threshold lower, $gamma$ = 1.0],
+    [Exploratory: $gamma$ = 1.0],
     [ADPO asks for only *36 %* of the labels and still beats DPO, by 1.6
       points. DPO on a random 36 % falls behind. Claim 1 holds.],
   ),
