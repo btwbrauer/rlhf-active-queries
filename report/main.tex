@@ -722,32 +722,57 @@ chat template. We had not received an answer at the time of writing.
 \section{Conclusion}
 \label{sec:conclusion}
 
-We re-implemented ADPO on a current TRL, verified its loss against the authors'
-code, and ran DPO, ADPO at three thresholds, its ablation without pseudo-labels,
-and DPO on random subsets at three budgets, 22 runs of a 1.5B model on three
-seeds. ADPO outperforms DPO on all three benchmarks, as the paper reports, but
-not with the labels it reports: it needs 61\,\% at the paper's threshold, so
-the claim fails in our primary test, and 36\,\% one threshold lower, where it
-holds in an exploratory analysis. A random 61\,\% of the pairs nearly matches
-DPO as well, but a random 36\,\% does not, so at that lower threshold the saving
-is ADPO's own. At $\gamma = 1.5$, where we could test it, ADPO's
-lead comes from the pseudo-labels; the query rule adds a fraction of a point on one benchmark. The
-pseudo-labels also have a cost the benchmarks do not show: their margins are
-wider on held-out pairs and their preference accuracy is lower. This is
-consistent with increased confidence contributing to fewer queries, but does
-not establish why the benchmark scores improve. The label savings are not
-compute savings: ADPO still passes every training pair through the model.
+We re-implemented ADPO on a current version of TRL and trained a 1.5B model with
+LoRA in 22 runs, on three seeds for all but one arm. Claim~1 fails at the
+paper's threshold and holds, in an exploratory analysis, at $\gamma = 1.0$.
+Claim~2 narrowly fails our strict rule but largely holds. At $\gamma = 1.5$, the
+pseudo-labels carry ADPO's lead. Their runs have wider margins and lower
+preference accuracy on held-out pairs. ADPO saves labels, not compute: every
+training pair still passes through the model.
 
-The main limitations are the single small model, three seeds, and a second
-claim decided by a bound close to zero. Both claims are decided by the 22 runs we
-have. The question they leave open is why the benchmarks rise while preference
-accuracy falls. With more compute we would address it with two experiments of
-about a day each: label noise, swapping preferred and rejected answers in a share
-of the training pairs, which would show whether ADPO's lead depends on what the
-labels say at all; and a stronger DPO baseline with a learning rate of
-$5 \times 10^{-5}$, against the objection that DPO with LoRA at the paper's rate
-moves too little. A third run, $\gamma = 0.5$ on seeds 2 and 3, would put the
-lower end of the label budget on three seeds like every other arm.
+\emph{Claim~1.} At $\gamma = 1.5$, ADPO outperforms DPO on all three benchmarks.
+Its lead of 1.54 points on average is close to the paper's 1.73. But it queries
+61\,\% of the labels, against the paper's 52\,\% and the 50\,\% the claim
+allows. At $\gamma = 1.0$, an exploratory threshold we ran after the primary
+test, ADPO queries 36\,\% and still outperforms DPO on all
+three benchmarks. In the paper's own sweep, $\gamma = 1.0$ scores best and
+queries 26\,\%. Our higher label shares may come from the smaller model, our
+LoRA setup or the corrected dataset. We cannot tell, because the authors' code
+does not count its queries.
+
+A random subset of the same size shows what the saving is worth. A random 61\,\%
+of the pairs scores slightly but not significantly below DPO, by 0.18 points on
+average. At the paper's threshold, a random subset thus saves as many labels at
+no detectable cost. ADPO still beats it by 1.72 points on average. A random
+36\,\% falls behind DPO by 0.29 points on average. ADPO beats it by 1.92 points
+on average. At $\gamma = 1.0$, therefore, ADPO's saving is not one that a random
+subset would give. We added the random 36\,\% only after Claim~1 had turned out
+to hold at $\gamma = 1.0$. It also trains for about a third of ADPO's steps.
+ADPO's lead over it may partly reflect more training.
+
+\emph{Claim~2.} We ran the ablation only at $\gamma = 1.5$. There, removing the
+pseudo-labels costs 1.57 points on average. Without them, ADPO scores like DPO
+on average. The query rule alone beats a random subset of the same size only on
+HellaSwag, by 0.13 points. The interval of this gain barely excludes zero; its
+lower bound is +0.003. This one benchmark is enough to reject the claim as we
+stated it, so the result is borderline. But the query
+rule's gain is only a quarter of what the pseudo-labels add on HellaSwag.
+
+\emph{Confidence.} At $\gamma = 1.5$, the pseudo-labels widen the mean reward
+margin on held-out pairs from 0.53 without them to 1.40. Fewer pairs then fall
+inside $\gamma$, 41\,\% instead of 81\,\%. Much of the drop in queried labels,
+from 87\,\% to 61\,\%, is consistent with these wider margins, but our runs do
+not establish this mechanism. Preference
+accuracy on held-out pairs falls from 70.1\,\% without pseudo-labels to
+67.9\,\%. At $\gamma = 1.0$, it is 64.0\,\%, against DPO's 70.0\,\%. The
+benchmarks rise nonetheless. Why they do is the main open question of this
+study.
+
+Two experiments would address the fewer training steps of the random subsets and
+the single threshold of the ablation. Random subsets trained for 940 steps, as
+many as ADPO, would show whether ADPO's lead over them survives equal training.
+The ablation without pseudo-labels at $\gamma = 1.0$, with a random subset of
+its size, would test Claim~2 where Claim~1 holds.
 
 % ---------------------------------------------------------------------
 % END OF MAIN CONTENT. Everything below does not count towards the page limit.
