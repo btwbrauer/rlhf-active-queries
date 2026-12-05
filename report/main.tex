@@ -626,9 +626,11 @@ train on. We cannot tell, because the authors' code does not count its queries.
 On the second claim, the paper's ablations turned out to be a better guide than
 its discussion. The pseudo-labels carry the lead, and the query rule adds a
 fraction of a point on one benchmark. What the pseudo-labels do is also less
-benign than the phrase ``saving labels'' suggests: they widen the margins on
-pairs the model has never seen, so the model asks less because it is more
-confident, and its implicit reward agrees less with the held-out labels.
+benign than the phrase ``saving labels'' suggests: their runs have wider margins
+on held-out pairs, ask for fewer labels during training, and show lower
+preference accuracy on held-out labels. This pattern is consistent with
+confidence increasing as training uses pseudo-labels, but does not establish
+that mechanism.
 The benchmarks rise nonetheless. Since none of them measures the trained
 preferences, the paper's notion of ``quality'' and preference accuracy can come
 apart, and in our runs they do. Why the benchmarks improve while preference
