@@ -535,7 +535,7 @@ held-out pairs at the end of training, averaged over an arm's seeds.}
 If the pseudo-labels do the work, how do they save labels? Our runs suggest that
 they do so by making the model more confident. At the same threshold, ADPO
 queries 87\,\% of the labels without pseudo-labels and 61\,\% with them; the
-paper's table~7 shows the same pattern. Table~\ref{tab:margins} and
+paper's table~3, with both at $\gamma = 1.3$, shows the same pattern. Table~\ref{tab:margins} and
 Figure~\ref{fig:labels} (right) show what happens on held-out pairs the model
 never trained on. Without pseudo-labels, the mean reward margin stays at DPO's
 level. With them it grows, to 2.7 times DPO's at $\gamma = 1.5$ and to more than
