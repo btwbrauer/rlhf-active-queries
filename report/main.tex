@@ -646,10 +646,12 @@ accuracy falls is the main open question of this study.
   \item \emph{Three seeds.} A bootstrap over three seeds can only resample those
   three and therefore understates the variation between seeds; the individual
   seeds are shown in Figure~\ref{fig:quality} and Appendix~\ref{appx:seeds}.
-  \item \emph{A strict rule for Claim~2.} The rule rejects the claim if any one
-  of three benchmarks shows an effect, which would happen about 7\,\% of the time
-  even without a real effect, were the benchmarks independent. The deciding lower
-  bound is also close to zero: with 10,000 bootstrap draws it varied between 0
+  \item \emph{Multiple comparisons and a strict rule for Claim~2.} We do not
+  adjust the three benchmark-wise intervals for multiple comparisons. The rule
+  rejects the claim if any one of three benchmarks shows an effect, which would
+  happen about 7\,\% of the time even without a real effect, were the benchmarks
+  independent. The deciding lower bound is also close to zero: with 10,000
+  bootstrap draws it varied between 0
   and +0.007 with the bootstrap's own seed, so we use 100,000 draws, at which it
   is stable at +0.003 (as it is at one million).
   \item \emph{An exploratory threshold.} We ran $\gamma = 1.0$ and $0.5$ after
@@ -730,9 +732,11 @@ holds in an exploratory analysis. A random 61\,\% of the pairs nearly matches
 DPO as well, but a random 36\,\% does not, so at that lower threshold the saving
 is ADPO's own. At $\gamma = 1.5$, where we could test it, ADPO's
 lead comes from the pseudo-labels; the query rule adds a fraction of a point on one benchmark. The
-pseudo-labels also have a cost the benchmarks do not show: they make the model
-more confident, which is much of why it asks less, and less accurate on held-out
-preferences.
+pseudo-labels also have a cost the benchmarks do not show: their margins are
+wider on held-out pairs and their preference accuracy is lower. This is
+consistent with increased confidence contributing to fewer queries, but does
+not establish why the benchmark scores improve. The label savings are not
+compute savings: ADPO still passes every training pair through the model.
 
 The main limitations are the single small model, three seeds, and a second
 claim decided by a bound close to zero. Both claims are decided by the 22 runs we
