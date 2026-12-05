@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(just check)",
+      "Bash(just lint)",
+      "Bash(just types)",
+      "Bash(just test)",
+      "Bash(just fmt)",
+      "Bash(just numbers)",
+      "Bash(just figures *)",
+      "Bash(just report)",
+      "Bash(just poster)",
+      "Bash(uv run ruff *)",
+      "Bash(uv run basedpyright *)",
+      "Bash(uv run pytest *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git commit *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh pr create *)",
+      "Bash(gh release *)",
+      "Bash(gh repo edit *)"
+    ],
+    "deny": [
+      "Read(./report/authors.tex)",
+      "Read(./.env)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push * --force *)"
+    ]
+  }
+}
