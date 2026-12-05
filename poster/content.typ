@@ -36,7 +36,7 @@
 #let adpo = [
   Before *Active DPO (ADPO)* asks for a pair's label, it checks how sure the
   model is. The margin $m$ measures how much more reward the model gives one
-  answer than the other. If $m$ is below a threshold $gamma$, the model is
+  answer than the other. If $|m|$ is below a threshold $gamma$, the model is
   unsure: ADPO asks for the label and trains as DPO does. Otherwise it skips
   the label and treats the answer the model prefers as the better one, a
   *pseudo-label*.
@@ -87,8 +87,8 @@
   ),
   (
     [Where the gain comes from],
-    [Without pseudo-labels, ADPO only matches DPO. Choosing which pairs to
-      label beats random by just *0.13* points, on one of three benchmarks.
+    [Without pseudo-labels, ADPO only matches DPO. Choosing pairs beats
+      random by just *0.13* points, on one benchmark: Claim 2 narrowly fails.
       Pseudo-labels add *1.6*.],
   ),
 )
@@ -118,8 +118,8 @@
   [*We re-implemented ADPO* in TRL, Hugging Face's library for preference
     training, on its current version. Our loss matches the authors' code
     exactly.],
-  [*The authors' code does not count its labels*, the paper's main result, and lacks
-    the variant without pseudo-labels. We added both.],
+  [*The authors' code does not count labels*, so the paper's main result
+    cannot be checked, and it cannot run ADPO without pseudo-labels. We added both.],
 )
 
 #let heads = (
