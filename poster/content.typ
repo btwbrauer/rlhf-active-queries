@@ -118,8 +118,8 @@
   [*We re-implemented ADPO* in TRL, Hugging Face's library for preference
     training, on its current version. Our loss matches the authors' code
     exactly.],
-  [*The authors' code does not count its labels*, the paper's main result, and lacks
-    the variant without pseudo-labels. We added both.],
+  [*The authors' code does not count labels*, so the paper's main result
+    cannot be checked, and it cannot run ADPO without pseudo-labels. We added both.],
 )
 
 #let heads = (
