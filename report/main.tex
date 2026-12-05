@@ -69,43 +69,44 @@ compute: ADPO still passes every training pair through the model.
 \section{Introduction}
 \label{sec:intro}
 
-Reinforcement learning from human feedback (RLHF) aligns a language model with
-what people prefer, and its main cost is the people: for every prompt, someone
-has to say which of two answers is better. Direct preference optimization (DPO)
-\citep{rafailov2023dpo} learns from such labelled pairs offline, without a
-separate reward model, by training the policy so that its implicit reward ranks
-the preferred answer above the other one. In bandit terms, each prompt is a
-context, each answer an arm, and each label a single duel; the natural question
-is how many duels the learner actually needs to see.
+One way to align a language model with human preferences is to show annotators
+two responses to the same prompt and ask which they prefer. Collecting these
+labels takes time because annotators need to read and compare both responses
+for each pair. Direct preference optimization (DPO) \citep{rafailov2023dpo}
+uses these labels to increase the implicit reward of the preferred response
+relative to the other response, without fitting a separate reward model.
 
-\citet{ji2024active} answer: fewer, if the model is allowed to choose. Their
-algorithm, ADPO, asks for a label only when the model's own reward margin
-between the two answers is small, that is, when it is unsure. For all other
-pairs it trains on its own prediction, a \emph{pseudo-label}. They report that
-ADPO matches DPO with at most half of the labels, and credit its ability to
-``select the most informative data''.
+\citet{ji2024active} propose active direct preference optimization (ADPO).
+During training, ADPO computes the difference between the model's implicit
+rewards for the two responses. It queries the preference label when that
+difference is small. For the remaining pairs, it uses the model's preferred
+response as a \emph{pseudo-label}. The authors report that ADPO can match DPO
+with at most half as many labels and attribute the reduction to the choice of
+which pairs to query.
 
-Where the saving comes from matters for how the method should be used. If it
-comes from the selection, the query rule is the contribution, and the labels it
-skips were simply not needed. If it comes from the pseudo-labels, ADPO trains on
-labels nobody checked, and its value depends on how safe that is. The paper's
-own ablations hint at the second reading, but it never runs the control that
-would separate the two: DPO trained on a random subset of the same size.
+If the query rule accounts for the saving, annotators can spend their time on
+the pairs that contribute most to performance. If pseudo-labels account for
+the saving, ADPO relies on preferences the model assigns without an independent
+judgement. In the original ablation, ADPO without pseudo-labels trains only on
+the pairs it queries. Comparing ADPO with and without pseudo-labels measures
+the effect of pseudo-labelling. To assess the selection rule itself,
+we compare ADPO without pseudo-labels with DPO trained on the same number of
+randomly selected pairs. This tests whether ADPO selects better training pairs
+at the same label budget.
 
-In this report we reproduce the paper at a smaller scale and add that control.
-Our contributions are:
-\begin{itemize}
-  \item an implementation of ADPO on a current version of TRL whose loss matches
-  the authors' code exactly, with every run, configuration and result in a
-  public repository;
-  \item a test of the label-saving claim over three seeds, which fails at the
-  paper's threshold and holds, in an exploratory analysis, one threshold lower;
-  \item the random-subset control, which shows that ADPO's lead comes from the
-  pseudo-labels, and an analysis of why they reduce the number of queries.
-\end{itemize}
-Section~\ref{sec:scope} states the claims and how we decide them,
-Section~\ref{sec:method} describes the setup, Section~\ref{sec:results} reports
-the results and Section~\ref{sec:discussion} discusses what they mean.
+We re-implemented ADPO in TRL and reproduced the experiments at a smaller
+scale with Qwen2.5-1.5B and UltraFeedback. In our runs, ADPO outperforms DPO
+trained on all pairs at both thresholds considered here. At the paper's
+threshold, ADPO queries
+61\,\% of the labels, above the claimed limit of 50\,\%. At the lower
+threshold tested in our exploratory analysis, it queries 36\,\%. Removing
+pseudo-labels eliminates most of ADPO's advantage over DPO. The query rule
+alone yields only a small gain over random selection at the same label budget.
+
+Section~\ref{sec:scope} states the claims and how we test them.
+Section~\ref{sec:method} describes the experiments, Section~\ref{sec:results}
+presents the results, and Section~\ref{sec:discussion} interprets the findings
+and discusses the study's limitations.
 
 
 \section{Scope of reproducibility}
