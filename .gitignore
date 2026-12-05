@@ -3,6 +3,7 @@
 __pycache__/
 *.py[cod]
 .ruff_cache/
+.pytest_cache/
 
 # Nix / direnv
 result
@@ -36,3 +37,12 @@ report/*.log
 report/*.out
 # The authors' e-mail addresses and student IDs, see report/main.tex
 report/authors.tex
+
+# Secrets, such as a Hugging Face token
+.env
+.env.*
+
+# Claude Code: personal settings and notes, and the Desktop app's worktrees
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
