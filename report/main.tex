@@ -56,12 +56,13 @@ ADPO outperforms DPO on ARC-Challenge, HellaSwag and TruthfulQA, but queries
 61\,\% of the labels, so the first claim is not supported. In an exploratory
 analysis one threshold lower, at $\gamma = 1.0$, it queries 36\,\% and still
 outperforms DPO, while a random 36\,\% of the labels falls behind DPO; there
-the claim holds. The second claim is largely supported:
-the pseudo-labels account for ADPO's lead, and the query rule adds only 0.13
-points on one benchmark, just enough to fail the strict test we set in advance.
-We also find that the pseudo-labels make the model more confident rather than
-more accurate on held-out preferences. Code, run records and the scripts behind
-every number are available at \repo.
+the claim holds. The second claim is largely supported: the pseudo-labels
+account for ADPO's lead. The query rule adds 0.13 points on HellaSwag, but its
+interval barely excludes zero, narrowly triggering our decision rule.
+In the pseudo-label runs, held-out reward margins are wider but preference
+accuracy is lower. Code, run records and the scripts behind
+every number are available at \repo. These savings concern queried labels, not
+compute: ADPO still passes every training pair through the model.
 \end{abstract}
 
 
@@ -336,6 +337,8 @@ At $\gamma = 1.5$, where we could test it, the lead comes from the
 pseudo-labels. Table~\ref{tab:arms} lists all
 arms, Table~\ref{tab:diffs} the paired differences on which the verdicts rest,
 and Table~\ref{tab:comparison} compares our results with the paper's.
+Throughout, ``Average'' is the unweighted mean of the three benchmark scores,
+not an accuracy pooled over questions.
 
 \begin{table}[t]
 \caption{All arms, with scores in \% averaged over their seeds. Labels are the
@@ -478,8 +481,9 @@ the labels. The query
 rule on its own adds little: ADPO without pseudo-labels beats a random subset of
 the same size on HellaSwag, by 0.13 points \ci{+0.003}{+0.26}, and on neither of
 the other benchmarks. Under the rule we fixed in advance, this single benchmark
-is enough to reject Claim~2, so formally the claim fails. In substance it
-largely holds: the effect of the query rule is a quarter of what the
+is enough to reject Claim~2, so formally the claim fails. This is a borderline
+result: the interval's lower bound is only +0.003. In substance it largely
+holds: the effect of the query rule is a quarter of what the
 pseudo-labels add on HellaSwag, about as large as what DPO loses when trained on
 a random 87\,\% of its pairs, and not detectable on ARC-Challenge or TruthfulQA.
 We read this as support for the main part of the claim, that the pseudo-labels
@@ -622,9 +626,11 @@ train on. We cannot tell, because the authors' code does not count its queries.
 On the second claim, the paper's ablations turned out to be a better guide than
 its discussion. The pseudo-labels carry the lead, and the query rule adds a
 fraction of a point on one benchmark. What the pseudo-labels do is also less
-benign than the phrase ``saving labels'' suggests: they widen the margins on
-pairs the model has never seen, so the model asks less because it is more
-confident, and its implicit reward agrees less with the held-out labels.
+benign than the phrase ``saving labels'' suggests: their runs have wider margins
+on held-out pairs, ask for fewer labels during training, and show lower
+preference accuracy on held-out labels. This pattern is consistent with
+confidence increasing as training uses pseudo-labels, but does not establish
+that mechanism.
 The benchmarks rise nonetheless. Since none of them measures the trained
 preferences, the paper's notion of ``quality'' and preference accuracy can come
 apart, and in our runs they do. Why the benchmarks improve while preference
@@ -640,10 +646,12 @@ accuracy falls is the main open question of this study.
   \item \emph{Three seeds.} A bootstrap over three seeds can only resample those
   three and therefore understates the variation between seeds; the individual
   seeds are shown in Figure~\ref{fig:quality} and Appendix~\ref{appx:seeds}.
-  \item \emph{A strict rule for Claim~2.} The rule rejects the claim if any one
-  of three benchmarks shows an effect, which would happen about 7\,\% of the time
-  even without a real effect, were the benchmarks independent. The deciding lower
-  bound is also close to zero: with 10,000 bootstrap draws it varied between 0
+  \item \emph{Multiple comparisons and a strict rule for Claim~2.} We do not
+  adjust the three benchmark-wise intervals for multiple comparisons. The rule
+  rejects the claim if any one of three benchmarks shows an effect, which would
+  happen about 7\,\% of the time even without a real effect, were the benchmarks
+  independent. The deciding lower bound is also close to zero: with 10,000
+  bootstrap draws it varied between 0
   and +0.007 with the bootstrap's own seed, so we use 100,000 draws, at which it
   is stable at +0.003 (as it is at one million).
   \item \emph{An exploratory threshold.} We ran $\gamma = 1.0$ and $0.5$ after
@@ -724,9 +732,11 @@ holds in an exploratory analysis. A random 61\,\% of the pairs nearly matches
 DPO as well, but a random 36\,\% does not, so at that lower threshold the saving
 is ADPO's own. At $\gamma = 1.5$, where we could test it, ADPO's
 lead comes from the pseudo-labels; the query rule adds a fraction of a point on one benchmark. The
-pseudo-labels also have a cost the benchmarks do not show: they make the model
-more confident, which is much of why it asks less, and less accurate on held-out
-preferences.
+pseudo-labels also have a cost the benchmarks do not show: their margins are
+wider on held-out pairs and their preference accuracy is lower. This is
+consistent with increased confidence contributing to fewer queries, but does
+not establish why the benchmark scores improve. The label savings are not
+compute savings: ADPO still passes every training pair through the model.
 
 The main limitations are the single small model, three seeds, and a second
 claim decided by a bound close to zero. Both claims are decided by the 22 runs we
