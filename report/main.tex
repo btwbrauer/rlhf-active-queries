@@ -225,8 +225,9 @@ The preferences come from GPT-4 ratings, so both studies simulate queries by
 reading stored labels. The paper reports 62k labels for DPO
 \citep[Table~6]{ji2024active}, which is consistent with the split before
 8 January 2024 (61,966 pairs). The authors' dataset revision is unknown. The
-January update removed TruthfulQA prompts and corrected labels
-\citep{h4ultrafeedbackfix}. We pin the corrected version (61,135 pairs) to
+January update removed TruthfulQA prompts \citep{h4ultrafeedbackfix}. The
+dataset card reports that a few hundred incorrect labels were corrected as
+well \citep{h4ultrafeedback}. We pin the corrected version (61,135 pairs) to
 revision \texttt{3949bf5} \citep{h4ultrafeedback}. Sequences are limited to
 1,024 tokens. The authors' code truncates long prompts to their last 512 tokens
 \citep{activequery}. In our runs TRL drops the 1,023 pairs whose
