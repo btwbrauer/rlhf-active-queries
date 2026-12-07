@@ -133,7 +133,7 @@
     reference(1)[K. Ji et al., “RLHF with Active Queries,” _TMLR_, 2025. #link("https://openreview.net/forum?id=EScatQaRxz")[OpenReview: EScatQaRxz].],
     reference(2)[R. Rafailov et al., “Direct Preference Optimization,” _NeurIPS_, 2023. #link("https://arxiv.org/abs/2305.18290")[arXiv:2305.18290].],
     reference(3)[E. J. Hu et al., “LoRA,” _ICLR_, 2022. #link("https://arxiv.org/abs/2106.09685")[arXiv:2106.09685].],
-    reference(4)[AIR-hl, #link("https://huggingface.co/AIR-hl/Qwen2.5-1.5B-ultrachat200k")[“AIR-hl/Qwen2.5-1.5B-ultrachat200k,”] Hugging Face model card.],
+    reference(4)[AIR-hl, #link("https://huggingface.co/AIR-hl/Qwen2.5-1.5B-ultrachat200k")[“AIR-hl/Qwen2.5-1.5B-ultrachat200k,”] Hugging Face model card, 2024.],
   ),
   (
     reference(5)[G. Cui et al., “UltraFeedback,” _ICML_, 2024. #link("https://arxiv.org/abs/2310.01377")[arXiv:2310.01377].],
@@ -144,7 +144,7 @@
   (
     reference(9)[S. Lin et al., “TruthfulQA,” _ACL_, 2022. #link("https://aclanthology.org/2022.acl-long.229/")[ACL Anthology: 2022.acl-long.229].],
     reference(10)[A. B. Owen, “The Pigeonhole Bootstrap,” _AOAS_, 2007. #box(link("https://doi.org/10.1214/07-AOAS122")[doi: 10.1214/07-AOAS122]).],
-    reference(11)[AIR-hl, #link("https://huggingface.co/AIR-hl/Qwen2.5-1.5B-DPO")[“AIR-hl/Qwen2.5-1.5B-DPO,”] Hugging Face model card.],
+    reference(11)[AIR-hl, #link("https://huggingface.co/AIR-hl/Qwen2.5-1.5B-DPO")[“AIR-hl/Qwen2.5-1.5B-DPO,”] Hugging Face model card, 2024.],
     reference(12)[L. von Werra et al., “TRL,” v1.14.1. #link("https://github.com/huggingface/trl")[github.com/huggingface/trl].],
     reference(13)[K. Ji, “ActiveQuery,” commit e9958f2. #link("https://github.com/jkx19/ActiveQuery")[github.com/jkx19/ActiveQuery].],
   ),
