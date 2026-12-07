@@ -172,7 +172,7 @@ differ only in their settings.
 \subsection{Algorithm and model descriptions}
 
 For a prompt $x$ with a preferred answer $y_w$ and a rejected answer $y_l$, the
-DPO per-pair loss and implicit reward are \citep[Eq.~7]{rafailov2023dpo}
+DPO per-pair loss and implicit reward are \citep[Eq.~7 and Section~4]{rafailov2023dpo}
 \begin{equation}
   \ell_\text{DPO} = -\log \sigma\big(r_\theta(x, y_w) - r_\theta(x, y_l)\big),
   \qquad
