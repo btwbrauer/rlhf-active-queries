@@ -204,8 +204,8 @@ def quality(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
     """The average accuracy over the three benchmarks, in percentage points
     above DPO, against the labels queried.
 
-    The paper's claim is the shaded corner where it holds: at most half of the
-    labels, and at least DPO's accuracy.
+    Claim 1, as we test it, is the shaded corner where it holds: at most half
+    of the labels, and at least DPO's accuracy.
     """
     figure = new("poster-quality.svg", scale)
     axes = figure.add_subplot()
@@ -270,7 +270,7 @@ def quality(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
     axes.text(
         0.012,
         0.975,
-        "the paper's claim: ADPO matches DPO\nwith at most half of the labels",
+        "Claim 1 holds here: DPO's score\nwith at most half of the labels",
         transform=axes.transAxes,
         ha="left",
         va="top",
@@ -451,6 +451,6 @@ def confidence(records: Sequence[Record], scale: Scale = POSTER) -> Figure:
     # Accuracy in per cent, as the poster's text gives it.
     axes.yaxis.set_major_locator(MultipleLocator(0.05))
     axes.yaxis.set_major_formatter(PercentFormatter(xmax=1, decimals=0, symbol="\u2009%"))
-    axes.set_xlabel("mean reward margin on held-out pairs", **text(fontsize=scale.label))
+    axes.set_xlabel("mean signed reward margin on held-out pairs", **text(fontsize=scale.label))
     axes.set_ylabel("preference accuracy", **text(fontsize=scale.label))
     return figure
