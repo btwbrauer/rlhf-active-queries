@@ -24,7 +24,7 @@
 // figures are drawn for; the full width is what the main figure is drawn for.
 #let margin = 2.2cm
 #let gutter = 1.6cm
-#let body-size = 34pt
+#let body-size = 30pt
 #let unit = 1.2cm
 
 #let halves(left, right) = grid(columns: (1fr, 1fr), column-gutter: gutter, left, right)
@@ -117,13 +117,17 @@
   v(0.9cm)
   v(1fr)
   section(heads.findings)[
-    #thirds(..findings.map(((kicker, body)) => finding(kicker, body)))
+    #grid(
+      columns: (1fr, 0.9fr, 1.1fr),
+      column-gutter: 1.1cm,
+      ..findings.map(((kicker, body)) => finding(kicker, body)),
+    )
     #v(-0.2cm)
     #text(size: 44pt, weight: "semibold")[In short: #answer]
   ]
   // The answer closes the results, so it sits closer to them than to the
   // next section.
-  v(1.9cm)
+  v(1.3cm)
   v(1fr)
   halves(
     section(heads.labels, shown(fig-labels, labels-caption, caption)),
@@ -136,4 +140,14 @@
   v(0.9cm)
   v(1fr)
   section(heads.reproduced, halves(..reproduced))
+  v(0.35cm)
+  block(width: 100%, breakable: false)[
+    #set text(size: 19pt, fill: muted)
+    #set par(leading: 0.24em)
+    #line(length: 100%, stroke: 1pt + gold)
+    #v(-0.2em)
+    #text(weight: "semibold")[References]
+    #v(0.15cm)
+    #thirds(..references.map(entries => grid(row-gutter: 0.13cm, ..entries)))
+  ]
 }
