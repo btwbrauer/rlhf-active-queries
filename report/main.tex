@@ -216,6 +216,9 @@ two models without training them further: the starting model, and
 \texttt{AIR-hl/Qwen2.5-1.5B-DPO}, which AIR-hl obtained by applying full DPO
 to that starting model on \texttt{ultrafeedback\_binarized}, with $\beta = 0.01$,
 a learning rate of $10^{-6}$ and a global batch size of 128 \citep{airhldpo}.
+The model card does not say whether all weights were trained. It lists no LoRA
+settings, and its training script loads a separate reference model, which TRL
+needs only without LoRA. We therefore take it to be full fine-tuning.
 
 \subsection{Environments and datasets}
 
