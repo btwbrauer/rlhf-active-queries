@@ -140,8 +140,9 @@ percentiles of the resampled differences.
   benchmarks. By this rule the paper's own LoRA run, at 52\,\%, would narrowly
   fail as well; our verdict at $\gamma = 1.5$ (61\,\%) does not depend on it.
 
-  \item \textbf{Claim 2: with pseudo-labels disabled, the query rule offers no
-  detectable advantage over random selection at the same label budget.}
+  \item \textbf{Claim 2: pseudo-labels let ADPO match DPO's performance with
+  fewer preference-label queries. The choice of which pairs to query contributes
+  nothing to that saving.}
   The paper's LoRA ablation scores close to DPO without pseudo-labels
   \citep[Appendix~D.1, Table~7]{ji2024active}. We test the query rule by comparing
   ADPO without pseudo-labels to DPO on a random subset of the same size. The

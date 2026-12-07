@@ -55,8 +55,8 @@
 #let claims = (
   [ADPO reaches DPO's quality with about half the labels #ref-mark("1"). We
     test this with a strict 50#sym.space.nobreak% cutoff.],
-  [Ours: the pseudo-labels, not the choice of pairs, make up for the missing
-    labels.],
+  [Pseudo-labels let ADPO match DPO's performance with fewer preference-label
+    queries. The choice of which pairs to query contributes nothing to that saving.],
 )
 #let setup = (
   [LoRA fine-tuning #ref-mark("3") on Qwen2.5-1.5B #ref-mark("4")],
