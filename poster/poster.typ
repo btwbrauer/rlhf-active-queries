@@ -6,7 +6,7 @@
 
 #import "layout.typ": *
 
-#set page(paper: "a0", margin: margin)
+#set page(paper: "a0", margin: (rest: margin, bottom: 1.25cm))
 #set text(font: serif, size: body-size, fill: navy, lang: "en", number-type: "lining")
 #set par(justify: false, leading: 0.45em, spacing: 0.75em)
 #show math.equation: set text(font: "New Computer Modern Math")
@@ -15,13 +15,13 @@
 // A heading: letterspaced small capitals over a gold rule, more space above
 // than below, so it binds to its text.
 #let section(head, body) = block(width: 100%, breakable: false)[
-  #text(size: 50pt, tracking: 0.06em, smallcaps(head))
+  #text(size: 50pt, weight: "bold", tracking: 0.06em, smallcaps(head))
   #v(-0.55em)
   #line(length: 100%, stroke: 2pt + gold)
   #v(-0.1em)
   #body
 ]
-#let caption(body) = text(size: 28pt, fill: muted, style: "italic", body)
+#let caption(body) = text(size: 24pt, fill: muted, style: "italic", body)
 
 // The logo and the QR code each take one column of the grid, the title the
 // four between them; all three hang from one line, the title's cap height.
@@ -34,7 +34,7 @@
     align: (left + top, center + top, right + top),
     image("uzh-logo.svg", width: side),
     [
-      #text(size: 120pt, weight: "bold", title)
+      #text(size: 100pt, weight: "bold", title)
       #v(0.1em)
       #text(size: 34pt, subtitle)
       #v(-0.1em)
