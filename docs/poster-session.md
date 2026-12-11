@@ -4,7 +4,7 @@ How the four of us present the poster: a 60-second pitch, a walkthrough of three
 
 The session, as announced on OLAT on 7 and 9 December: the afternoon session starts at 16:00 in the entrance hall of BIN-0-K.02 and lasts about two hours. At least three teaching assistants visit us one after the other, about 10 minutes each: a pitch of 3 to 5 minutes, then their questions. All four of us stay at the poster the whole time; attendance is mandatory to pass the course. What counts is the clarity of the presentation and the rigour and clarity of the answers. The poster is A0 portrait and is brought along, not sent in beforehand.
 
-Order of the walkthrough: Timon opens, Björn explains the method, Simon the main result, Tim the controls and the twist, Timon closes. The segments split the story for the session; who did what in the project is in the report's Member Contributions.
+Order of the walkthrough: Björn opens, Timon explains the method, Simon the main result, Tim the controls and the twist, Björn closes. The segments split the story for the session; who did what in the project is in the report's Member Contributions.
 
 ## 1. The 60-second pitch
 
@@ -24,7 +24,7 @@ Anyone of us can give this one, alone, to a visitor in passing.
 
 The poster is a storyboard. Four numbered parts run down its left edge, one per speaker, and its drawn panels carry the letters A to F: part 1, *The question* (panels A to C); part 2, *How ADPO decides* (panels D to F and the strip with the two claims and what we ran); part 3, *The result* (the main figure); part 4, *Why* (the two bars and the twist). Each segment is about 35 to 45 seconds, counted at 150 words a minute. Three habits hold for everyone: point first and speak second; read no formula aloud and say "threshold gamma", never just "gamma", because in the course γ is the discount factor; end on the handover sentence word for word, so the next person knows their cue.
 
-### Segment 1, Timon: the question (part 1, panels A to C, the answer line)
+### Segment 1, Björn: the question (part 1, panels A to C, the answer line)
 
 Points to panel A, then the person and the stamp in panel B, then the pile in panel C. At "Our answer is here", the dark line under the title.
 
@@ -36,9 +36,9 @@ Points to panel A, then the person and the stamp in panel B, then the pile in pa
 >
 > So our question was: fewer labels, same quality? Our answer is here. Yes, with 36 percent of the labels. But not at the paper's setting, and thanks to the model's own guesses.
 
-**Handover:** "Björn built the method and ran the experiments. He will show you how ADPO decides when to ask."
+**Handover:** "Timon will show you how ADPO decides when to ask."
 
-### Segment 2, Björn: how ADPO decides, and what we ran (part 2, panels D to F, the strip)
+### Segment 2, Timon: how ADPO decides, and what we ran (part 2, panels D to F, the strip)
 
 Points to the meter in panel D: first the pointer, then the yellow zone. Then the two rows of panel E, the person first. At "Look at this row", pair 4 in panel F. Then Claim 1, Claim 2 and *What we ran* in the strip.
 
@@ -84,9 +84,9 @@ Points to the blue point *DPO on a random 36 %* in the main figure and the arrow
 >
 > It asks less because it is bolder, not wiser.
 
-**Handover:** "Timon will wrap up with what this means."
+**Handover:** "Björn will wrap up with what this means."
 
-### Segment 5, Timon: the close (the answer line, *What reproducing took*, QR code)
+### Segment 5, Björn: the close (the answer line, *What reproducing took*, QR code)
 
 Points to the answer line again. At the last sentence, the QR code. Then looks at the visitor and waits.
 
@@ -114,11 +114,11 @@ Who takes it is in brackets; anyone can start, the owner adds. The hard ones com
 
 4. **"You only tested the pseudo-labels at one threshold."** (Tim) Right, the ablation without pseudo-labels ran at γ = 1.5 only, so "the pseudo-labels carry the lead" is measured there. At γ = 1.0 we compare ADPO as a whole with random labels. Given how strongly the lower thresholds lean on pseudo-labels (64 % of pairs are not queried at γ = 1.0), we'd expect the same, but we haven't measured it.
 
-5. **"Why DPO and not PPO?"** (Björn) Because ADPO is DPO-based: the paper's practical method modifies DPO's loss. The "PPO" in the paper's theory algorithm, APPO, is a proximal update in a bandit model, not the PPO pipeline. Classic RLHF with PPO would also need a reward model and online sampling, four models in memory, which doesn't fit one 24 GB GPU.
+5. **"Why DPO and not PPO?"** (Timon) Because ADPO is DPO-based: the paper's practical method modifies DPO's loss. The "PPO" in the paper's theory algorithm, APPO, is a proximal update in a bandit model, not the PPO pipeline. Classic RLHF with PPO would also need a reward model and online sampling, four models in memory, which doesn't fit one 24 GB GPU.
 
 6. **"What did it cost?"** (Björn) One RTX 3090. A full run is 7.5 hours of training, 1.2 hours of evaluation, plus reference log-probabilities once per seed. 22 runs, about 180 GPU-hours, two weeks of nights. ADPO is not cheaper to train than DPO: it still passes every pair through the model to decide whether to ask. It saves labels, not compute.
 
-7. **"Isn't ADPO then just DPO with extra steps?"** (Björn) Almost, and that's revealing. Where the model is confident and right, its guess equals the label, so the update is exactly DPO's. It differs only where the model is confident and wrong: there it trains towards the answer the label rejected and reinforces its own mistake. That fits the drop in preference accuracy we see. It follows from the loss; we did not log how many pairs fall there.
+7. **"Isn't ADPO then just DPO with extra steps?"** (Timon) Almost, and that's revealing. Where the model is confident and right, its guess equals the label, so the update is exactly DPO's. It differs only where the model is confident and wrong: there it trains towards the answer the label rejected and reinforces its own mistake. That fits the drop in preference accuracy we see. It follows from the loss; we did not log how many pairs fall there.
 
 8. **"How do you know your implementation is right?"** (Björn) Two tests. Without a threshold, our trainer reproduces TRL's own DPO loss. With one, our loss matches the authors' fourteen lines bit for bit, edge cases included. The TRL version is pinned exactly, because we override a private method.
 
@@ -134,7 +134,7 @@ Who takes it is in brackets; anyone can start, the owner adds. The hard ones com
 
 14. **"Is your DPO baseline just too weak?"** (Simon) Possibly; it's the obvious objection. DPO with LoRA at the paper's learning rate moves the model little, while full DPO reaches 58.74, about ADPO's 58.80. But DPO gets nearly all its preference accuracy by step 300 of 940, so training longer at the same rate is unlikely to close the gap. A DPO run at a five times higher learning rate is the experiment we'd run next.
 
-15. **"The labels are from GPT-4, not humans."** (Timon) True, in the paper and here. UltraFeedback's preferences are GPT-4 ratings, so a "query" reads a stored label. That's fine for counting how many labels a method needs; it does mean we haven't tested real human disagreement.
+15. **"The labels are from GPT-4, not humans."** (Björn) True, in the paper and here. UltraFeedback's preferences are GPT-4 ratings, so a "query" reads a stored label. That's fine for counting how many labels a method needs; it does mean we haven't tested real human disagreement.
 
 16. **"Why 1.5B and not 7B like the paper?"** (Björn) 7B doesn't fit our single 24 GB card for training. We chose the same recipe at a fifth of the size: Qwen2.5-1.5B after the same supervised fine-tuning on UltraChat as the paper's Zephyr-β, agreed with our TA.
 
@@ -142,9 +142,9 @@ Who takes it is in brackets; anyone can start, the owner adds. The hard ones com
 
 18. **"Did you find anything wrong in the original work?"** (Björn) Two practical things. The README's `--Gamma=1.3` is silently ignored by the argument parser, so the run trains at the default γ = 2.0, a value the paper never reports. And the code can't count its queries, so the paper's headline number can't be reproduced from it. Paper, README and recipes also disagree on β and the schedule; we followed the paper's appendix C.
 
-19. **"So should people use ADPO?"** (Timon) If labels are the bottleneck, it can save a lot of them at a lower threshold than the paper suggests. But know that it saves them by trusting its own guesses, which makes the model more confident and less in line with held-out preferences. Check that before you rely on it.
+19. **"So should people use ADPO?"** (Björn) If labels are the bottleneck, it can save a lot of them at a lower threshold than the paper suggests. But know that it saves them by trusting its own guesses, which makes the model more confident and less in line with held-out preferences. Check that before you rely on it.
 
-20. **"What would you do with more compute?"** (Timon) Three things, each about a day: label noise, to see whether ADPO's lead depends on the labels at all; DPO at a higher learning rate, against the weak-baseline objection; and γ = 0.5 on two more seeds.
+20. **"What would you do with more compute?"** (Björn) Three things, each about a day: label noise, to see whether ADPO's lead depends on the labels at all; DPO at a higher learning rate, against the weak-baseline objection; and γ = 0.5 on two more seeds.
 
 ## 4. Cheat sheet
 
