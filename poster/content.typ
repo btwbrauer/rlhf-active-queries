@@ -47,7 +47,8 @@
     head: [A label: a person says which answer is better],
     says: [A is better.],
     stamp: [Label: A],
-    body: [Every label costs a person's time.],
+    body: [Every label costs a person's time. In our data, as in the
+      paper's, GPT-4 stands in for the person #ref-mark("5").],
   ),
   c: (
     head: [DPO asks a person about every pair],
@@ -89,7 +90,7 @@
     person: [a person],
     model: [own guess],
     wrong: [Pair 4: a person would have said B. Nobody checks a guess.],
-    body: [Four pairs, two labels asked for, two saved.],
+    body: [Four made-up pairs: two labels asked for, two saved.],
   ),
 )
 
@@ -130,8 +131,8 @@
   head: [The guesses bring the lead, not the choice of pairs],
   caption: [Lines: 95 % intervals. All runs share the model, the data and the settings.],
   body: [Claim 2 holds in substance. By our strict rule it narrowly fails:
-    on one benchmark the choice of pairs alone adds 0.13 points, just more
-    than nothing.],
+    on HellaSwag the choice of pairs alone adds 0.13 points [+0.003, +0.26],
+    just more than nothing.],
 )
 #let twist = (
   head: [Twist: the guesses make the model bolder, not wiser],
