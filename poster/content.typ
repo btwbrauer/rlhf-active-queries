@@ -1,10 +1,14 @@
-// The poster's text and its figures, for layout.typ to arrange and
-// poster.typ to style. Change wording here. The poster tells its story in
-// order: what DPO is, what ADPO changes, what we tested, the main figure, what
-// it means, why, and what we had to fix in the original code. Every number
-// here is in `just numbers` and the report.
+// The poster's words and the names of its figures, for layout.typ to draw
+// and arrange and poster.typ to style. Change wording here.
+//
+// The poster is a storyboard. Six panels, A to F, follow one pair of answers
+// from a person's label through DPO to ADPO's decision and to the data ADPO
+// trains on; then come the result, where it comes from and the twist. Every
+// term is shown as a picture before it gets its name, every panel's heading
+// is a full statement, and no panel says more than two short sentences.
+// Every number here is in `just numbers` and the report.
 
-#let ref-mark(ids) = text(size: 22pt, "[" + ids + "]")
+#let ref-mark(ids) = text(size: 0.72em, "[" + ids + "]")
 #let title = [Fewer labels, same quality?]
 #let subtitle = [
   Reproducing _Reinforcement Learning from Human Feedback with Active Queries_
@@ -13,113 +17,139 @@
 #let authors = ([Björn Brauer], [Simon Klipp], [Tim Schmid], [Timon Leupp])
 #let affiliation = [Reinforcement Learning, University of Zurich, autumn 2026]
 #let address = "github.com/btwbrauer/rlhf-active-queries"
+#let qr-label = [Report, code and all 22 runs]
 
-// 1. Background: where DPO sits in training a language model, and how it works.
-#let dpo = [
-  A chat model is trained in stages: first to continue text, then on example
-  dialogues, and last on _preferences_, so that it answers the way people
-  prefer. For this last stage, someone labels which of two answers to a prompt
-  is better.
-
-  *Direct preference optimization (DPO)* trains the model on these labelled
-  pairs. An answer's _reward_ measures how much more likely the model is to
-  give it than a frozen copy of itself from before this stage. For every pair, DPO
-  raises the reward of the preferred answer and lowers that of the other.
-  So DPO needs a label for every pair it trains on.
-]
-// DPO's reward and loss, which use the label, one per row.
-#let dpo-rule = [
-  $r_theta = beta log pi_theta \/ pi_"frozen"$ \
-  $ell_"DPO" = -log sigma (r_theta (x, y_"better") - r_theta (x, y_"worse"))$ #ref-mark("2")
+// The answer, in one line under the title.
+#let answer = [
+  Yes, with 36 % of the labels. But not at the paper's setting, and thanks to
+  the model's own guesses.
 ]
 
-// 2. The active part.
-#let adpo = [
-  Before *Active DPO (ADPO)* asks for a pair's label, it checks how sure the
-  model is. The margin $m$ measures how much more reward the model gives one
-  answer than the other. If $|m|$ is at or below a threshold $gamma$, the model is
-  unsure: ADPO asks for the label and trains as DPO does. Otherwise it skips
-  the label and treats the answer the model prefers as the better one, a
-  *pseudo-label*.
-]
-// ADPO's margin, which needs no label: answer 1 and answer 2, not better and worse.
-#let adpo-rule = [
-  $m = r_theta (x, y^1) - r_theta (x, y^2)$, before the label is known #ref-mark("1")
-]
-// 3. What we tested and how.
-#let test = [
-  ADPO picks _which_ pairs to label and trains on pseudo-labels for the rest.
-  To tell the two apart, we add a control the paper never ran: ADPO without
-  pseudo-labels against DPO on a *random* subset of equally many labels.
-]
+// The four parts, one per speaker, named on the tabs down the left edge.
+#let parts = ([The question], [How ADPO decides], [The result], [Why])
+
+// The example the storyboard follows. It is made up, and says so.
+#let example = (
+  prompt: [Why is the sky blue?],
+  a: [Air scatters sunlight. Blue light scatters the most, so blue reaches us
+    from the whole sky.],
+  b: [The sky mirrors the colour of the sea.],
+  note: [illustrative example],
+)
+
+// Panels A to F: the heading, then at most two short sentences.
+#let panels = (
+  a: (
+    head: [One training example: a prompt and two answers],
+    words: (prompt: [prompt], a: [answer A], b: [answer B]),
+  ),
+  b: (
+    head: [A label: a person says which answer is better],
+    says: [A is better.],
+    stamp: [Label: A],
+    body: [Every label costs a person's time.],
+  ),
+  c: (
+    head: [DPO asks a person about every pair],
+    count: [60,112 pairs],
+    stamp: [Label: B],
+    cost: [60,112 labels],
+    body: [*DPO*, direct preference optimization #ref-mark("2"), then makes
+      the better answer of every pair more likely.],
+  ),
+  d: (
+    head: [ADPO, active DPO, lets the model look first],
+    body: [The *margin* _m_ says how strongly the model itself prefers one
+      answer. Near zero, it is unsure.],
+    mark: [this pair: _m_ = +0.4],
+    left: [prefers B],
+    right: [prefers A],
+    sure-b: [sure: B],
+    unsure: [unsure],
+    sure-a: [sure: A],
+  ),
+  e: (
+    head: [Unsure? Ask a person. Sure? Keep its own guess],
+    ask: (value: [_m_ = +0.4], stamp: [Label: A], who: [asks a person]),
+    guess: (value: [_m_ = −3.1], stamp: [Own guess: B], who: [asks nobody]),
+    body: [The own guess is a *pseudo-label*. The threshold γ sets how wide
+      the unsure zone is; the paper uses γ = 1.5.],
+  ),
+  f: (
+    head: [So ADPO trains on a mix of labels and guesses],
+    columns: ([pair], [margin _m_], [unsure? \ |_m_| ≤ γ = 1.5], [trains on], [who says so]),
+    rows: (
+      ([1], [+0.4], true, [A is better], true),
+      ([2], [−3.1], false, [B is better], false),
+      ([3], [−0.9], true, [B is better], true),
+      ([4], [+2.6], false, [A is better], false),
+    ),
+    yes: [yes: ask],
+    no: [no],
+    person: [a person],
+    model: [own guess],
+    wrong: [Pair 4: a person would have said B. Nobody checks a guess.],
+    body: [Four pairs, two labels asked for, two saved.],
+  ),
+)
+
+// What we tested and what we ran, one strip.
 #let claims = (
-  [ADPO reaches DPO's quality with about half the labels #ref-mark("1"). We
-    test this with a strict 50#sym.space.nobreak% cutoff.],
-  [Pseudo-labels let ADPO match DPO's performance with fewer preference-label
-    queries. The choice of which pairs to query contributes nothing to that saving.],
+  (
+    [Claim 1: half the labels are enough],
+    [ADPO reaches DPO's quality with at most 50#sym.space.nobreak% of the
+      labels #ref-mark("1").],
+  ),
+  (
+    [Claim 2: the guesses do the saving],
+    [Choosing which pairs to ask about adds nothing to it.],
+  ),
 )
 #let setup = (
-  [LoRA fine-tuning #ref-mark("3") on Qwen2.5-1.5B #ref-mark("4")],
-  [60,112 preference pairs from UltraFeedback #ref-mark("5"), #ref-mark("6")],
-  [Scored on ARC, HellaSwag and TruthfulQA #ref-mark("7")–#ref-mark("9")],
-  [ADPO at $gamma$ = 1.5 (the paper's LoRA setting #ref-mark("1")), 1.0 and 0.5],
-  [3 seeds per configuration, 1 for $gamma$ = 0.5],
-  [22 runs on one RTX 3090],
+  [What we ran],
+  [Qwen2.5-1.5B with LoRA #ref-mark("3"),#ref-mark("4") on 60,112 pairs from
+    UltraFeedback #ref-mark("5"),#ref-mark("6"), scored on ARC, HellaSwag and
+    TruthfulQA #ref-mark("7")–#ref-mark("9"). 22 runs, 3 per setting, one
+    RTX 3090. Our control, which the paper never ran: DPO on as many labels,
+    picked at *random*.],
 )
 
-#let quality-caption = [
-  Mean benchmark score above DPO in percentage points. Bars show 95 % bootstrap
-  intervals over seeds and questions #ref-mark("10"). Circles show single seeds.
-  Shading marks the study's 50#sym.space.nobreak% label target at or above DPO's
-  score. The dotted line shows AIR-hl's full DPO checkpoint #ref-mark("11").
-  The two 53k arms test Claim 2 at the same label budget.
-]
-
-// 4. What the results mean, one finding per column, then the answer.
-#let findings = (
-  (
-    [At the paper's threshold, $gamma$ = 1.5],
-    [ADPO beats DPO on all three benchmarks, by 1.5 points on average. But it
-      asks for *61 %* of the labels, not at most 50 %. Claim 1 fails.],
-  ),
-  (
-    [Exploratory: $gamma$ = 1.0],
-    [ADPO asks for only *36 %* of the labels and still beats DPO, by 1.6
-      points. DPO on a random 36 % falls behind. Claim 1 holds.],
-  ),
-  (
-    [Where the gain comes from],
-    [Without pseudo-labels, ADPO matches DPO. Query selection beats random
-      by *0.13* points on one benchmark, so Claim 2 narrowly fails.
-      Pseudo-labels add #box[*1.6* points].],
-  ),
+// The result.
+#let result = (
+  head: [With 36 % of the labels ADPO beats DPO. At the paper's setting it needs 61 %.],
+  caption: [
+    Each point is one way of training, scored on three benchmarks and averaged
+    over three runs. Bars: 95 % intervals #ref-mark("10"). Only γ = 1.5 is the
+    paper's setting; γ = 1.0 and 0.5 are our own, exploratory runs. A
+    published, fully fine-tuned DPO model scores +1.5 #ref-mark("11").
+  ],
 )
-#let answer = [
-  below the paper's threshold, ADPO beats DPO with under half the labels,
-  mostly thanks to its pseudo-labels.
-]
 
-#let labels-caption = [
-  Labels asked for so far, over one epoch of training, seed 1. ADPO asks less
-  often as its margins grow; DPO needs a label for every pair.
-]
+// Where the lead comes from, and the twist.
+#let gain = (
+  head: [The guesses bring the lead, not the choice of pairs],
+  caption: [Lines: 95 % intervals. All runs share the model, the data and the settings.],
+  body: [Claim 2 holds in substance. By our strict rule it narrowly fails:
+    on one benchmark the choice of pairs alone adds 0.13 points, just more
+    than nothing.],
+)
+#let twist = (
+  head: [Twist: the guesses make the model bolder, not wiser],
+  caption: [After training, on pairs the model never saw, against their labels.],
+  body: [A wrong guess is never corrected, as for pair 4 in panel F. Benchmark
+    scores rise all the same. Why is our open question.],
+)
 
-#let confidence-caption = [
-  Signed reward margin and preference accuracy on held-out pairs, averaged over seeds.
-]
-#let confidence = [
-  With pseudo-labels, reward margins grow and the model queries fewer labels.
-  Agreement with held-out labels falls from DPO's 70 % to 68 % at
-  $gamma = 1.5$ and 59 % at 0.5. Benchmark scores still rise.
-]
-
-// 5. What we had to do to reproduce the paper at all.
+// What we had to do to reproduce the paper at all.
 #let reproduced = (
-  [*We re-implemented ADPO* in TRL #ref-mark("12"), Hugging Face's library for preference
-    training, on its current version. Our loss matches the authors' code
-    exactly.],
-  [*The authors' code does not count labels* #ref-mark("13"), so the paper's main result
-    cannot be checked, and it cannot run ADPO without pseudo-labels. We added both.],
+  head: [What reproducing took],
+  items: (
+    [*We rebuilt ADPO* in TRL #ref-mark("12"), Hugging Face's library for
+      preference training. Our loss matches the authors' code exactly.],
+    [*The authors' code does not count labels* #ref-mark("13"), so the
+      paper's main number cannot be checked with it. We added the counter
+      and the run without pseudo-labels.],
+  ),
 )
 
 #let reference(number, body) = grid(
@@ -150,19 +180,7 @@
   ),
 )
 
-#let heads = (
-  dpo: [Background: DPO],
-  adpo: [The active part: ADPO],
-  test: [Our test],
-  setup: [Setup],
-  quality: [ADPO beats DPO, and random labels too],
-  findings: [What the results mean],
-  labels: [ADPO asks less as it trains],
-  confidence: [Plot twist: bolder, not wiser],
-  reproduced: [What reproducing the code took],
-)
-#let qr-label = [Report, code and all 22 runs]
 
-#let fig-quality = "/figures/poster-quality.svg"
-#let fig-labels = "/figures/poster-labels.svg"
-#let fig-confidence = "/figures/poster-confidence.svg"
+#let fig-answer = "/figures/poster-answer.svg"
+#let fig-gain = "/figures/poster-gain.svg"
+#let fig-twist = "/figures/poster-twist.svg"
