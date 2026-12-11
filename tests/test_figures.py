@@ -10,7 +10,7 @@ import pytest
 import typst
 
 from adpo.figures import MARKERS, draw_all, label_budget, load, quality_labels, spread
-from adpo.poster_figures import REPORT, draw_poster
+from adpo.poster_figures import REPORT, answer, draw_poster, gain
 
 ROOT = Path(__file__).parent.parent
 
@@ -55,7 +55,7 @@ def test_every_poster_figure_is_drawn_with_runs_and_without(tmp_path: Path) -> N
         paths = draw_poster(
             tmp_path / results, tmp_path / f"poster-{results}", ROOT / "poster/fonts"
         )
-        assert len(paths) == 4
+        assert len(paths) == 7
         for path in paths:
             assert path.read_text().startswith("<?xml")
 
@@ -105,6 +105,22 @@ def test_the_poster_figures_are_drawn_at_the_reports_size_too(tmp_path: Path) ->
     ]
     for path in paths:
         assert path.read_bytes().startswith(b"%PDF")
+
+
+def test_the_answer_names_each_arm_and_gives_its_verdict() -> None:
+    figure = answer(study(), resamples=200)
+    said = [text.get_text() for text in figure.axes[0].texts]
+    assert "ADPO at the paper's setting, γ = 1.5" in said
+    assert "Claim 1 fails: more than half" in said
+    assert "one run only: no clear gain" in said
+    assert any(line.startswith("DPO on a random 60 %") for line in said)
+
+
+def test_the_gain_sets_the_choice_of_pairs_beside_the_guesses() -> None:
+    figure = gain(study(), resamples=200)
+    said = [text.get_text() for text in figure.axes[0].texts]
+    assert "choosing which pairs to ask about" in said
+    assert "training on its own guesses" in said
 
 
 def test_quality_against_labels_draws_every_arm_against_dpo() -> None:
