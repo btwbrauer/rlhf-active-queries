@@ -1,6 +1,8 @@
 # Poster session, 15 December 2026
 
-How the four of us present the poster: a 60-second pitch, a 3-minute walkthrough split into one segment per person, the questions we expect with who takes each, and a one-page cheat sheet. Every number here is the report's (`report/main.tex`), computed from `results/` by `just numbers`; where a number is open in the proofreading pull request, the note says so.
+How the four of us present the poster: a 60-second pitch, a walkthrough of three and a half minutes split into one segment per person, the questions we expect with who takes each, and a one-page cheat sheet. Every number here is the report's (`report/main.tex`), computed from `results/` by `just numbers`; where a number is open in the proofreading pull request, the note says so.
+
+The session, as announced on OLAT on 7 and 9 December: the afternoon session starts at 16:00 in the entrance hall of BIN-0-K.02 and lasts about two hours. At least three teaching assistants visit us one after the other, about 10 minutes each: a pitch of 3 to 5 minutes, then their questions. All four of us stay at the poster the whole time; attendance is mandatory to pass the course. What counts is the clarity of the presentation and the rigour and clarity of the answers. The poster is A0 portrait and is brought along, not sent in beforehand.
 
 Order of the walkthrough: Timon opens, Björn explains the method, Simon the main result, Tim the controls and the twist, Timon closes. The segments split the story for the session; who did what in the project is in the report's Member Contributions.
 
@@ -8,65 +10,97 @@ Order of the walkthrough: Timon opens, Björn explains the method, Simon the mai
 
 Anyone of us can give this one, alone, to a visitor in passing.
 
-> Aligning a language model needs people to say which of two answers is better, and those labels are the expensive part. The paper we reproduced, ADPO, asks for a label only when the model is unsure about a pair, and trains on its own guess everywhere else. It claims DPO's quality with at most half of the labels.
+> To teach a chatbot what people prefer, a person compares two answers and says which is better. Each verdict is one label, and labels are expensive.
 >
-> We re-implemented it, trained a 1.5-billion-parameter model on 60,000 preference pairs, 22 runs on three seeds, and added the control the paper never ran: plain DPO on a random subset of the same size.
+> DPO, the usual method, needs a label for every pair. The paper's method, ADPO, asks only when the model is unsure, and otherwise trains on its own guess. The paper claims the same quality with at most half of the labels.
 >
-> At the paper's own setting, our primary test, the answer is no: ADPO beats DPO but asks for 61 % of the labels. In an exploratory run one threshold lower it asks for 36 % and still wins, while a random 36 % falls behind. And the saving comes from the guessed labels, not from choosing which pairs to ask about. The twist: those guesses make the model more confident, not more right.
-
-## 2. The 3-minute walkthrough, along the poster
-
-The poster reads top to bottom in five bands: the answer with its three numbers; *The promise* beside *Our test*; the main figure *ADPO beats DPO, and random labels too*; *How the labels fall* beside *Plot twist*; and *Along the way*. Each segment is about 35 to 45 seconds. The handover sentence ends each segment word for word, so the next person knows their cue.
-
-### Segment 1, Timon: the question (top band, *The promise*)
-
-Points to the title and the answer line.
-
-> Our question is on top: fewer labels, same quality? Training a chatbot to follow human preferences means showing people two answers and asking which is better, thousands of times. The paper we reproduced, by Ji, He and Gu, says you can skip half of those questions. Their method, ADPO, only asks when the model is unsure. Our answer is the line below the title: not at the paper's threshold, but one step lower, and mostly thanks to the guessed labels, not to which labels it asks for.
-
-**Handover:** "Björn built the method and ran the experiments, so he'll show you how ADPO decides when to ask."
-
-### Segment 2, Björn: the method and the setup (*The promise* box, *Our test*)
-
-Points to the margin formula and the number line under it.
-
-> ADPO starts from DPO. For every pair the model has an implicit reward margin m: how much more it now prefers one answer than the other, compared with where it started. If |m| is at most a threshold γ, the model is unsure, so it asks for the label and trains exactly like DPO. If |m| is larger, it doesn't ask and trains on its own guess, the sign of m. We call that a pseudo-label. The paper uses γ = 1.5.
+> We rebuilt it, trained a small model, and added a control: plain DPO on a random part of the labels.
 >
-> We re-implemented ADPO on the current version of Hugging Face's TRL, checked its loss bit for bit against the authors' code, and trained Qwen2.5-1.5B with LoRA on UltraFeedback, 60,112 pairs, with the paper's settings. Every configuration ran on three seeds, 22 runs, about 180 GPU-hours on one RTX 3090.
-
-Points to *Our test*.
-
-> We tested two claims. One: ADPO reaches DPO's quality with at most half of the labels, tested at the paper's γ = 1.5, with lower thresholds as an exploratory check. Two: the saving comes from the pseudo-labels, not from the choice of which pairs to ask about, tested by switching the pseudo-labels off.
-
-**Handover:** "Simon will walk you through what came out."
-
-### Segment 3, Simon: the main result (top numbers, main figure)
-
-Points to the main figure, then to the first two numbers in the top band.
-
-> Each dot is one configuration: on the x-axis the labels it asked for, on the y-axis its average score on three benchmarks, ARC, HellaSwag and TruthfulQA, in points above DPO. The bars are 95 % bootstrap intervals over seeds and questions; we call something a win only if the whole bar is above zero. The shaded area is the paper's claim.
+> At the paper's setting the answer is no: it wins, but asks for 61 percent of the labels. One step lower, in an exploratory run, it asks for 36 percent and still wins. A random 36 percent falls behind.
 >
-> At the paper's threshold, the gold dot is 1.5 points above DPO, on all three benchmarks and every seed, about what the paper reports. But it asked for 61 % of the labels, outside the shaded area, so in our primary test Claim 1 fails. We then explored one threshold lower, γ = 1.0: ADPO asks for 36 % and is still 1.6 points ahead, inside the shaded area. So Claim 1 fails at the default and holds exploratively one step lower; 1.0 is also the best value in the paper's own sweep.
+> The gain comes from the model's own guesses, not from choosing which pairs to ask. The twist: the guesses make it more confident, but less often right.
 
-**Handover:** "But fewer labels only count if fewer labels are a handicap, and that's the control Tim will show you."
+## 2. The walkthrough, along the poster
 
-### Segment 4, Tim: the controls and the twist (blue and red dots, *How the labels fall*, *Plot twist*)
+The poster is a storyboard. Four numbered parts run down its left edge, one per speaker, and its drawn panels carry the letters A to F: part 1, *The question* (panels A to C); part 2, *How ADPO decides* (panels D to F and the strip with the two claims and what we ran); part 3, *The result* (the main figure); part 4, *Why* (the two bars and the twist). Each segment is about 35 to 45 seconds, counted at 150 words a minute. Three habits hold for everyone: point first and speak second; read no formula aloud and say "threshold gamma", never just "gamma", because in the course γ is the discount factor; end on the handover sentence word for word, so the next person knows their cue.
 
-Points to the blue dots, then the red one, then the right-hand figure.
+### Segment 1, Timon: the question (part 1, panels A to C, the answer line)
 
-> The paper never compares against plain DPO on a random subset of the same size. We did, the blue dots. A random 61 % of the labels is almost as good as all of them, so at the paper's threshold the saving isn't special. A random 36 % does fall behind DPO, while ADPO at 36 % is ahead, so there the saving is ADPO's own.
+Points to panel A, then the person and the stamp in panel B, then the pile in panel C. At "Our answer is here", the dark line under the title.
+
+> Here is one prompt and two answers. A person reads both and says which is better. That verdict is one label.
 >
-> Then Claim 2. The red dot is ADPO without pseudo-labels: it still chooses which pairs to ask about, but skips the rest. It lands right on the blue line. Choosing the queries adds 0.13 points on one benchmark, which is just enough to fail the strict rule we set, so formally Claim 2 narrowly fails. The pseudo-labels add 1.6.
+> To teach a language model what people prefer, you need many of these. DPO, the usual method, needs a label for every one of 60,112 pairs.
 >
-> And here's the twist. The pseudo-labels widen the model's margins even on pairs it never saw, so more pairs look sure and fewer get asked. At the same time, agreement with held-out preferences falls from 70 to 59 %. The model stops asking because it gets bolder, not wiser.
+> The paper we reproduced, by Ji, He and Gu, says half of them are enough. Its method, ADPO, only asks when the model is unsure.
+>
+> So our question was: fewer labels, same quality? Our answer is here. Yes, with 36 percent of the labels. But not at the paper's setting, and thanks to the model's own guesses.
 
-**Handover:** "Timon will wrap up with what this means and what we'd do next."
+**Handover:** "Björn built the method and ran the experiments. He will show you how ADPO decides when to ask."
 
-### Segment 5, Timon: the close (*Along the way*, QR code)
+### Segment 2, Björn: how ADPO decides, and what we ran (part 2, panels D to F, the strip)
 
-> So: ADPO does beat DPO, but at the paper's threshold it needs more than half the labels; only one step lower, in our exploratory runs, does the saving hold, and it's the guessed labels that do the work, not the clever choice of questions. Along the way we found that the README's gamma flag is silently ignored, so the released code trains at γ 2.0, and that the code can't count its own queries, so we added the counter. The open question is why the benchmarks rise while preference accuracy falls. Everything, code and all 22 run records, is behind the QR code.
+Points to the meter in panel D: first the pointer, then the yellow zone. Then the two rows of panel E, the person first. At "Look at this row", pair 4 in panel F. Then Claim 1, Claim 2 and *What we ran* in the strip.
 
-If a visitor stays, the person whose segment their question touches takes it (section 3).
+> For every pair, the model already leans towards one answer. That leaning is one number, the margin.
+>
+> Here it is on a line. The middle is the unsure zone, and the threshold gamma sets its width.
+>
+> Inside the zone, the model asks a person. Outside, nobody is asked, and the model's own guess becomes the label. That is a pseudo-label.
+>
+> Look at this row: the guess is wrong, and nobody finds out.
+>
+> The paper claims two things. One: DPO's quality with at most half of the labels. Two: the saving comes from the pseudo-labels, not from choosing which pairs to ask.
+>
+> We tested both: one small language model, 60,112 pairs, 22 runs.
+
+**Handover:** "Simon will show you what came out."
+
+### Segment 3, Simon: the main result (part 3, the main figure)
+
+Points to the two axes, then DPO's point at 100 % on the zero line, ADPO at 61 %, the dashed line at half of the labels, ADPO at 36 % in the green corner.
+
+> This figure is our main result. Left to right is the share of labels asked for. Bottom to top is the score, compared with DPO.
+>
+> The score is the average of three benchmarks. DPO, with all labels, sits at zero.
+>
+> At the paper's setting, ADPO is 1.5 points above DPO. But it asked for 61 percent of the labels. That is more than half, so the first claim fails there.
+>
+> One step lower, at threshold 1.0, it asked for 36 percent and is 1.6 points ahead. That run is exploratory: we added it after the first results.
+
+**Handover:** "But is it hard to do well with fewer labels? That is the control Tim will show you."
+
+### Segment 4, Tim: the control, where the lead comes from, and the twist (main figure, part 4)
+
+Points to the blue point *DPO on a random 36 %* in the main figure and the arrow up to ADPO. Then the two bars in part 4, the long one first. Then the twist: the rising bars, then the falling ones.
+
+> First, the control the paper never ran: plain DPO on a random 36 percent of the labels. It falls behind DPO, while ADPO with 36 percent is ahead.
+>
+> Where does the gain come from? Training on its own guesses adds 1.57 points. Choosing which pairs to ask adds 0.13.
+>
+> That 0.13 is tiny, but just above zero. So by our strict rule the second claim narrowly fails. In substance it holds.
+>
+> The twist. The model's mean margin grows from 0.5 to 4.4: it gets more confident. But its agreement with unseen labels falls from 70 to 59 percent.
+>
+> It asks less because it is bolder, not wiser.
+
+**Handover:** "Timon will wrap up with what this means."
+
+### Segment 5, Timon: the close (the answer line, *What reproducing took*, QR code)
+
+Points to the answer line again. At the last sentence, the QR code. Then looks at the visitor and waits.
+
+> So, back to the question: fewer labels, same quality?
+>
+> Yes, with 36 percent of the labels, in an exploratory run. At the paper's own setting it needs 61 percent, so there the claim fails.
+>
+> And the gain comes from the model's own guesses, not from choosing the questions. Those guesses make it more confident and less often right.
+>
+> Why the benchmark scores still rise is our open question.
+>
+> The code and the records of all 22 runs are behind this QR code. What would you like to know more about?
+
+If a visitor stays, the person whose segment their question touches takes it (section 3). The others join in only to add what is missing, in one sentence.
 
 ## 3. Questions we expect
 
