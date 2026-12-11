@@ -144,8 +144,12 @@ def documents(directory: Path) -> None:
 
 def test_the_poster_typesets_without_warnings(tmp_path: Path) -> None:
     documents(tmp_path)
+    # The poster's text is in the typeface of poster/fonts, as scripts/typeset.py loads it.
     pdf, warnings = typst.compile_with_warnings(
-        str(tmp_path / "poster/poster.typ"), root=str(tmp_path), ignore_system_fonts=True
+        str(tmp_path / "poster/poster.typ"),
+        root=str(tmp_path),
+        font_paths=[str(ROOT / "poster/fonts")],
+        ignore_system_fonts=True,
     )
     assert isinstance(pdf, bytes)
     assert pdf.startswith(b"%PDF")
@@ -160,6 +164,7 @@ def test_the_poster_fits_one_page(tmp_path: Path) -> None:
         root=str(tmp_path),
         format="png",
         ppi=1,
+        font_paths=[str(ROOT / "poster/fonts")],
         ignore_system_fonts=True,
     )
     assert isinstance(pages, bytes)
