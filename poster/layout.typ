@@ -258,48 +258,67 @@
 
 // ---- the six panels --------------------------------------------------------
 
-#let named(word, body) = stack(spacing: 0.2cm, text(size: small-size, fill: soft, word), body)
 
+// Panel A: the three steps of training a chat model, one card each, with
+// the last one marked as the step this poster is about.
 #let panel-a = panel("A", panels.a.head)[
   #v(1fr)
-  #grid(
-    columns: (1fr, 68%),
-    align: (left + bottom, left),
-    caption(emph(example.note)),
-    named(
-      panels.a.words.prompt,
-      bubble(fill: person-tint, stroke: none, speaker: right, text(weight: "semibold", example.prompt)),
-    ),
-  )
-  #v(0.15cm)
-  #named(panels.a.words.a, bubble(example.a))
-  #v(0.15cm)
-  #named(panels.a.words.b, bubble(example.b))
+  #for (index, (doing, learns)) in stages.enumerate() {
+    let last = index == stages.len() - 1
+    let colour = if last { person-ink } else { soft }
+    block(
+      width: 100%,
+      fill: if last { person-tint } else { white },
+      stroke: if last { 3.5pt + person-ink } else { 1.5pt + edge },
+      radius: 0.5cm,
+      inset: (x: 0.5cm, y: 0.35cm),
+      grid(
+        columns: (auto, 1fr, auto),
+        column-gutter: 0.5cm,
+        align: (horizon, horizon, right + horizon),
+        box(circle(radius: 0.6cm, fill: colour, align(center + horizon, text(
+          size: 28pt,
+          weight: "bold",
+          fill: white,
+          str(index + 1),
+        )))),
+        stack(
+          spacing: 0.15cm,
+          text(weight: "bold", fill: if last { person-ink } else { ink }, doing),
+          text(size: small-size, fill: soft, learns),
+        ),
+        if last { stamp(here, size: 22pt, angle: 4deg) } else { [] },
+      ),
+    )
+    if not last {
+      v(-0.35cm)
+      align(center, text(size: 30pt, fill: edge.darken(25%), sym.arrow.b))
+      v(-0.35cm)
+    }
+  }
   #v(1fr)
+  #panels.a.body
 ]
 
+// Panel B: the example pair, with the person's pick stamped on answer A.
 #let panel-b = panel("B", panels.b.head)[
   #v(1fr)
-  #align(center, grid(
-    columns: (auto, auto, auto),
-    column-gutter: 0.7cm,
-    align: horizon,
-    stack(
-      spacing: 0.35cm,
-      align(center, person(size: 4cm)),
-      box(width: 6.4cm, bubble(fill: person-tint, stroke: none, speaker: left, align(center, text(
-        weight: "semibold",
-        panels.b.says,
-      )))),
-    ),
-    arrow(length: 2.4cm, colour: person-ink),
-    box({
-      pair(pick: "A", width: 8.2cm)
-      place(bottom + right, dx: 0.9cm, dy: 1.25cm, stamp(panels.b.stamp))
-    }),
-  ))
-  #v(1.3cm)
+  #set text(size: small-size)
+  #grid(
+    columns: (1fr, 72%),
+    align: (left + bottom, left),
+    caption(emph(example.note)),
+    bubble(fill: white, stroke: 1.5pt + edge, speaker: right, text(weight: "semibold", example.prompt)),
+  )
+  #v(0.75cm)
+  #box(width: 100%, {
+    bubble(fill: person-tint, stroke: 3pt + person-ink, [*A* #h(0.2cm) #example.a])
+    place(top + right, dx: 0.3cm, dy: -1.2cm, stamp(panels.b.stamp, size: 24pt))
+  })
+  #v(0.1cm)
+  #bubble([*B* #h(0.2cm) #example.b])
   #v(1fr)
+  #set text(size: body-size)
   #panels.b.body
 ]
 
@@ -401,9 +420,9 @@
     }
     let chip(body, fill) = box(fill: fill, radius: 0.25cm, inset: (x: 0.3cm, y: 0.14cm), body)
     table(
-      columns: (auto, auto, 1fr, auto, auto),
+      columns: (auto, auto, auto, auto, auto),
       align: (center + horizon, right + horizon, center + horizon, left + horizon, left + horizon),
-      inset: (x: 0.35cm, y: 0.33cm),
+      inset: (x: 0.22cm, y: 0.33cm),
       stroke: (x, y) => if y > 0 { (top: 1.5pt + edge) },
       fill: (x, y) => if y == 4 { guess-tint } else if y > 0 { white },
       ..panels.f.columns.map(c => text(size: 24pt, fill: soft, weight: "semibold", c)),
@@ -420,13 +439,15 @@
         .flatten(),
     )
   }
-  #v(-0.35cm)
-  #text(size: 28pt, fill: guess-ink, weight: "semibold", panels.f.wrong)
   #v(1fr)
   #panels.f.body
 ]
 
 // ---- the page --------------------------------------------------------------
+
+// Both rows of panels share their columns, so that A stands over D, B over
+// E and C over F, all three equally wide.
+#let panel-columns = (1fr, 1fr, 1fr)
 
 #let storyboard(header) = {
   header
@@ -440,19 +461,23 @@
   )))
   v(0.5cm)
   v(1fr)
-  part(1, strip(16cm, (1fr, 1fr, 1fr), panel-a, panel-b, panel-c))
+  part(1, strip(17.4cm, panel-columns, panel-a, panel-b, panel-c))
   v(0.5cm)
   v(1fr)
   part(2)[
-    #strip(18.5cm, (1fr, 1fr, 1.22fr), panel-d, panel-e, panel-f)
+    #strip(18.5cm, panel-columns, panel-d, panel-e, panel-f)
     #v(0.5cm)
     #block(width: 100%, stroke: 2.5pt + edge, radius: 0.9cm, inset: 0.7cm, grid(
       columns: (1fr, 1fr, 2.15fr),
       column-gutter: 1cm,
-      ..(..claims, setup).map(((head, body)) => [
-        #text(size: 32pt, weight: "bold", head)
+      ..(..claims, setup).map(entry => [
+        #text(size: 32pt, weight: "bold", entry.at(0))
         #v(-0.25cm)
-        #body
+        #entry.at(1)
+        #if entry.len() > 2 [
+          #v(-0.2cm)
+          #text(fill: soft, weight: "semibold", entry.at(2))
+        ]
       ]),
     ))
   ]
@@ -476,15 +501,23 @@
       #image(figure, width: 100%)
       #v(-0.1cm)
       #caption(words.caption)
-      #v(0.25cm)
+      #v(0.45cm)
       #v(1fr)
-      #words.body
+      // A verdict on one of the claims, marked as the figure marks Claim 1's.
+      #if "verdict" in words {
+        box(fill: guess-tint, radius: 0.3cm, outset: (y: 0.15cm), inset: (x: 0.3cm), text(
+          weight: "bold",
+          fill: guess-ink,
+          words.verdict,
+        ))
+        h(0.3cm)
+      }#words.body
     ]),
   ))
   v(0.5cm)
   v(1fr)
   grid(
-    columns: (auto, 1fr, 1fr),
+    columns: (auto, 0.85fr, 1.15fr),
     column-gutter: 1cm,
     text(size: 32pt, weight: "bold", reproduced.head),
     ..reproduced.items.map(item => text(size: 28pt, item)),
