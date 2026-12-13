@@ -2,7 +2,7 @@
 
 Group project for Reinforcement Learning (Prof. Giorgia Ramponi, UZH), autumn semester 2026: a reproducibility study in the format of the ML Reproducibility Challenge, presented at the poster session on 15 December 2026.
 
-**Paper:** Ji, He & Gu, *Reinforcement Learning from Human Feedback with Active Queries*, TMLR 2024 ([arXiv:2402.09401](https://arxiv.org/abs/2402.09401)), project P28 in the course. Its algorithm ADPO trains like DPO, but asks for a preference label only where the policy is unsure which answer is better, and otherwise trains on its own prediction. The paper reports DPO's quality with a fraction of the labels.
+**Paper:** Ji, He & Gu, *Reinforcement Learning from Human Feedback with Active Queries*, TMLR 2025 ([arXiv:2402.09401](https://arxiv.org/abs/2402.09401)), project P28 in the course. Its algorithm ADPO trains like DPO, but asks for a preference label only where the policy is unsure which answer is better, and otherwise trains on its own prediction. The paper reports DPO's quality with a fraction of the labels.
 
 **Status:** ADPO is implemented on TRL and tested against the authors' code. All 22 runs of the study are done on one RTX 3090, three seeds per arm and ADPO at γ 0.5 on one, with their records in `results/`. The report is `report/main.tex`, the poster `poster/poster.typ`. [docs/open-questions.md](docs/open-questions.md) lists what is still open.
 

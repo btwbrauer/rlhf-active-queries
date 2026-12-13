@@ -110,9 +110,9 @@
   [What we ran],
   [Qwen2.5-1.5B with LoRA #ref-mark("3"),#ref-mark("4") on 60,112 pairs from
     UltraFeedback #ref-mark("5"),#ref-mark("6"), scored on ARC, HellaSwag and
-    TruthfulQA #ref-mark("7")–#ref-mark("9"). 22 runs, 3 per setting, one
-    RTX 3090. Our control, which the paper never ran: DPO on as many labels,
-    picked at *random*.],
+    TruthfulQA #ref-mark("7")–#ref-mark("9"). 22 runs on one RTX 3090, 3 per
+    setting, 1 at γ~=~0.5. Our control, not in the paper: DPO on as many
+    labels, picked at *random*.],
 )
 
 // The result.
@@ -120,7 +120,7 @@
   head: [With 36 % of the labels ADPO beats DPO. At the paper's setting it needs 61 %.],
   caption: [
     Each point is one way of training, scored on three benchmarks and averaged
-    over three runs. Bars: 95 % intervals #ref-mark("10"). Only γ = 1.5 is the
+    over three runs, γ = 0.5 over one. Bars: 95 % intervals #ref-mark("10"). Only γ = 1.5 is the
     paper's setting; γ = 1.0 and 0.5 are our own, exploratory runs. A
     published, fully fine-tuned DPO model scores +1.5 #ref-mark("11").
   ],
