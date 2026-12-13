@@ -111,7 +111,7 @@
   [Qwen2.5-1.5B with LoRA #ref-mark("3"),#ref-mark("4") on 60,112 pairs from
     UltraFeedback #ref-mark("5"),#ref-mark("6"), scored on ARC, HellaSwag and
     TruthfulQA #ref-mark("7")–#ref-mark("9"). 22 runs on one RTX 3090, 3 per
-    setting, 1 at γ = 0.5. Our control, not in the paper: DPO on as many
+    setting, 1 at γ~=~0.5. Our control, not in the paper: DPO on as many
     labels, picked at *random*.],
 )
 
