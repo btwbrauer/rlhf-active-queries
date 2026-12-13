@@ -1,6 +1,6 @@
 # rlhf-active-queries
 
-Group project P28 for Reinforcement Learning (Prof. Giorgia Ramponi, UZH), autumn semester 2026: a reproducibility study of Ji, He & Gu, *Reinforcement Learning from Human Feedback with Active Queries* (TMLR 2024), in the format of the ML Reproducibility Challenge. ADPO trains like DPO but queries a preference label only where the policy is unsure. All runs are done; what remains is the report, the poster and the poster session. `README.md` explains setup and reproduction in full, `docs/open-questions.md` lists what is still open.
+Group project P28 for Reinforcement Learning (Prof. Giorgia Ramponi, UZH), autumn semester 2026: a reproducibility study of Ji, He & Gu, *Reinforcement Learning from Human Feedback with Active Queries* (TMLR 2025), in the format of the ML Reproducibility Challenge. ADPO trains like DPO but queries a preference label only where the policy is unsure. All runs are done; what remains is the report, the poster and the poster session. `README.md` explains setup and reproduction in full, `docs/open-questions.md` lists what is still open.
 
 ## Team
 

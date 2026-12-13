@@ -150,7 +150,7 @@ Who takes it is in brackets; anyone can start, the owner adds. The hard ones com
 
 The names in brackets say who presents each part, not who did it.
 
-**The study.** Reproduction of Ji, He & Gu, *RLHF with Active Queries* (TMLR 2024), ML Reproducibility Challenge format. Qwen2.5-1.5B (after SFT on UltraChat), LoRA rank 64 on all linear layers, UltraFeedback 60,112 pairs, β 0.1, lr 1e-5, one epoch. ARC-Challenge (25-shot), HellaSwag (10-shot), TruthfulQA MC2 (0-shot). 8 arms, 3 seeds (γ 0.5: 1), 22 runs, about 180 GPU-hours on one RTX 3090.
+**The study.** Reproduction of Ji, He & Gu, *RLHF with Active Queries* (TMLR 2025), ML Reproducibility Challenge format. Qwen2.5-1.5B (after SFT on UltraChat), LoRA rank 64 on all linear layers, UltraFeedback 60,112 pairs, β 0.1, lr 1e-5, one epoch. ARC-Challenge (25-shot), HellaSwag (10-shot), TruthfulQA MC2 (0-shot). 8 arms, 3 seeds (γ 0.5: 1), 22 runs, about 180 GPU-hours on one RTX 3090.
 
 **ADPO in one line.** Margin m = how much more the model now prefers answer 1 over answer 2; if |m| ≤ γ ask for the label and train like DPO, else train on the guess sign(m).
 
