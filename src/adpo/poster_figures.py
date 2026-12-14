@@ -590,7 +590,7 @@ def answer(records: Sequence[Record], resamples: int = analysis.RESAMPLES) -> Fi
     axes.text(
         100,
         0.22,
-        "DPO: a person's label\nfor every pair",
+        "DPO: a label\nfor every pair",
         ha="center",
         va="bottom",
         **said(color=PERSON, weight="semibold"),
@@ -745,7 +745,7 @@ def gain(records: Sequence[Record], resamples: int = analysis.RESAMPLES) -> Figu
     axes.set_yticks([])
     axes.spines["left"].set_visible(False)
     axes.xaxis.set_major_locator(MultipleLocator(0.5))
-    axes.set_xlabel("points it adds to the score", **said(fontsize=LABEL))
+    axes.set_xlabel("points it adds to the average score of three tests", **said(fontsize=LABEL))
     return figure
 
 
@@ -794,7 +794,13 @@ def twist(records: Sequence[Record]) -> Figure:
             "{:.1f}",
             "how sure it is (mean margin)",
         ),
-        (right, [share for _, _, share, _ in shown], 50.0, "{:.0f} %", "how often it is right"),
+        (
+            right,
+            [share for _, _, share, _ in shown],
+            50.0,
+            "{:.0f} %",
+            "how often it agrees with the label",
+        ),
     ]
     for axes, values, floor, form, title in panels:
         story(axes, None)

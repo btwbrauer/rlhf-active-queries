@@ -18,23 +18,25 @@ Anyone of us can give this one, alone, to a visitor in passing.
 >
 > At the paper's setting the answer is no: it wins, but asks for 61 percent of the labels. One step lower, in an exploratory run, it asks for 36 percent and still wins. A random 36 percent falls behind.
 >
-> The gain comes from the model's own guesses, not from choosing which pairs to ask. The twist: the guesses make it more confident, but less often right.
+> The gain comes from the model's own guesses, not from choosing which pairs to ask. The twist: the guesses make it more confident, but it agrees less often with the labels.
 
 ## 2. The walkthrough, along the poster
 
-The poster is a storyboard. Four numbered parts run down its left edge, one per speaker, and its drawn panels carry the letters A to F: part 1, *The question* (panels A to C); part 2, *How ADPO decides* (panels D to F and the strip with the two claims and what we ran); part 3, *The result* (the main figure); part 4, *Why* (the two bars and the twist). Each segment is about 35 to 45 seconds, counted at 150 words a minute. Three habits hold for everyone: point first and speak second; read no formula aloud and say "threshold gamma", never just "gamma", because in the course γ is the discount factor; end on the handover sentence word for word, so the next person knows their cue.
+The poster is a storyboard. Four numbered parts run down its left edge, one per speaker, and its drawn panels carry the letters A to F: part 1, *The setting* (panels A to C); part 2, *The idea* (panels D to F and the strip with the two claims and what we ran); part 3, *The result* (the main figure); part 4, *Why* (the two bars and the twist). Each segment is about 35 to 45 seconds, counted at 150 words a minute. Three habits hold for everyone: point first and speak second; read no formula aloud and say "threshold gamma", never just "gamma", because in the course γ is the discount factor; end on the handover sentence word for word, so the next person knows their cue.
 
-### Segment 1, Björn: the question (part 1, panels A to C, the answer line)
+### Segment 1, Björn: the setting (part 1, panels A to C, the answer line)
 
-Points to panel A, then the person and the stamp in panel B, then the pile in panel C. At "Our answer is here", the dark line under the title.
+Points to step 3 in panel A, then the two answers and the stamp in panel B, then the pile in panel C. At "Our answer is here", the dark line under the title.
 
-> Here is one prompt and two answers. A person reads both and says which is better. That verdict is one label.
+> A chat model learns in three steps. First it reads a lot of text, then it practises dialogues. By then it knows its facts. The last step, the one this poster is about, teaches it how people like to be answered.
+>
+> Here is one prompt and two answers. Both are true, but a person says A fits the question better. That verdict is one label.
 >
 > To teach a language model what people prefer, you need many of these. DPO, the usual method, needs a label for every one of 60,112 pairs.
 >
 > The paper we reproduced, by Ji, He and Gu, says half of them are enough. Its method, ADPO, only asks when the model is unsure.
 >
-> So our question was: fewer labels, same quality? Our answer is here. Yes, with 36 percent of the labels. But not at the paper's setting, and thanks to the model's own guesses.
+> So our question was: fewer labels, same quality? Our answer is here: letting the model label the cases it is sure about cut the labels needed to 61 percent, and in our own, exploratory test to 36 percent.
 
 **Handover:** "Timon will show you how ADPO decides when to ask."
 
@@ -94,7 +96,7 @@ Points to the answer line again. At the last sentence, the QR code. Then looks a
 >
 > Yes, with 36 percent of the labels, in an exploratory run. At the paper's own setting it needs 61 percent, so there the claim fails.
 >
-> And the gain comes from the model's own guesses, not from choosing the questions. Those guesses make it more confident and less often right.
+> And the gain comes from the model's own guesses, not from choosing the questions. Those guesses make it more confident, but it agrees less often with the labels.
 >
 > Why the benchmark scores still rise is our open question.
 >
